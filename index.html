@@ -610,9 +610,145 @@
         print-color-adjust: exact;
       }
     }
+  
+    /* ========================================================= */
+    /* AUTH GATE / TELA DE LOGIN & COFRE CRIPTOGRAFADO           */
+    /* ========================================================= */
+    body.locked { overflow: hidden; }
+    body.locked .sidebar,
+    body.locked .main {
+      filter: blur(10px);
+      pointer-events: none;
+      user-select: none;
+    }
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1f2b18 0%, #100e0c 72%);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .auth-gate.hidden { display: none; }
+    .auth-box {
+      width: 100%;
+      max-width: 460px;
+      background: #1c1814;
+      border: 1px solid #382f27;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      color: #f4f1ed;
+    }
+    .auth-header {
+      background: var(--cz-green);
+      padding: 22px 20px 16px;
+      text-align: center;
+      border-bottom: 3px solid var(--cz-ink);
+    }
+    .auth-body {
+      padding: 22px 24px 24px;
+    }
+    .auth-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+    .auth-desc {
+      font-size: 12.5px;
+      color: #a69c92;
+      margin-bottom: 16px;
+    }
+    .user-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .user-pill-btn {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #382f27;
+      background: #14110e;
+      color: #d6cfc7;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: 0.15s;
+    }
+    .user-pill-btn.selected {
+      border-color: var(--cz-green);
+      background: rgba(86, 171, 43, 0.18);
+      color: #ffffff;
+    }
+    .auth-error {
+      background: rgba(220, 76, 62, 0.15);
+      border: 1px solid var(--cz-red);
+      color: #ff8b80;
+      font-size: 12px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .auth-divider {
+      margin: 16px 0 12px;
+      border-top: 1px solid #2e261f;
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .session-tag {
+      background: rgba(86, 171, 43, 0.16);
+      border: 1px solid rgba(86, 171, 43, 0.4);
+      color: #9be074;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
   </style>
 </head>
-<body>
+<body class="locked">
+
+  <!-- ========================================================= -->
+  <!-- TELA DE LOGIN & COFRE CRIPTOGRAFADO CRUZZATA              -->
+  <!-- ========================================================= -->
+  <div class="auth-gate" id="auth-gate">
+    <div class="auth-box">
+      <div class="auth-header">
+        <svg width="64" height="72" viewBox="240 85 600 765" style="margin:0 auto;display:block;" aria-label="Monograma Cruzzata">
+          <path fill="#ffffff" d="M317.59,156.29h513.31c1.67,0,3.02-1.36,3.02-3.02v-59.71c0-1.67-1.35-3.02-3.02-3.02H249.1c-1.67,0-3.02,1.35-3.02,3.02v747.95c0,1.67,1.35,3.03,3.02,3.03h581.8c1.67,0,3.02-1.36,3.02-3.03v-59.71c0-1.66-1.35-3.02-3.02-3.02H317.59c-1.66,0-3.02-1.35-3.02-3.02V159.31C314.57,157.64,315.93,156.29,317.59,156.29Z"/>
+          <path fill="#ffffff" d="M824.35,171.66h-489.11c-1.62,0-2.94,1.31-2.94,2.94v58.15c0,1.62,1.32,2.94,2.94,2.94h176.29c1.63,0,2.94,1.32,2.94,2.94v136.41c0,1.62-1.31,2.94-2.94,2.94h-18.3c-1.62,0-2.94,1.32-2.94,2.94v66.16c0,1.62,1.32,2.94,2.94,2.94h18.3c1.63,0,2.94,1.31,2.94,2.94v4.74c0,.79-.31,1.55-.88,2.1l-24.48,24.06c-.55.54-1.29.84-2.06.84h-105.88c-1.62,0-2.94,1.32-2.94,2.94v66.16c0,1.62,1.32,2.94,2.94,2.94h26.56c2.63,0,3.94,3.2,2.06,5.04l-76.61,75.26c-.56.56-.88,1.31-.88,2.1v121.33c0,1.63,1.32,2.94,2.94,2.94h489.11c1.62,0,2.94-1.31,2.94-2.94v-58.15c0-1.62-1.32-2.94-2.94-2.94h-450.56c-2.62,0-3.94-3.17-2.08-5.03l137.39-136.75c.55-.55,1.3-.86,2.07-.86h.36c1.63,0,2.94,1.32,2.94,2.94v128.28c0,1.62,1.32,2.94,2.95,2.94h66.15c1.63,0,2.94-1.32,2.94-2.94v-128.28c0-1.62,1.32-2.94,2.94-2.94h20.63c1.63,0,2.94-1.32,2.94-2.94v-66.16c0-1.62-1.31-2.94-2.94-2.94h-20.63c-1.62,0-2.94-1.31-2.94-2.94h0c0-.78.31-1.53.87-2.08l28.93-28.81c.56-.54,1.3-.85,2.08-.85h103.75c1.63,0,2.94-1.32,2.94-2.94v-66.16c0-1.62-1.31-2.94-2.94-2.94h-25.47c-2.62,0-3.94-3.18-2.08-5.03l131.83-131.22c.56-.55.87-1.3.87-2.09v-65.04C827.29,172.97,825.97,171.66,824.35,171.66ZM595.68,377.98h-6.23c-1.62,0-2.94-1.32-2.94-2.94v-136.41c0-1.62,1.32-2.94,2.94-2.94h145.08c2.63,0,3.94,3.19,2.06,5.04l-138.85,136.41C597.19,377.68,596.45,377.98,595.68,377.98Z"/>
+          <circle fill="#ffffff" cx="422.61" cy="321.23" r="65.28"/>
+          <circle fill="#ffffff" cx="679.19" cy="607.11" r="65.28"/>
+        </svg>
+        <div style="font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#1f140f;margin-top:8px;">
+          🔒 Acesso Restrito · Escritório Cruzzata
+        </div>
+      </div>
+
+      <div class="auth-body" id="auth-body">
+        <!-- Preenchido dinamicamente pelo JS (Modo Primeiro Acesso ou Modo Login) -->
+      </div>
+    </div>
+  </div>
+  <input type="file" id="auth-import-file" accept=".json" style="display:none" onchange="handleLoginScreenBackupFile(event)" />
+
 
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
@@ -682,14 +818,19 @@
     </div>
 
     <div class="sidebar-footer">
+      <div class="session-tag">
+        <span id="active-user-label">👤 Sessão: -</span>
+        <button style="background:none;border:none;color:#ffffff;font-size:11px;font-weight:800;cursor:pointer;" onclick="lockOffice()" title="Bloquear tela agora">🔒 Bloquear</button>
+      </div>
       <div class="sb-mini-row">
+        <button class="sb-util-btn" onclick="openSecurityModal()">🔑 Senhas</button>
         <button class="sb-util-btn" onclick="toggleTheme()" id="theme-btn">☀️ Modo Claro</button>
-        <button class="sb-util-btn" onclick="openHelpModal()">💻 PC / GitHub</button>
       </div>
       <div class="sb-mini-row">
         <button class="sb-util-btn" onclick="exportBackup()">⬇️ Backup JSON</button>
         <button class="sb-util-btn" onclick="document.getElementById('import-file').click()">⬆️ Restaurar</button>
       </div>
+      <button class="sb-util-btn" style="width:100%;" onclick="openHelpModal()">💻 Guia PC Oficina &amp; GitHub</button>
       <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
     </div>
   </aside>
@@ -1220,7 +1361,11 @@
     // =========================================================
     // ESTADO 100% CRU (ZERO DADOS FICTÍCIOS)
     // =========================================================
-    const STORAGE_KEY = 'cruzzata_office_clean_v1';
+    const VAULT_META_KEY = 'cruzzata_vault_meta_v1';
+    const VAULT_DATA_KEY = 'cruzzata_vault_data_v1';
+    const LEGACY_STORAGE_KEY = 'cruzzata_office_clean_v1';
+    const SESSION_DEK_KEY = 'cruzzata_session_dek_b64';
+    const SESSION_USER_KEY = 'cruzzata_session_user';
 
     const EMPTY_DATA = {
       pricingConfig: {
@@ -1243,7 +1388,13 @@
       projects: []
     };
 
-    let state = loadState();
+    let state = JSON.parse(JSON.stringify(EMPTY_DATA));
+    let activeDek = null; // CryptoKey AES-GCM
+    let activeUser = null; // 'carol' | 'bruno'
+    let selectedLoginUser = 'carol';
+    let pendingExternalBackup = null;
+    let inactivityTimer = null;
+
     let currentTab = 'dashboard';
     let orderStatusFilter = 'Todos';
     let prodCatFilter = 'Todos';
@@ -1253,46 +1404,434 @@
     let projStatusFilter = 'Todos';
     let pricingMaterials = [];
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(EMPTY_DATA));
-        const parsed = JSON.parse(raw);
-        return {
-          ...JSON.parse(JSON.stringify(EMPTY_DATA)),
-          ...parsed,
-          pricingConfig: { ...EMPTY_DATA.pricingConfig, ...(parsed.pricingConfig || {}) }
-        };
-      } catch (e) {
-        return JSON.parse(JSON.stringify(EMPTY_DATA));
-      }
+    // =========================================================
+    // MOTOR CRIPTOGRÁFICO (WEB CRYPTO API: PBKDF2 + AES-256-GCM)
+    // =========================================================
+    function bufToB64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    async function generateDEK() {
+      return await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+    }
+
+    async function deriveKEK(password, saltBuf) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+      return await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBuf, iterations: 150000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function wrapDEKForUser(dek, password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const kek = await deriveKEK(password, salt.buffer);
+      const rawDek = await crypto.subtle.exportKey('raw', dek);
+      const wrapped = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, kek, rawDek);
+      return {
+        salt: bufToB64(salt.buffer),
+        iv: bufToB64(iv.buffer),
+        wrappedDek: bufToB64(wrapped)
+      };
+    }
+
+    async function unwrapDEKForUser(userEntry, password) {
+      const saltBuf = b64ToBuf(userEntry.salt);
+      const iv = new Uint8Array(b64ToBuf(userEntry.iv));
+      const wrappedBuf = b64ToBuf(userEntry.wrappedDek);
+      const kek = await deriveKEK(password, saltBuf);
+      const rawDek = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, kek, wrappedBuf);
+      return await crypto.subtle.importKey('raw', rawDek, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+    }
+
+    async function encryptPayload(dek, dataObj) {
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(JSON.stringify(dataObj));
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dek, encoded);
+      return {
+        iv: bufToB64(iv.buffer),
+        ciphertext: bufToB64(cipher)
+      };
+    }
+
+    async function decryptPayload(dek, encObj) {
+      const iv = new Uint8Array(b64ToBuf(encObj.iv));
+      const cipherBuf = b64ToBuf(encObj.ciphertext);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, dek, cipherBuf);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    function getVaultMeta() {
+      try {
+        const raw = localStorage.getItem(VAULT_META_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    async function saveState() {
+      if (!activeDek) return;
+      try {
+        const enc = await encryptPayload(activeDek, state);
+        localStorage.setItem(VAULT_DATA_KEY, JSON.stringify(enc));
+      } catch (e) {
+        console.error('Erro ao criptografar dados:', e);
+      }
       updateSidebarBadges();
       renderCoachBanner();
     }
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
+    async function unlockSession(dek, userKey, loadedData) {
+      activeDek = dek;
+      activeUser = userKey;
+      const rawDek = await crypto.subtle.exportKey('raw', dek);
+      sessionStorage.setItem(SESSION_DEK_KEY, bufToB64(rawDek));
+      sessionStorage.setItem(SESSION_USER_KEY, userKey);
+
+      state = {
+        ...JSON.parse(JSON.stringify(EMPTY_DATA)),
+        ...(loadedData || {}),
+        pricingConfig: { ...EMPTY_DATA.pricingConfig, ...((loadedData && loadedData.pricingConfig) || {}) }
+      };
+
+      document.body.classList.remove('locked');
+      document.getElementById('auth-gate').classList.add('hidden');
+      const displayUser = userKey === 'bruno' ? 'Bruno' : 'Carol';
+      document.getElementById('active-user-label').textContent = `👤 Sessão: ${displayUser}`;
+
+      await saveState();
+      renderCurrentTab();
+      resetInactivityTimer();
     }
 
-    function fmtBRL(v) {
-      return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    function lockOffice() {
+      activeDek = null;
+      activeUser = null;
+      state = JSON.parse(JSON.stringify(EMPTY_DATA));
+      sessionStorage.removeItem(SESSION_DEK_KEY);
+      sessionStorage.removeItem(SESSION_USER_KEY);
+      document.body.classList.add('locked');
+      document.getElementById('auth-gate').classList.remove('hidden');
+      renderAuthGate();
     }
 
-    function fmtDate(iso) {
-      if (!iso) return 'Não informado';
-      const [y, m, d] = iso.split('-');
-      return d && m && y ? `${d}/${m}/${y}` : iso;
+    function resetInactivityTimer() {
+      if (inactivityTimer) clearTimeout(inactivityTimer);
+      const meta = getVaultMeta();
+      const mins = Number(meta && meta.autoLockMinutes ? meta.autoLockMinutes : 0);
+      if (mins > 0 && activeDek) {
+        inactivityTimer = setTimeout(() => {
+          lockOffice();
+          showToast('Escritório bloqueado por inatividade.');
+        }, mins * 60000);
+      }
     }
 
-    function uid(prefix) {
-      return prefix + '_' + Math.random().toString(36).slice(2, 8);
+    ['click', 'keydown', 'mousemove', 'touchstart'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        if (activeDek) resetInactivityTimer();
+      }, { passive: true });
+    });
+
+    // =========================================================
+    // INTERFACE DA TELA DE LOGIN / PRIMEIRO ACESSO
+    // =========================================================
+    function renderAuthGate() {
+      const meta = pendingExternalBackup ? pendingExternalBackup.vault : getVaultMeta();
+      const body = document.getElementById('auth-body');
+
+      if (!meta) {
+        // MODO CRIAÇÃO DO COFRE (PRIMEIRO ACESSO)
+        body.innerHTML = `
+          <div class="auth-title">Criar Cofre Privado da Oficina</div>
+          <p class="auth-desc">
+            Nenhuma senha fica gravada no código do site. Suas senhas criptografam os dados no navegador e nos arquivos de backup com AES-256.
+          </p>
+          <div class="auth-error" id="auth-err"></div>
+          <div style="margin-bottom:10px;">
+            <label style="color:#d6cfc7;">Senha da Carol (Obrigatória)</label>
+            <input type="password" id="setup-pass-carol" placeholder="Crie sua senha de acesso..." style="background:#120f0c;color:#fff;border-color:#3d332a;" />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label style="color:#d6cfc7;">Senha do Bruno (Opcional, pode criar agora ou depois)</label>
+            <input type="password" id="setup-pass-bruno" placeholder="Senha individual do Bruno..." style="background:#120f0c;color:#fff;border-color:#3d332a;" />
+          </div>
+          <div style="margin-bottom:14px;">
+            <label style="color:#d6cfc7;">Dica de Lembrete (Opcional, não coloque a senha)</label>
+            <input type="text" id="setup-hint" placeholder="Ex: Ano da Cruzzata + nome da Minerva" style="background:#120f0c;color:#fff;border-color:#3d332a;" />
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="handleCreateVault()">
+            🔐 Criar Cofre e Entrar no Escritório
+          </button>
+
+          <div class="auth-divider">
+            <div style="font-size:11px;color:#8b7e73;text-align:center;">Já tem um backup salvo de outro PC ou do GitHub?</div>
+            <button class="btn" style="width:100%;justify-content:center;background:#14110e;color:#d6cfc7;border-color:#382f27;" onclick="document.getElementById('auth-import-file').click()">
+              📂 Entrar Restaurando Arquivo de Backup (.json)
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // MODO LOGIN NORMAL
+      const hasBruno = Boolean(meta.users && meta.users.bruno);
+      if (selectedLoginUser === 'bruno' && !hasBruno) selectedLoginUser = 'carol';
+
+      body.innerHTML = `
+        <div class="auth-title">${pendingExternalBackup ? 'Desbloquear Backup Importado' : 'Desbloquear Escritório'}</div>
+        <p class="auth-desc">
+          ${pendingExternalBackup
+            ? 'Arquivo de backup carregado! Selecione quem está acessando e digite a senha para descriptografar.'
+            : 'Selecione seu perfil e digite sua senha para descriptografar os dados da Cruzzata.'}
+        </p>
+        <div class="auth-error" id="auth-err"></div>
+
+        <div class="user-selector" style="grid-template-columns:${hasBruno ? '1fr 1fr' : '1fr'};">
+          <button type="button" class="user-pill-btn ${selectedLoginUser === 'carol' ? 'selected' : ''}" onclick="selectedLoginUser='carol';renderAuthGate()">
+            🎨 Carol
+          </button>
+          ${hasBruno ? `
+          <button type="button" class="user-pill-btn ${selectedLoginUser === 'bruno' ? 'selected' : ''}" onclick="selectedLoginUser='bruno';renderAuthGate()">
+            🛹 Bruno
+          </button>` : ''}
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label style="color:#d6cfc7;">Senha de Acesso (${selectedLoginUser === 'bruno' ? 'Bruno' : 'Carol'})</label>
+          <input type="password" id="login-pass" placeholder="Digite sua senha..." style="background:#120f0c;color:#fff;border-color:#3d332a;" onkeydown="if(event.key==='Enter') handleLogin()" />
+          ${meta.hint ? `<div style="font-size:11px;color:#8b7e73;margin-top:5px;">💡 Dica cadastrada: ${meta.hint}</div>` : ''}
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" onclick="handleLogin()">
+          🔓 Entrar no Escritório
+        </button>
+
+        <div class="auth-divider">
+          ${pendingExternalBackup ? `
+            <button class="btn btn-sm" style="width:100%;justify-content:center;background:#14110e;color:#d6cfc7;border-color:#382f27;" onclick="pendingExternalBackup=null;renderAuthGate()">
+              ← Voltar para o Cofre Local deste PC
+            </button>
+          ` : `
+            <button class="btn btn-sm" style="width:100%;justify-content:center;background:#14110e;color:#d6cfc7;border-color:#382f27;" onclick="document.getElementById('auth-import-file').click()">
+              📂 Carregar Arquivo de Backup (.json)
+            </button>
+          `}
+        </div>
+      `;
+      setTimeout(() => document.getElementById('login-pass')?.focus(), 50);
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-err');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    async function handleCreateVault() {
+      const passCarol = document.getElementById('setup-pass-carol').value;
+      const passBruno = document.getElementById('setup-pass-bruno').value;
+      const hint = document.getElementById('setup-hint').value.trim();
+
+      if (!passCarol || passCarol.length < 4) {
+        return showAuthError('Crie uma senha para a Carol com pelo menos 4 caracteres.');
+      }
+      if (passBruno && passBruno.length < 4) {
+        return showAuthError('A senha do Bruno também precisa ter pelo menos 4 caracteres.');
+      }
+
+      try {
+        const dek = await generateDEK();
+        const users = {
+          carol: await wrapDEKForUser(dek, passCarol)
+        };
+        if (passBruno) {
+          users.bruno = await wrapDEKForUser(dek, passBruno);
+        }
+        const meta = { version: 1, hint, autoLockMinutes: 15, users };
+        localStorage.setItem(VAULT_META_KEY, JSON.stringify(meta));
+
+        // Se existir algum dado legado não criptografado neste navegador, migra automaticamente
+        let initialData = JSON.parse(JSON.stringify(EMPTY_DATA));
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          try {
+            initialData = { ...initialData, ...JSON.parse(legacyRaw) };
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
+          } catch (e) {}
+        }
+
+        await unlockSession(dek, 'carol', initialData);
+        showToast('Cofre criptografado criado com sucesso!');
+      } catch (e) {
+        showAuthError('Não foi possível inicializar a criptografia neste navegador.');
+      }
+    }
+
+    async function handleLogin() {
+      const pass = document.getElementById('login-pass').value;
+      if (!pass) return showAuthError('Digite sua senha para entrar.');
+
+      const sourceVault = pendingExternalBackup ? pendingExternalBackup.vault : getVaultMeta();
+      const userEntry = sourceVault && sourceVault.users ? sourceVault.users[selectedLoginUser] : null;
+      if (!userEntry) return showAuthError('Perfil não encontrado neste cofre.');
+
+      try {
+        const dek = await unwrapDEKForUser(userEntry, pass);
+        let loadedData = JSON.parse(JSON.stringify(EMPTY_DATA));
+
+        if (pendingExternalBackup) {
+          // Salva o cofre importado como o cofre local deste aparelho
+          localStorage.setItem(VAULT_META_KEY, JSON.stringify(pendingExternalBackup.vault));
+          if (pendingExternalBackup.payload) {
+            loadedData = await decryptPayload(dek, pendingExternalBackup.payload);
+          }
+          pendingExternalBackup = null;
+          showToast('Backup descriptografado e sincronizado neste aparelho!');
+        } else {
+          const rawEncData = localStorage.getItem(VAULT_DATA_KEY);
+          if (rawEncData) {
+            loadedData = await decryptPayload(dek, JSON.parse(rawEncData));
+          }
+        }
+
+        await unlockSession(dek, selectedLoginUser, loadedData);
+      } catch (e) {
+        showAuthError('Senha incorreta. Tente novamente.');
+      }
+    }
+
+    function handleLoginScreenBackupFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.format === 'CRUZZATA_ENCRYPTED_VAULT_V1' && parsed.vault) {
+            pendingExternalBackup = parsed;
+            selectedLoginUser = 'carol';
+            renderAuthGate();
+          } else {
+            alert('Este arquivo JSON não está criptografado. Crie seu cofre primeiro e depois use "Restaurar" na barra lateral.');
+          }
+        } catch (err) {
+          alert('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    async function tryRestoreActiveTabSession() {
+      const b64Dek = sessionStorage.getItem(SESSION_DEK_KEY);
+      const userKey = sessionStorage.getItem(SESSION_USER_KEY) || 'carol';
+      const meta = getVaultMeta();
+      if (!b64Dek || !meta) {
+        renderAuthGate();
+        return;
+      }
+      try {
+        const dek = await crypto.subtle.importKey('raw', b64ToBuf(b64Dek), { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
+        let loadedData = JSON.parse(JSON.stringify(EMPTY_DATA));
+        const rawEncData = localStorage.getItem(VAULT_DATA_KEY);
+        if (rawEncData) {
+          loadedData = await decryptPayload(dek, JSON.parse(rawEncData));
+        }
+        await unlockSession(dek, userKey, loadedData);
+      } catch (e) {
+        lockOffice();
+      }
+    }
+
+    function openSecurityModal() {
+      const meta = getVaultMeta() || { hint: '', autoLockMinutes: 15, users: {} };
+      const hasBruno = Boolean(meta.users && meta.users.bruno);
+      document.getElementById('modal-content').innerHTML = `
+        <div class="modal-head">
+          <h3>🔑 Segurança, Senhas &amp; Bloqueio Automático</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;font-size:13px;">
+          <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);">
+            <strong style="color:var(--cz-green-light);">🎨 Alterar Senha da Carol</strong>
+            <div style="margin-top:8px;">
+              <label>Nova Senha (deixe em branco para manter a atual)</label>
+              <input type="password" id="sec-pass-carol" placeholder="Nova senha da Carol..." />
+            </div>
+          </div>
+
+          <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);">
+            <strong style="color:var(--cz-green-light);">🛹 ${hasBruno ? 'Alterar Senha do Bruno' : 'Ativar Perfil & Senha do Bruno'}</strong>
+            <div style="margin-top:8px;">
+              <label>Nova Senha do Bruno (deixe em branco para não alterar)</label>
+              <input type="password" id="sec-pass-bruno" placeholder="Nova senha do Bruno..." />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label>Dica de Lembrete</label>
+              <input type="text" id="sec-hint" value="${meta.hint || ''}" />
+            </div>
+            <div>
+              <label>Bloqueio Automático por Inatividade</label>
+              <select id="sec-autolock">
+                <option value="0" ${Number(meta.autoLockMinutes) === 0 ? 'selected' : ''}>Desativado</option>
+                <option value="5" ${Number(meta.autoLockMinutes) === 5 ? 'selected' : ''}>Após 5 minutos</option>
+                <option value="15" ${Number(meta.autoLockMinutes) === 15 ? 'selected' : ''}>Após 15 minutos</option>
+                <option value="30" ${Number(meta.autoLockMinutes) === 30 ? 'selected' : ''}>Após 30 minutos</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn" onclick="closeModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="saveSecuritySettings()">Salvar Configurações</button>
+          </div>
+        </div>
+      `;
+      openModal();
+    }
+
+    async function saveSecuritySettings() {
+      if (!activeDek) return;
+      const meta = getVaultMeta();
+      const newCarol = document.getElementById('sec-pass-carol').value;
+      const newBruno = document.getElementById('sec-pass-bruno').value;
+      const hint = document.getElementById('sec-hint').value.trim();
+      const autoLockMinutes = Number(document.getElementById('sec-autolock').value || 0);
+
+      if (newCarol && newCarol.length < 4) return alert('A senha da Carol precisa ter pelo menos 4 caracteres.');
+      if (newBruno && newBruno.length < 4) return alert('A senha do Bruno precisa ter pelo menos 4 caracteres.');
+
+      if (newCarol) {
+        meta.users.carol = await wrapDEKForUser(activeDek, newCarol);
+      }
+      if (newBruno) {
+        meta.users.bruno = await wrapDEKForUser(activeDek, newBruno);
+      }
+      meta.hint = hint;
+      meta.autoLockMinutes = autoLockMinutes;
+      localStorage.setItem(VAULT_META_KEY, JSON.stringify(meta));
+      resetInactivityTimer();
+      closeModal();
+      showToast('Configurações de acesso atualizadas!');
     }
 
     // =========================================================
@@ -3406,65 +3945,96 @@
       showToast('Registro removido.');
     }
 
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    async function exportBackup() {
+      if (!activeDek) return;
+      const meta = getVaultMeta();
+      const enc = await encryptPayload(activeDek, state);
+      const bundle = {
+        format: 'CRUZZATA_ENCRYPTED_VAULT_V1',
+        exportedAt: new Date().toISOString(),
+        vault: meta,
+        payload: enc
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `backup_cruzzata_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `backup_seguro_cruzzata_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
-      showToast('Backup JSON baixado!');
+      showToast('Backup criptografado baixado com segurança!');
     }
 
     function importBackup(ev) {
       const file = ev.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
+      reader.onload = async e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          state = { ...JSON.parse(JSON.stringify(EMPTY_DATA)), ...parsed };
-          saveState();
-          renderCurrentTab();
-          showToast('Backup restaurado com sucesso!');
+          if (parsed && parsed.format === 'CRUZZATA_ENCRYPTED_VAULT_V1' && parsed.vault && parsed.payload) {
+            const pass = prompt('Digite a senha da Carol ou do Bruno usada nesse arquivo de backup:');
+            if (!pass) return;
+            let fileDek = null;
+            for (const uKey of Object.keys(parsed.vault.users || {})) {
+              try {
+                fileDek = await unwrapDEKForUser(parsed.vault.users[uKey], pass);
+                break;
+              } catch (err) {}
+            }
+            if (!fileDek) return alert('Senha incorreta para este arquivo de backup.');
+            const decrypted = await decryptPayload(fileDek, parsed.payload);
+            state = { ...JSON.parse(JSON.stringify(EMPTY_DATA)), ...decrypted };
+            await saveState();
+            renderCurrentTab();
+            showToast('Backup criptografado restaurado com sucesso!');
+          } else {
+            // Compatibilidade com backup JSON antigo não criptografado
+            state = { ...JSON.parse(JSON.stringify(EMPTY_DATA)), ...parsed };
+            await saveState();
+            renderCurrentTab();
+            showToast('Backup importado e criptografado no cofre!');
+          }
         } catch (err) {
-          alert('Arquivo JSON inválido.');
+          alert('Arquivo JSON inválido ou corrompido.');
         }
       };
       reader.readAsText(file);
+      ev.target.value = '';
     }
 
-    function wipeAllData() {
-      if (!confirm('Tem certeza que deseja zerar TODOS os dados e deixar o Escritório Cruzzata completamente cru?')) return;
+    async function wipeAllData() {
+      if (!confirm('Tem certeza que deseja zerar TODOS os cadastros e deixar o Escritório Cruzzata limpo? (Suas senhas de acesso serão mantidas)')) return;
       state = JSON.parse(JSON.stringify(EMPTY_DATA));
       pricingMaterials = [];
-      saveState();
+      await saveState();
       renderCurrentTab();
       closeModal();
-      showToast('Banco zerado! Ambiente pronto para novos cadastros.');
+      showToast('Cadastros zerados! Seu cofre de acesso foi mantido.');
     }
 
     function openHelpModal() {
       document.getElementById('modal-content').innerHTML = `
         <div class="modal-head">
-          <h3>💻 Como usar no PC da Oficina &amp; no GitHub</h3>
+          <h3>💻 Segurança, PC da Oficina &amp; GitHub</h3>
           <button class="btn btn-sm" onclick="closeModal()">✕</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
           <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);">
-            <strong style="color:var(--cz-green-light);">1. Este arquivo já se chama index.html</strong>
+            <strong style="color:var(--cz-green-light);">1. Como seus dados ficam protegidos</strong>
             <p style="margin-top:4px;color:var(--text-muted);">
-              No repositório <code>anacarolinafrnds/EscritorioCruzzata</code> no GitHub, deixe este arquivo <code>index.html</code> como página principal. Nunca substitua o <code>index.html</code> pelo arquivo <code>.json</code> de backup.
+              • O código publicado no GitHub não contém nenhuma senha nem dado de cliente.<br/>
+              • Tudo o que vocês cadastram é criptografado com <strong>AES-256-GCM</strong> antes de ser salvo no navegador ou baixado no <strong>Backup JSON</strong>.<br/>
+              • Fechar a aba do navegador bloqueia o escritório automaticamente.
             </p>
           </div>
           <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);">
-            <strong style="color:var(--cz-green-light);">2. Como levar os dados entre o PC da Oficina e o Celular</strong>
+            <strong style="color:var(--cz-green-light);">2. Sincronizar entre o PC da Oficina e o Celular</strong>
             <p style="margin-top:4px;color:var(--text-muted);">
-              • Clique em <strong>⬇️ Backup JSON</strong> na barra lateral para baixar seus dados reais.<br/>
-              • No outro aparelho (ou após abrir o GitHub Pages), clique em <strong>⬆️ Restaurar</strong> e selecione o arquivo <code>.json</code> baixado.
+              • Clique em <strong>⬇️ Backup JSON</strong> para baixar o arquivo criptografado.<br/>
+              • No outro aparelho, abra o site e clique em <strong>📂 Carregar Arquivo de Backup (.json)</strong> direto na tela de login, digitando sua senha.
             </p>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
-            <button class="btn btn-danger btn-sm" onclick="wipeAllData()">🗑️ Zerar Tudo (Deixar Cru)</button>
+            <button class="btn btn-danger btn-sm" onclick="wipeAllData()">🗑️ Zerar Cadastros</button>
             <button class="btn btn-primary" onclick="closeModal()">Entendi!</button>
           </div>
         </div>
@@ -3472,8 +4042,8 @@
       openModal();
     }
 
-    // Boot
-    renderCurrentTab();
+    // Boot com verificação de sessão e tela de login
+    tryRestoreActiveTabSession();
   </script>
 </body>
 </html>
