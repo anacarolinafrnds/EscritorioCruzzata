@@ -3451,7 +3451,7 @@
     // 6. CLIENTES, ENDEREÇO COMPLETO & PORTAL DO CLIENTE
     // =========================================================
     const PUBLIC_INTAKE_KEY = 'cruzzata_public_intake_v1';
-    const DEFAULT_CLOUD_INTAKE_URL = 'https://script.google.com/macros/s/AKfycbxnvDIqDN8LF7ouLDktC5WCnPDyBfHmD9wtQqTpFPEaakOWb-ll_bOfCIUv16xyXentSQ/exec';
+    const DEFAULT_CLOUD_INTAKE_URL = "https://script.google.com/macros/s/AKfycbxnvDIqDN8LF7ouLDktC5WCnPDyBfHmD9wtQqTpFPEaakOWb-ll_bOfCIUv16xyXentSQ/exec";
 
     function getCloudIntakeUrl() {
       const meta = getVaultMeta();
@@ -4087,7 +4087,9 @@
         const items = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
         let added = 0;
         const idsToAck = [];
+        state._intakeIds = state._intakeIds || [];
         for (const item of items) {
+          if (item.id && state._intakeIds.includes(String(item.id))) continue;
           let payload = item.payload || item;
           if (typeof payload === 'string') {
             try { payload = JSON.parse(payload); } catch (e) {}
@@ -4120,7 +4122,7 @@
           }
           if (payload && payload.name && upsertClientFromIntake(payload)) {
             added++;
-            if (item.id) idsToAck.push(String(item.id));
+            if (item.id) { idsToAck.push(String(item.id)); state._intakeIds.push(String(item.id)); }
           }
         }
         if (added > 0) {
@@ -4131,7 +4133,7 @@
             renderCurrentTab();
             showToast(`☁️ ${added} novo(s) cadastro(s) puxado(s) e salvo(s) no escritório!`);
           } else {
-            showToast('Nenhum cadastro novo pendente na planilha.');
+            showToast('Nenhum cadastro novo para importar.');
           }
         }
         return added;
@@ -4143,7 +4145,7 @@
 
     function openAppsScriptSetupModal() {
       const meta = getVaultMeta() || {};
-      const scriptCode = "// Configure estes dois valores antes de publicar.\nconst SPREADSHEET_ID = 'COLE_O_ID_DA_PLANILHA';\nconst ADMIN_TOKEN = 'CRIE_UMA_SENHA_LONGA_PARA_O_CATALOGO';\nconst SHEET_NAME = 'CadastrosCruzzata';\n\nfunction getSheet() {\n  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);\n  let sh = ss.getSheetByName(SHEET_NAME);\n  if (!sh) sh = ss.insertSheet(SHEET_NAME);\n  if (!sh.getLastRow()) sh.appendRow(['id', 'status', 'createdAt', 'payloadJson']);\n  return sh;\n}\nfunction testarConexao() {\n  console.log('Conexão OK: ' + getSheet().getName());\n}\nfunction outputJson(value) {\n  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);\n}\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    if (body.action !== 'submit') throw new Error('Ação inválida.');\n    const p = body.payload || body;\n    if (!p.name || !p.street || !p.city) throw new Error('Nome, rua e cidade são obrigatórios.');\n    const json = JSON.stringify(p);\n    if (json.length > 45000) throw new Error('Cadastro muito longo.');\n    lock.waitLock(30000);\n    const sh = getSheet();\n    const rows = sh.getDataRange().getValues();\n    const headers = rows[0].map(String);\n    let col = headers.indexOf('payloadJson');\n    if (col < 0) { col = headers.length; sh.getRange(1, col + 1).setValue('payloadJson'); }\n    // Repetir a mesma tentativa não cria duas linhas.\n    for (let i = 1; i < rows.length; i++) {\n      if (String(rows[i][col]) === json) return outputJson({ok:true, id:String(rows[i][0])});\n    }\n    const id = 'CAD_' + Utilities.getUuid();\n    const row = new Array(Math.max(col + 1, headers.length)).fill('');\n    row[0] = id; row[1] = 'pendente'; row[2] = new Date().toISOString(); row[col] = json;\n    sh.appendRow(row);\n    SpreadsheetApp.flush();\n    return outputJson({ok:true, id:id});\n  } catch (err) { return outputJson({ok:false, error:err.message}); }\n  finally { if (lock.hasLock()) lock.releaseLock(); }\n}\nfunction doGet(e) {\n  try {\n    const p = (e && e.parameter) || {};\n    if (p.action !== 'list') return outputJson({ok:true, service:'Cruzzata', version:2});\n    if (ADMIN_TOKEN === 'CRIE_UMA_SENHA_LONGA_PARA_O_CATALOGO' || p.token !== ADMIN_TOKEN) throw new Error('Senha do catálogo inválida ou não configurada.');\n    const rows = getSheet().getDataRange().getValues();\n    const headers = rows[0].map(String);\n    const col = headers.indexOf('payloadJson');\n    const map = {nome:'name', instagram:'insta', whatsapp:'phone', aniversario:'birthday', alturaDeck:'deckHeight', larguraDeck:'deckSize', tipoDeck:'deckType', obstaculoFavorito:'obstacleType', base:'handedness', coresFavoritas:'favColors', rua:'street', numero:'number', complemento:'complement', bairro:'neighborhood', cidade:'city', referencia:'reference'};\n    const items = [];\n    for (let i=1; i<rows.length; i++) {\n      let payload;\n      if (col >= 0 && rows[i][col]) {\n        try { payload = JSON.parse(rows[i][col]); } catch (_) { throw new Error('JSON inválido na linha ' + (i+1)); }\n      } else {\n        payload = {};\n        headers.forEach((h,j) => { payload[map[h] || h] = String(rows[i][j] == null ? '' : rows[i][j]); });\n      }\n      for (let depth = 0; depth < 5 && payload && payload.payload; depth++) {\n        payload = typeof payload.payload === 'string' ? JSON.parse(payload.payload) : payload.payload;\n      }\n      if (payload && payload.name) items.push({id:String(rows[i][0]), payload:payload});\n    }\n    return outputJson({ok:true, items:items});\n  } catch (err) { return outputJson({ok:false, error:err.message}); }\n}\n";
+      const scriptCode = "// Configure estes dois valores antes de publicar.\nconst SPREADSHEET_ID = '1hTj6aMRxAgW9D8U3yo20fo9QkZdUeN1uyxMcE0HNOgY';\nconst ADMIN_TOKEN = 'CRIE_UMA_SENHA_LONGA_PARA_O_CATALOGO';\nconst SHEET_NAME = 'CadastrosCruzzata';\n\nfunction getSheet() {\n  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);\n  let sh = ss.getSheetByName(SHEET_NAME);\n  if (!sh) sh = ss.insertSheet(SHEET_NAME);\n  if (!sh.getLastRow()) sh.appendRow(['id', 'status', 'createdAt', 'payloadJson']);\n  return sh;\n}\nfunction testarConexao() {\n  console.log('Conexão OK: ' + getSheet().getName());\n}\nfunction outputJson(value) {\n  return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);\n}\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    if (body.action === 'hub_read' || body.action === 'hub_write') return hubAction(body);\n    if (body.action !== 'submit') throw new Error('Ação inválida.');\n    const p = body.payload || body;\n    if (!p.name || !p.street || !p.city) throw new Error('Nome, rua e cidade são obrigatórios.');\n    const json = JSON.stringify(p);\n    if (json.length > 45000) throw new Error('Cadastro muito longo.');\n    lock.waitLock(30000);\n    const sh = getSheet();\n    const rows = sh.getDataRange().getValues();\n    const headers = rows[0].map(String);\n    let col = headers.indexOf('payloadJson');\n    if (col < 0) { col = headers.length; sh.getRange(1, col + 1).setValue('payloadJson'); }\n    // Repetir a mesma tentativa não cria duas linhas.\n    for (let i = 1; i < rows.length; i++) {\n      if (String(rows[i][col]) === json) return outputJson({ok:true, id:String(rows[i][0])});\n    }\n    const id = 'CAD_' + Utilities.getUuid();\n    const row = new Array(Math.max(col + 1, headers.length)).fill('');\n    row[0] = id; row[1] = 'pendente'; row[2] = new Date().toISOString(); row[col] = json;\n    sh.appendRow(row);\n    SpreadsheetApp.flush();\n    return outputJson({ok:true, id:id});\n  } catch (err) { return outputJson({ok:false, error:err.message}); }\n  finally { if (lock.hasLock()) lock.releaseLock(); }\n}\nfunction doGet(e) {\n  try {\n    const p = (e && e.parameter) || {};\n    if (p.action !== 'list') return outputJson({ok:true, service:'Cruzzata', version:2});\n    if (ADMIN_TOKEN === 'CRIE_UMA_SENHA_LONGA_PARA_O_CATALOGO' || p.token !== ADMIN_TOKEN) throw new Error('Senha do catálogo inválida ou não configurada.');\n    const rows = getSheet().getDataRange().getValues();\n    const headers = rows[0].map(String);\n    const col = headers.indexOf('payloadJson');\n    const map = {nome:'name', instagram:'insta', whatsapp:'phone', aniversario:'birthday', alturaDeck:'deckHeight', larguraDeck:'deckSize', tipoDeck:'deckType', obstaculoFavorito:'obstacleType', base:'handedness', coresFavoritas:'favColors', rua:'street', numero:'number', complemento:'complement', bairro:'neighborhood', cidade:'city', referencia:'reference'};\n    const items = [];\n    for (let i=1; i<rows.length; i++) {\n      let payload;\n      if (col >= 0 && rows[i][col]) {\n        try { payload = JSON.parse(rows[i][col]); } catch (_) { throw new Error('JSON inválido na linha ' + (i+1)); }\n      } else {\n        payload = {};\n        headers.forEach((h,j) => { payload[map[h] || h] = String(rows[i][j] == null ? '' : rows[i][j]); });\n      }\n      for (let depth = 0; depth < 5 && payload && payload.payload; depth++) {\n        payload = typeof payload.payload === 'string' ? JSON.parse(payload.payload) : payload.payload;\n      }\n      if (payload && payload.name) items.push({id:String(rows[i][0]), payload:payload});\n    }\n    return outputJson({ok:true, items:items});\n  } catch (err) { return outputJson({ok:false, error:err.message}); }\n}\n\n\n// Cofre completo: snapshots cifrados, histórico e controle de versão.\nfunction hubStorage() {\n  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);\n  let sh = ss.getSheetByName('HubCruzzata');\n  if (!sh) { sh = ss.insertSheet('HubCruzzata'); sh.appendRow(['revision','part','data']); }\n  return sh;\n}\nfunction hubReadLocked(body) {\n  const props=PropertiesService.getScriptProperties();\n  const head=JSON.parse(props.getProperty('CRUZZATA_HUB_HEAD') || '{\"revision\":0}');\n  if (!head.revision) return {ok:true,revision:0,bundle:null};\n  if (body.knownRevision === head.revision) return {ok:true,revision:head.revision};\n  const rows=hubStorage().getRange(head.startRow,1,head.parts,3).getValues();\n  if (rows.some((r,i)=>Number(r[0])!==head.revision || Number(r[1])!==i)) throw new Error('Snapshot incompleto: restaure uma revisão válida.');\n  return {ok:true,revision:head.revision,bundle:JSON.parse(rows.map(r=>r[2]).join(''))};\n}\nfunction hubAction(body) {\n  const lock=LockService.getScriptLock();\n  try {\n    if (ADMIN_TOKEN === 'CRIE_UMA_SENHA_LONGA_PARA_O_CATALOGO' || !body.token || body.token !== ADMIN_TOKEN) throw new Error('Senha privada do hub inválida.');\n    lock.waitLock(30000);\n    if (body.action === 'hub_read') return outputJson(hubReadLocked(body));\n    const props=PropertiesService.getScriptProperties();\n    const head=JSON.parse(props.getProperty('CRUZZATA_HUB_HEAD') || '{\"revision\":0}');\n    if (!body.mutationId || typeof body.mutationId !== 'string') throw new Error('Identificador de gravação obrigatório.');\n    if (head.mutationId === body.mutationId) return outputJson({ok:true,revision:head.revision});\n    if (body.baseRevision !== head.revision) return outputJson({ok:false,conflict:true,revision:head.revision});\n    const b=body.bundle;\n    if (!b || b.format !== 'CRUZZATA_ENCRYPTED_VAULT_V1' || !b.vault || !b.vault.users || !b.vault.users.carol || !b.payload || typeof b.payload.iv !== 'string' || typeof b.payload.ciphertext !== 'string') throw new Error('Cofre inválido.');\n    // Nunca guarde a chave administrativa dentro do snapshot compartilhado.\n    delete b.vault.cloudAdminToken;\n    const text=JSON.stringify(b);\n    if(text.length>2000000) throw new Error('Cofre acima do limite de 2 MB desta integração.');\n    const sh=hubStorage(), revision=head.revision+1, chunks=[];\n    for(let i=0;i<text.length;i+=40000) chunks.push([revision,chunks.length,text.slice(i,i+40000)]);\n    const startRow=sh.getLastRow()+1;\n    const required=startRow+chunks.length-1;\n    if(required>sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(),required-sh.getMaxRows());\n    sh.getRange(startRow,1,chunks.length,3).setValues(chunks);\n    SpreadsheetApp.flush();\n    // O ponteiro só muda depois de todos os pedaços terem sido gravados.\n    props.setProperty('CRUZZATA_HUB_HEAD',JSON.stringify({revision,startRow,parts:chunks.length,mutationId:body.mutationId,updatedAt:new Date().toISOString()}));\n    return outputJson({ok:true,revision});\n  }catch(err){return outputJson({ok:false,error:err.message});}\n  finally{if(lock.hasLock())lock.releaseLock();}\n}\n";
 
       document.getElementById('modal-content').innerHTML = `
         <div class="modal-head">
@@ -5236,8 +5238,8 @@
           <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);">
             <strong style="color:var(--cz-green-light);">2. Sincronizar entre o PC da Oficina e o Celular</strong>
             <p style="margin-top:4px;color:var(--text-muted);">
-              • Clique em <strong>⬇️ Backup JSON</strong> para baixar o arquivo criptografado.<br/>
-              • No outro aparelho, abra o site e clique em <strong>📂 Carregar Arquivo de Backup (.json)</strong> direto na tela de login, digitando sua senha.
+              • Use o botão ☁️ para conectar cada aparelho ao mesmo hub.<br/>
+              • Depois da primeira publicação, abra o site em outro aparelho, conecte e entre com sua senha. O Backup JSON é uma cópia de segurança.
             </p>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
@@ -5249,8 +5251,210 @@
       openModal();
     }
 
+    // Sincronização do cofre completo. O servidor recebe somente o cofre cifrado.
+    const HUB_CONFIG_KEY = 'cruzzata_hub_connection_v3';
+    const HUB_PENDING_KEY = 'cruzzata_hub_pending_v3';
+    let hubConfig = JSON.parse(localStorage.getItem(HUB_CONFIG_KEY) || 'null');
+    let hubBusy = false, hubConflict = false, hubReady = false, hubSaveQueue = Promise.resolve();
+    let hubTimer, hubEditVersion = 0, hubLastError = '';
+    function hubStatus(message) {
+      let el = document.getElementById('hub-status');
+      if (!el) {
+        el = document.createElement('button'); el.id = 'hub-status';
+        el.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:9999;padding:10px 14px;border-radius:12px;background:#25391b;color:white;border:1px solid #6da543;max-width:75vw;cursor:pointer';
+        el.onclick = hubSettings; document.body.appendChild(el);
+      }
+      el.textContent = '☁️ ' + message;
+    }
+    function hubStoreConfig() { localStorage.setItem(HUB_CONFIG_KEY, JSON.stringify(hubConfig)); }
+    async function hubRequest(action, extra = {}) {
+      if (!hubConfig) throw new Error('Conecte este aparelho ao hub.');
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 45000);
+      try {
+        const res = await fetch(hubConfig.url, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+          body:JSON.stringify({action, token:hubConfig.token, ...extra}), signal:controller.signal});
+        if (!res.ok) throw new Error('Google respondeu ' + res.status);
+        let data;
+        try { data = await res.json(); } catch (_) { throw new Error('Publique a nova versão do Apps Script com acesso Qualquer pessoa.'); }
+        if (data.conflict) { hubConflict = true; hubStatus('Conflito: revisar alterações'); throw new Error('Outro aparelho salvou uma versão mais recente. Sua cópia foi preservada.'); }
+        if (!data.ok) throw new Error(data.error || 'Resposta sem confirmação.');
+        return data;
+      } finally { clearTimeout(timeout); }
+    }
+    function hubCleanVault(meta) {
+      const {cloudAdminToken, ...clean} = meta;
+      return clean;
+    }
+    function hubCache(bundle) {
+      const vault = {...bundle.vault, cloudIntakeUrl:hubConfig.url, cloudAdminToken:hubConfig.token};
+      localStorage.setItem(VAULT_META_KEY, JSON.stringify(vault));
+      localStorage.setItem(VAULT_DATA_KEY, JSON.stringify(bundle.payload));
+    }
+    async function hubApply(remote) {
+      if (!remote.bundle) return;
+      const editVersion = hubEditVersion;
+      let fresh;
+      if (activeDek) fresh = await decryptPayload(activeDek, remote.bundle.payload);
+      if (hubEditVersion !== editVersion || localStorage.getItem(HUB_PENDING_KEY)) return;
+      hubCache(remote.bundle);
+      hubConfig.revision = remote.revision; hubStoreConfig();
+      if (fresh) {
+        state = {...JSON.parse(JSON.stringify(EMPTY_DATA)), ...fresh};
+        updateSidebarBadges(); renderCoachBanner(); renderCurrentTab();
+      }
+    }
+    async function hubFlush() {
+      if (!hubReady || hubBusy || hubConflict || !hubConfig) return;
+      const pending = JSON.parse(localStorage.getItem(HUB_PENDING_KEY) || 'null');
+      if (!pending) return;
+      if (pending.url !== hubConfig.url) { hubStatus('Pendência de outra conexão'); return; }
+      hubBusy = true; hubStatus('Salvando na nuvem…');
+      try {
+        const result = await hubRequest('hub_write', {baseRevision:pending.baseRevision, mutationId:pending.mutationId, bundle:pending.bundle});
+        hubConfig.revision = result.revision; hubStoreConfig();
+        const latest = JSON.parse(localStorage.getItem(HUB_PENDING_KEY) || 'null');
+        if (latest && latest.mutationId === pending.mutationId) localStorage.removeItem(HUB_PENDING_KEY);
+        else if (latest) { latest.baseRevision = result.revision; localStorage.setItem(HUB_PENDING_KEY,JSON.stringify(latest)); }
+        hubStatus('Atualizado na nuvem');
+      } catch (err) { hubLastError = err.message; hubStatus(hubConflict ? 'Conflito: sua cópia está preservada' : 'Pendente de envio · clique para detalhes'); console.warn(err.message); }
+      finally { hubBusy = false; }
+      if (!hubConflict && localStorage.getItem(HUB_PENDING_KEY) && navigator.onLine) {
+        clearTimeout(hubTimer); hubTimer = setTimeout(hubFlush, 5000);
+      }
+    }
+    const originalSaveState = saveState;
+    saveState = function () {
+      if (!activeDek) return Promise.resolve();
+      hubEditVersion++;
+      const dek = activeDek, snapshot = JSON.parse(JSON.stringify(state)), vault = hubCleanVault(getVaultMeta());
+      hubSaveQueue = hubSaveQueue.catch(() => {}).then(async () => {
+        const payload = await encryptPayload(dek, snapshot);
+        localStorage.setItem(VAULT_DATA_KEY,JSON.stringify(payload));
+        updateSidebarBadges(); renderCoachBanner();
+        if (hubConfig) {
+          const previous = JSON.parse(localStorage.getItem(HUB_PENDING_KEY) || 'null');
+          const pending = {url:hubConfig.url, baseRevision:previous ? previous.baseRevision : hubConfig.revision,
+            mutationId:crypto.randomUUID(), bundle:{format:'CRUZZATA_ENCRYPTED_VAULT_V1',vault,payload}};
+          localStorage.setItem(HUB_PENDING_KEY,JSON.stringify(pending));
+          hubStatus('Alterações pendentes…');
+          clearTimeout(hubTimer); hubTimer=setTimeout(hubFlush,900);
+        } else hubStatus('Somente neste navegador · conectar');
+      }).catch(err => { hubStatus('Falha ao salvar · faça backup'); console.error(err); throw err; });
+      return hubSaveQueue;
+    };
+    async function hubPoll() {
+      if (!hubReady || !hubConfig || hubBusy || hubConflict || document.hidden) return;
+      if (localStorage.getItem(HUB_PENDING_KEY)) return hubFlush();
+      // Não substitui campos ou modais durante uma edição.
+      if (document.querySelector('#modal-backdrop.open, #hub-dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+      hubBusy=true;
+      try {
+        const editVersion = hubEditVersion;
+        const remote=await hubRequest('hub_read', {knownRevision:hubConfig.revision});
+        if (remote.revision !== hubConfig.revision) {
+          // Uma edição pode ter começado enquanto o pedido estava em trânsito.
+          if (editVersion === hubEditVersion && !localStorage.getItem(HUB_PENDING_KEY) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) {
+            await hubApply(remote); hubStatus('Atualizado deste e de outros aparelhos');
+          }
+        }
+      } catch (err) { hubStatus('Sem atualização · verificar conexão'); }
+      finally {hubBusy=false;}
+      if (activeDek && !localStorage.getItem(HUB_PENDING_KEY)) await syncClientsFromCloudIntake(true);
+    }
+    async function hubStartup() {
+      hubStatus(hubConfig ? 'Conectando ao hub…' : 'Conectar ao hub completo');
+      if (!hubConfig) return;
+      try {
+        const remote=await hubRequest('hub_read');
+        const pending=JSON.parse(localStorage.getItem(HUB_PENDING_KEY)||'null');
+        if (pending) {
+          hubReady=true;
+          await hubFlush();
+        } else if (remote.bundle) {
+          await hubApply(remote); hubReady=true; hubStatus('Hub carregado · entre com sua senha');
+        } else {
+          hubConfig.revision=0; hubStoreConfig(); hubReady=true; hubStatus('Nuvem vazia · publicar dados deste aparelho');
+        }
+      } catch (err) { hubStatus('Conexão indisponível · cópia local preservada'); }
+    }
+    function hubSettings() {
+      let dlg=document.getElementById('hub-dialog');
+      if (dlg) dlg.remove();
+      dlg=document.createElement('dialog'); dlg.id='hub-dialog';
+      dlg.style.cssText='background:#201c17;color:#fff;border:1px solid #699d40;border-radius:16px;padding:22px;width:min(540px,90vw)';
+      dlg.innerHTML=`<h2>Seu hub em todos os aparelhos</h2>
+        <p>Conecte usando a URL do Apps Script e a senha privada do catálogo. Depois, entre com sua senha da Carol ou do Bruno.</p>
+        <label>URL /exec</label><input id="hub-url" type="url" style="width:100%;margin:6px 0 14px">
+        <label>Senha privada do catálogo (ADMIN_TOKEN)</label><input id="hub-token" type="password" style="width:100%;margin:6px 0 14px">
+        <p id="hub-feedback" style="white-space:pre-wrap"></p>
+        <button class="btn btn-primary" id="hub-connect">Conectar / buscar hub</button>
+        <button class="btn" id="hub-publish">Publicar dados deste aparelho</button>
+        <button class="btn" id="hub-use-cloud">Carregar versão da nuvem</button>
+        <button class="btn" id="hub-export">Baixar cópia pendente</button>
+        <button class="btn" onclick="document.getElementById('hub-dialog').close()">Fechar</button>`;
+      document.body.appendChild(dlg);
+      dlg.querySelector('#hub-url').value=hubConfig?.url || getCloudIntakeUrl();
+      dlg.querySelector('#hub-token').value=hubConfig?.token || (getVaultMeta()||{}).cloudAdminToken || '';
+      const feedback = message => dlg.querySelector('#hub-feedback').textContent=message;
+      dlg.querySelector('#hub-connect').onclick=async()=>{
+        try {
+          const url=dlg.querySelector('#hub-url').value.trim(), token=dlg.querySelector('#hub-token').value.trim();
+          if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url) || !token) throw new Error('Informe a URL /exec e a senha privada.');
+          if (localStorage.getItem(HUB_PENDING_KEY)) throw new Error('Há alterações pendentes. Aguarde o envio ou baixe a cópia e use Carregar versão da nuvem.');
+          const old=hubConfig; hubConfig={url,token,revision:0};
+          let remote;
+          try { remote=await hubRequest('hub_read'); } catch(e) {hubConfig=old;throw e;}
+          hubStoreConfig(); hubReady=true; hubConflict=false;
+          if (remote.bundle) {
+            if (activeDek) { feedback('Existe um hub na nuvem. Faça backup dos dados locais e use Carregar versão da nuvem para entrar nele.'); hubReady=false; }
+            else { await hubApply(remote); renderAuthGate(); feedback('Hub carregado. Feche esta janela e entre com a sua senha habitual.'); }
+          } else { feedback('Conectado. Nuvem vazia: entre no escritório que contém os seus dados e clique Publicar dados deste aparelho.'); }
+        }catch(err){feedback(err.message);}
+      };
+      dlg.querySelector('#hub-publish').onclick=async()=>{
+        try {
+          if (!activeDek) throw new Error('Entre no escritório com seus dados ou restaure o backup primeiro.');
+          if (!hubConfig || !hubReady) throw new Error('Conecte ao hub primeiro.');
+          if (hubConflict) throw new Error('Conflito pendente. Baixe a cópia antes de carregar a versão da nuvem.');
+          const remote=await hubRequest('hub_read');
+          if (remote.revision !== hubConfig.revision) throw new Error('A nuvem mudou. Carregue sua versão antes de publicar.');
+          const meta=getVaultMeta(); meta.cloudIntakeUrl=hubConfig.url; meta.cloudAdminToken=hubConfig.token;
+          localStorage.setItem(VAULT_META_KEY,JSON.stringify(meta));
+          await saveState(); await hubFlush();
+          feedback(localStorage.getItem(HUB_PENDING_KEY)?'Ainda pendente: verifique conexão ou conflito.':'Hub completo publicado. Os outros aparelhos já podem conectar.');
+        }catch(err){feedback(err.message);}
+      };
+      dlg.querySelector('#hub-export').onclick=()=>{
+        const pending=JSON.parse(localStorage.getItem(HUB_PENDING_KEY)||'null');
+        if (!pending) return feedback('Sem cópia pendente. Use Backup JSON para exportar os dados atuais.');
+        const url=URL.createObjectURL(new Blob([JSON.stringify(pending.bundle)],{type:'application/json'}));
+        const a=document.createElement('a');a.href=url;a.download='Cruzzata_Copia_Pendente.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      };
+      dlg.querySelector('#hub-use-cloud').onclick=async()=>{
+        try {
+          if (hubBusy) throw new Error('Aguarde a sincronização em andamento.');
+          if (!confirm('Carregar a nuvem substituirá a cópia deste aparelho. Se há alterações pendentes, baixe a cópia antes de continuar.')) return;
+          const remote=await hubRequest('hub_read'); if(!remote.bundle) throw new Error('Nuvem vazia.');
+          localStorage.removeItem(HUB_PENDING_KEY);hubConflict=false;hubReady=true;
+          hubCache(remote.bundle);hubConfig.revision=remote.revision;hubStoreConfig();
+          lockOffice();renderAuthGate();feedback('Nuvem carregada. Feche e entre novamente.');hubStatus('Atualizado · entre com sua senha');
+        }catch(err){feedback(err.message);}
+      };
+      feedback(hubLastError || (hubConflict?'Outro aparelho alterou o hub. Baixe a cópia pendente antes de carregar a nuvem.':'As alterações são enviadas automaticamente. Outros aparelhos consultam atualizações a cada 15 segundos enquanto a página está aberta.'));
+      dlg.showModal();
+    }
+    const originalSecuritySave=saveSecuritySettings;
+    saveSecuritySettings=async function(){await originalSecuritySave();await saveState();};
+    window.addEventListener('online',()=>{if(hubConfig&&!hubReady)hubStartup();else hubFlush();});
+    window.addEventListener('beforeunload',e=>{if(localStorage.getItem(HUB_PENDING_KEY)){e.preventDefault();e.returnValue='';}});
+    window.addEventListener('storage',e=>{if([HUB_CONFIG_KEY,HUB_PENDING_KEY,VAULT_DATA_KEY].includes(e.key)){
+      hubReady=false;hubStatus('Outra aba alterou o hub · recarregue esta aba');
+    }});
+    setInterval(hubPoll,15000);
+
     // Boot: verifica se é link público do cliente (?cadastro) ou importação (?importar)
-    (function bootOffice() {
+    (async function bootOffice() {
       const searchParams = new URLSearchParams(window.location.search);
       const hash = window.location.hash || '';
       const isClientPortal = searchParams.has('cadastro') || searchParams.has('cliente') || hash === '#cadastro' || hash === '#cliente';
@@ -5259,7 +5463,8 @@
         return;
       }
       checkUrlForClientIntake();
-      tryRestoreActiveTabSession();
+      await hubStartup();
+      await tryRestoreActiveTabSession();
     })();
   </script>
 </body>
