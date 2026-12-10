@@ -15,12 +15,10 @@
       --cz-amber: #e69d24;
       --cz-red: #dc4c3e;
       --cz-blue: #3b82f6;
-      --cz-purple: #8b5cf6;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
       --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      --font-serif: Georgia, 'Times New Roman', serif;
       --font-mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
     }
 
@@ -92,10 +90,7 @@
       align-items: center;
       border-bottom: 3px solid var(--cz-ink);
     }
-    .brand-box svg {
-      display: block;
-      max-width: 100%;
-    }
+    .brand-box svg { display: block; max-width: 100%; }
     .brand-sub {
       margin-top: 6px;
       font-size: 10px;
@@ -139,21 +134,14 @@
       text-align: left;
       transition: all 0.15s ease;
     }
-    .nav-btn:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: #ffffff;
-    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
     .nav-btn.active {
       background: var(--cz-green);
       color: #ffffff;
       font-weight: 700;
       box-shadow: 0 2px 10px rgba(86, 171, 43, 0.35);
     }
-    .nav-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
+    .nav-left { display: flex; align-items: center; gap: 9px; }
     .nav-badge {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -162,10 +150,7 @@
       background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
     }
-    .nav-btn.active .nav-badge {
-      background: var(--cz-ink);
-      color: #ffffff;
-    }
+    .nav-btn.active .nav-badge { background: var(--cz-ink); color: #ffffff; }
 
     .sidebar-footer {
       padding: 12px;
@@ -174,11 +159,7 @@
       flex-direction: column;
       gap: 6px;
     }
-    .sb-mini-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
+    .sb-mini-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .sb-util-btn {
       padding: 7px 8px;
       border-radius: var(--radius-sm);
@@ -194,10 +175,7 @@
       gap: 5px;
       transition: 0.15s;
     }
-    .sb-util-btn:hover {
-      border-color: var(--cz-green);
-      color: #ffffff;
-    }
+    .sb-util-btn:hover { border-color: var(--cz-green); color: #ffffff; }
 
     /* MAIN CONTENT */
     .main {
@@ -212,7 +190,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
@@ -224,17 +202,8 @@
       align-items: center;
       gap: 10px;
     }
-    .page-title-wrap p {
-      color: var(--text-muted);
-      font-size: 13px;
-      margin-top: 2px;
-    }
-    .topbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .page-title-wrap p { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .mobile-menu-btn {
       display: none;
       padding: 8px 12px;
@@ -244,6 +213,36 @@
       border-radius: var(--radius-sm);
       font-weight: 700;
       cursor: pointer;
+    }
+
+    /* NEXT STEP COACH BAR */
+    .coach-banner {
+      background: var(--green-tint);
+      border: 1px solid var(--cz-green);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .coach-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .coach-pill {
+      background: var(--cz-green);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
     }
 
     /* BUTTONS & INPUTS */
@@ -262,24 +261,10 @@
       transition: 0.15s;
     }
     .btn:hover { border-color: var(--cz-green); }
-    .btn-primary {
-      background: var(--cz-green);
-      border-color: var(--cz-green);
-      color: #ffffff;
-    }
-    .btn-primary:hover {
-      background: var(--cz-green-dark);
-      border-color: var(--cz-green-dark);
-    }
-    .btn-danger {
-      background: var(--red-tint);
-      border-color: var(--cz-red);
-      color: var(--cz-red);
-    }
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 12px;
-    }
+    .btn-primary { background: var(--cz-green); border-color: var(--cz-green); color: #ffffff; }
+    .btn-primary:hover { background: var(--cz-green-dark); border-color: var(--cz-green-dark); }
+    .btn-danger { background: var(--red-tint); border-color: var(--cz-red); color: var(--cz-red); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     input, select, textarea {
       width: 100%;
@@ -293,9 +278,7 @@
       outline: none;
       transition: border-color 0.15s;
     }
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--cz-green);
-    }
+    input:focus, select:focus, textarea:focus { border-color: var(--cz-green); }
     label {
       display: block;
       font-size: 11px;
@@ -345,10 +328,7 @@
       margin: 6px 0 3px;
       color: var(--text-main);
     }
-    .kpi-sub {
-      font-size: 12px;
-      color: var(--text-soft);
-    }
+    .kpi-sub { font-size: 12px; color: var(--text-soft); }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
@@ -368,12 +348,68 @@
       padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
+    .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    /* ONBOARDING ROADMAP & EMPTY GUIDES */
+    .wizard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .wizard-step {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: 0.15s;
+    }
+    .wizard-step.done {
+      border-color: rgba(86, 171, 43, 0.45);
+      background: var(--green-tint);
+    }
+    .wizard-step.next-up {
+      border: 1.5px solid var(--cz-green);
+      box-shadow: 0 0 0 3px rgba(86, 171, 43, 0.12);
+    }
+    .empty-guide {
+      background: var(--bg-card);
+      border: 1.5px dashed var(--cz-green);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      max-width: 720px;
+      margin: 12px auto;
+      box-shadow: var(--shadow);
+    }
+    .empty-guide-tag {
+      display: inline-block;
+      background: var(--green-tint);
+      color: var(--cz-green-light);
+      border: 1px solid rgba(86, 171, 43, 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .empty-guide h3 { font-size: 19px; margin-bottom: 6px; }
+    .empty-guide p { color: var(--text-muted); font-size: 13px; margin-bottom: 14px; }
+    .guide-checklist {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
     }
 
     /* BADGES & PILLS */
@@ -392,13 +428,7 @@
     .badge-blue { background: var(--blue-tint); color: var(--cz-blue); border: 1px solid rgba(59,130,246,0.35); }
     .badge-neutral { background: var(--bg-card-alt); color: var(--text-muted); border: 1px solid var(--border); }
 
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 16px;
-    }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
     .chip {
       padding: 6px 12px;
       border-radius: 99px;
@@ -409,11 +439,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .chip.active {
-      background: var(--cz-green);
-      border-color: var(--cz-green);
-      color: #ffffff;
-    }
+    .chip.active { background: var(--cz-green); border-color: var(--cz-green); color: #ffffff; }
 
     /* TABLES */
     .table-wrap {
@@ -422,16 +448,8 @@
       border-radius: var(--radius-md);
       background: var(--bg-card);
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
-    th, td {
-      padding: 11px 13px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--border); }
     th {
       background: var(--bg-card-alt);
       font-size: 11px;
@@ -448,7 +466,7 @@
     .section.active { display: block; animation: fadeIn 0.18s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* CLIENT CARD SPECIFICS */
+    /* CLIENT CARD */
     .client-stats-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -462,13 +480,7 @@
     .cs-item span { display: block; font-size: 10px; text-transform: uppercase; color: var(--text-soft); font-weight: 700; }
     .cs-item strong { font-family: var(--font-mono); font-size: 13px; color: var(--text-main); }
     .cs-item strong.money { color: var(--cz-green-light); }
-
-    .pref-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin: 8px 0;
-    }
+    .pref-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
     .gift-box {
       background: var(--green-tint);
       border: 1px dashed var(--cz-green);
@@ -479,18 +491,8 @@
     }
 
     /* PRICING MODULE */
-    .pricing-layout {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 18px;
-      align-items: start;
-    }
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
+    .pricing-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
     .cost-bar {
       height: 16px;
       border-radius: 99px;
@@ -508,12 +510,7 @@
       border-radius: var(--radius-md);
       margin-bottom: 14px;
     }
-    .price-highlight .big-num {
-      font-family: var(--font-mono);
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }
+    .price-highlight .big-num { font-family: var(--font-mono); font-size: 32px; font-weight: 800; letter-spacing: -0.5px; }
 
     /* PROGRESS BAR */
     .progress-track {
@@ -524,11 +521,7 @@
       border: 1px solid var(--border);
       margin: 8px 0;
     }
-    .progress-fill {
-      height: 100%;
-      background: var(--cz-green);
-      transition: width 0.25s ease;
-    }
+    .progress-fill { height: 100%; background: var(--cz-green); transition: width 0.25s ease; }
 
     /* MODAL */
     .modal-backdrop {
@@ -562,28 +555,11 @@
       border-bottom: 1px solid var(--border);
     }
 
-    /* BAR CHARTS IN REPORTS */
-    .hbar-row {
-      margin-bottom: 10px;
-    }
-    .hbar-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-    .hbar-bg {
-      height: 10px;
-      background: var(--bg-card-alt);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .hbar-val {
-      height: 100%;
-      background: var(--cz-green);
-      border-radius: 99px;
-    }
+    /* BAR CHARTS */
+    .hbar-row { margin-bottom: 10px; }
+    .hbar-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; font-weight: 600; }
+    .hbar-bg { height: 10px; background: var(--bg-card-alt); border-radius: 99px; overflow: hidden; }
+    .hbar-val { height: 100%; background: var(--cz-green); border-radius: 99px; }
 
     .print-only-header { display: none; }
 
@@ -618,7 +594,7 @@
 
     @media print {
       body { background: #ffffff !important; color: #1f140f !important; display: block; }
-      .sidebar, .topbar-actions, .filter-bar, .btn, .no-print, .mobile-menu-btn { display: none !important; }
+      .sidebar, .topbar-actions, .filter-bar, .btn, .no-print, .mobile-menu-btn, .coach-banner { display: none !important; }
       .main { margin-left: 0 !important; padding: 0 !important; max-width: 100% !important; }
       .card, .kpi-card, .table-wrap { box-shadow: none !important; border: 1px solid #ccc !important; background: #fff !important; color: #1f140f !important; break-inside: avoid; }
       .print-only-header {
@@ -641,14 +617,12 @@
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="brand-box">
-      <!-- EXACT VECTOR MONOGRAM FROM logo cruzzata (1).svg -->
       <svg width="74" height="84" viewBox="240 85 600 765" aria-label="Monograma Cruzzata">
         <path fill="#ffffff" d="M317.59,156.29h513.31c1.67,0,3.02-1.36,3.02-3.02v-59.71c0-1.67-1.35-3.02-3.02-3.02H249.1c-1.67,0-3.02,1.35-3.02,3.02v747.95c0,1.67,1.35,3.03,3.02,3.03h581.8c1.67,0,3.02-1.36,3.02-3.03v-59.71c0-1.66-1.35-3.02-3.02-3.02H317.59c-1.66,0-3.02-1.35-3.02-3.02V159.31C314.57,157.64,315.93,156.29,317.59,156.29Z"/>
         <path fill="#ffffff" d="M824.35,171.66h-489.11c-1.62,0-2.94,1.31-2.94,2.94v58.15c0,1.62,1.32,2.94,2.94,2.94h176.29c1.63,0,2.94,1.32,2.94,2.94v136.41c0,1.62-1.31,2.94-2.94,2.94h-18.3c-1.62,0-2.94,1.32-2.94,2.94v66.16c0,1.62,1.32,2.94,2.94,2.94h18.3c1.63,0,2.94,1.31,2.94,2.94v4.74c0,.79-.31,1.55-.88,2.1l-24.48,24.06c-.55.54-1.29.84-2.06.84h-105.88c-1.62,0-2.94,1.32-2.94,2.94v66.16c0,1.62,1.32,2.94,2.94,2.94h26.56c2.63,0,3.94,3.2,2.06,5.04l-76.61,75.26c-.56.56-.88,1.31-.88,2.1v121.33c0,1.63,1.32,2.94,2.94,2.94h489.11c1.62,0,2.94-1.31,2.94-2.94v-58.15c0-1.62-1.32-2.94-2.94-2.94h-450.56c-2.62,0-3.94-3.17-2.08-5.03l137.39-136.75c.55-.55,1.3-.86,2.07-.86h.36c1.63,0,2.94,1.32,2.94,2.94v128.28c0,1.62,1.32,2.94,2.95,2.94h66.15c1.63,0,2.94-1.32,2.94-2.94v-128.28c0-1.62,1.32-2.94,2.94-2.94h20.63c1.63,0,2.94-1.32,2.94-2.94v-66.16c0-1.62-1.31-2.94-2.94-2.94h-20.63c-1.62,0-2.94-1.31-2.94-2.94h0c0-.78.31-1.53.87-2.08l28.93-28.81c.56-.54,1.3-.85,2.08-.85h103.75c1.63,0,2.94-1.32,2.94-2.94v-66.16c0-1.62-1.31-2.94-2.94-2.94h-25.47c-2.62,0-3.94-3.18-2.08-5.03l131.83-131.22c.56-.55.87-1.3.87-2.09v-65.04C827.29,172.97,825.97,171.66,824.35,171.66ZM595.68,377.98h-6.23c-1.62,0-2.94-1.32-2.94-2.94v-136.41c0-1.62,1.32-2.94,2.94-2.94h145.08c2.63,0,3.94,3.19,2.06,5.04l-138.85,136.41C597.19,377.68,596.45,377.98,595.68,377.98Z"/>
         <circle fill="#ffffff" cx="422.61" cy="321.23" r="65.28"/>
         <circle fill="#ffffff" cx="679.19" cy="607.11" r="65.28"/>
       </svg>
-      <!-- EXACT VECTOR WORDMARK FROM logo cruzzata (1).svg -->
       <svg width="166" height="25" viewBox="140 875 800 120" style="margin-top:6px" aria-label="CRUZZATA">
         <path fill="#1f140f" d="M245.53,962.43l-4.08,19.95q-16.7,6.96-36.28,6.96-24.15,0-40.97-12.61-18.62-13.81-18.62-37.12,0-23.07,19.47-37.37,17.65-12.85,41.92-12.85,16.94,0,36.28,6.96.95,9.86,1.68,19.95h-3.48q-6.01-22.23-33.28-22.23-19.11,0-32.08,11.41-13.58,11.9-13.58,30.64,0,19.7,13.34,33.88,13.58,14.66,33.41,14.66,12.13,0,20.66-5.77,9.37-6.25,11.53-17.66L245.53,962.43Z"/>
         <path fill="#1f140f" d="M347.17,987.42q-12.71-1.2-10.91-1.2c-.32,0-1.76.12-4.32.36q-5.16.48-9.59.84-11.88-10.09-35.87-45.17-2.64,0-7.38-.3c-3.15-.2-5.5-.3-7.02-.3v26.07q0,9.13,2.16,12.25,2.78,3.97,11.78,3.97v3.48q-3.24,0-9.94-.6t-9.81-.6q-3.86,0-11.7.6-7.83.6-11.56.6v-3.48q7.21,0,9.97-1.69,3.97-2.28,3.97-9.25v-68.36q0-6.24-4.2-8.16-2.18-1.08-9.74-1.69v-3.48q6.01,1.44,23.78.6,12.75-.6,11.54-.6,45.17,0,45.17,24.27,0,16.7-21.98,23.79,8.04,11.05,19.7,26.07,15.97,18.5,25.95,18.5V987.42ZM307.89,916.78q0-20.78-28.26-20.78-4.68,0-7.55.48v40q4.67,1.21,8.03,1.21,11.37,0,18.92-4.81Q307.89,927.24,307.89,916.78Z"/>
@@ -665,7 +639,7 @@
     <div class="nav-scroll">
       <div class="nav-group-label">Operação Diária</div>
       <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
-        <span class="nav-left">📊 Visão Geral</span>
+        <span class="nav-left">📊 Visão Geral &amp; Guia</span>
       </button>
       <button class="nav-btn" data-tab="orders" onclick="switchTab('orders')">
         <span class="nav-left">📦 Pedidos &amp; Encomendas</span>
@@ -729,7 +703,7 @@
         </svg>
         <div>
           <strong style="font-size:18px;letter-spacing:1px;">CRUZZATA · RELATÓRIO OFICIAL</strong>
-          <div style="font-size:12px;opacity:0.9;">Oficina &amp; Estúdio de Fingerboard · Nova Friburgo - RJ</div>
+          <div style="font-size:12px;opacity:0.9;">Oficina &amp; Estúdio de Fingerboard · Nova Friburgo, RJ</div>
         </div>
       </div>
       <div id="print-date-stamp" style="font-size:12px;font-weight:700;"></div>
@@ -741,20 +715,36 @@
         <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
         <div class="page-title-wrap">
           <h1 id="page-title">Visão Geral da Oficina</h1>
-          <p id="page-subtitle">Painel unificado de produção, financeiro, estoque e comunidade Cruzzata</p>
+          <p id="page-subtitle">Ambiente limpo pronto para receber os dados reais da Cruzzata</p>
         </div>
       </div>
-      <div class="topbar-actions" id="topbar-actions">
+      <div class="topbar-actions">
         <button class="btn btn-primary" onclick="openOrderModal()">+ Novo Pedido</button>
         <button class="btn" onclick="openClientModal()">+ Novo Cliente</button>
         <button class="btn" onclick="switchTab('pricing')">🧮 Calcular Preço</button>
       </div>
     </div>
 
+    <!-- COACH BANNER (GUIA DINÂMICO DO PRÓXIMO PASSO) -->
+    <div class="coach-banner no-print" id="coach-banner"></div>
+
     <!-- ========================================== -->
-    <!-- 1. DASHBOARD / VISÃO GERAL                 -->
+    <!-- 1. DASHBOARD / VISÃO GERAL & GUIA          -->
     <!-- ========================================== -->
     <section id="sec-dashboard" class="section active">
+      <!-- ROTEIRO DE ALIMENTAÇÃO DO SISTEMA -->
+      <div class="card" id="onboarding-card" style="margin-bottom:20px;border-color:var(--cz-green);">
+        <div class="card-header">
+          <div class="card-title">🧭 Guia de Alimentação do Escritório Cruzzata</div>
+          <span class="badge badge-green" id="onboarding-progress-badge">0 de 6 etapas concluídas</span>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);">
+          O ambiente está 100% zerado (sem dados fictícios). Siga a ordem abaixo para alimentar o sistema aos poucos e liberar automaticamente a precificação real, o controle de estoque e os relatórios:
+        </p>
+        <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" id="onboarding-progress-fill" style="width:0%"></div></div>
+        <div class="wizard-grid" id="onboarding-steps-grid"></div>
+      </div>
+
       <div class="kpi-grid" id="dash-kpis"></div>
 
       <div class="grid-2" style="margin-bottom:18px;">
@@ -798,29 +788,32 @@
     <!-- 2. PEDIDOS & ENCOMENDAS                    -->
     <!-- ========================================== -->
     <section id="sec-orders" class="section">
-      <div class="filter-bar">
-        <div id="order-status-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-        <div style="flex:1;min-width:220px;max-width:340px;margin-left:auto;">
-          <input type="text" id="order-search" placeholder="Buscar por cliente, item, código ou spec..." oninput="renderOrders()" />
+      <div id="orders-empty-guide"></div>
+      <div id="orders-content" style="display:none;">
+        <div class="filter-bar">
+          <div id="order-status-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          <div style="flex:1;min-width:220px;max-width:340px;margin-left:auto;">
+            <input type="text" id="order-search" placeholder="Buscar por cliente, item, código ou spec..." oninput="renderOrders()" />
+          </div>
+          <button class="btn btn-primary" onclick="openOrderModal()">+ Novo Pedido</button>
         </div>
-        <button class="btn btn-primary" onclick="openOrderModal()">+ Novo Pedido</button>
-      </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Código / Data</th>
-              <th>Cliente</th>
-              <th>Item &amp; Especificações</th>
-              <th>Entrega</th>
-              <th>Valores (Total / Pago)</th>
-              <th>Status</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody id="orders-tbody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código / Data</th>
+                <th>Cliente</th>
+                <th>Item &amp; Especificações</th>
+                <th>Entrega</th>
+                <th>Valores (Total / Pago)</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -831,12 +824,12 @@
       <div class="card" style="margin-bottom:16px;background:var(--green-tint);border-color:var(--cz-green);">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
           <div>
-            <strong style="color:var(--cz-green-light);font-size:14px;">📐 Método de Precificação Cruzzata (Custo Direto + Hora Técnica + Markup Divisor)</strong>
+            <strong style="color:var(--cz-green-light);font-size:14px;">📐 Como funciona a Precificação Cruzzata (Passo a Passo)</strong>
             <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
-              Calcula o preço ideal cobrindo insumos proporcionais, tempo de bancada do Bruno + arte/acabamento da Carol, rateio de custos fixos da oficina, taxas de venda e lucro líquido real.
+              1) Defina os custos fixos e horas da oficina no quadro 1 para descobrir o valor da sua hora técnica. 2) Puxe os insumos reais da matéria-prima no quadro 2. 3) Informe os minutos de produção e arte no quadro 3 para obter o preço com lucro.
             </div>
           </div>
-          <button class="btn btn-sm" onclick="resetPricingForm()">Limpar Calculadora</button>
+          <button class="btn btn-sm" onclick="resetPricingForm()">Limpar Peça Atual</button>
         </div>
       </div>
 
@@ -844,7 +837,7 @@
         <!-- COLUNA ESQUERDA: INPUTS -->
         <div style="display:flex;flex-direction:column;gap:16px;">
           <!-- PASSO 1 -->
-          <div class="card">
+          <div class="card" id="pricing-step1-card">
             <div class="card-header">
               <div class="card-title">1. Parâmetros da Oficina &amp; Hora Técnica</div>
               <span class="badge badge-green" id="hourly-rate-badge">R$ 0,00/h</span>
@@ -852,31 +845,34 @@
             <div class="form-row">
               <div>
                 <label>Custos Fixos Oficina / Mês (R$)</label>
-                <input type="number" step="1" id="pr-fixed-month" oninput="calcPricing()" />
+                <input type="number" step="1" id="pr-fixed-month" placeholder="Ex: 350" oninput="calcPricing()" />
               </div>
               <div>
                 <label>Meta Pró-Labore Mensal (R$)</label>
-                <input type="number" step="50" id="pr-prolabore" oninput="calcPricing()" />
+                <input type="number" step="50" id="pr-prolabore" placeholder="Ex: 2000" oninput="calcPricing()" />
               </div>
               <div>
                 <label>Horas Produtivas / Mês</label>
-                <input type="number" step="1" id="pr-hours-month" oninput="calcPricing()" />
+                <input type="number" step="1" id="pr-hours-month" placeholder="Ex: 100" oninput="calcPricing()" />
               </div>
             </div>
-            <div style="font-size:11px;color:var(--text-soft);">
-              * Custos fixos incluem energia elétrica da prensa/lixadeira/impressora, internet, manutenção de ferramentas e desgaste de moldes.
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
+              <span style="font-size:11px;color:var(--text-soft);">
+                * Some energia, internet, desgaste de moldes/ferramentas + o salário mensal desejado dividido pelas horas na bancada.
+              </span>
+              <button class="btn btn-primary btn-sm" onclick="confirmPricingConfig()">✓ Salvar Parâmetros da Oficina</button>
             </div>
           </div>
 
           <!-- PASSO 2 -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">2. Identificação &amp; Matéria-Prima do Produto</div>
+              <div class="card-title">2. Identificação &amp; Matéria-Prima da Peça</div>
             </div>
             <div class="form-row">
               <div style="flex:2;">
                 <label>Nome do Produto / Peça</label>
-                <input type="text" id="pr-name" placeholder="Ex: Deck 5-Ply Pro 34mm · Série Samurai" oninput="calcPricing()" />
+                <input type="text" id="pr-name" placeholder="Ex: Deck 5-Ply 34mm ou Curb Concreto" oninput="calcPricing()" />
               </div>
               <div>
                 <label>Categoria</label>
@@ -890,17 +886,10 @@
               </div>
             </div>
 
-            <div style="background:var(--bg-card-alt);padding:11px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:12px;">
-              <label style="color:var(--cz-green-light);">+ Puxar Insumo do Estoque de Matéria-Prima</label>
-              <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;margin-top:4px;">
-                <select id="pr-mat-select"></select>
-                <input type="number" step="0.01" id="pr-mat-qty" placeholder="Qtd usada" value="1" />
-                <button class="btn btn-primary btn-sm" onclick="addPricingMaterialFromStock()">Adicionar</button>
-              </div>
-            </div>
+            <div id="pr-stock-picker-box"></div>
 
             <div id="pr-materials-list"></div>
-            <button class="btn btn-sm" style="margin-top:8px;" onclick="addCustomPricingMaterial()">+ Item Avulso (Embalagem, Lixa, etc.)</button>
+            <button class="btn btn-sm" style="margin-top:8px;" onclick="addCustomPricingMaterial()">+ Adicionar Insumo Avulso (Embalagem, Lixa, Cola...)</button>
           </div>
 
           <!-- PASSO 3 -->
@@ -911,29 +900,29 @@
             <div class="form-row">
               <div>
                 <label>Tempo Bancada / Produção (min)</label>
-                <input type="number" step="5" id="pr-min-prod" value="45" oninput="calcPricing()" />
+                <input type="number" step="5" id="pr-min-prod" value="0" placeholder="Ex: 40" oninput="calcPricing()" />
               </div>
               <div>
                 <label>Tempo Arte / Acabamento (min)</label>
-                <input type="number" step="5" id="pr-min-art" value="25" oninput="calcPricing()" />
+                <input type="number" step="5" id="pr-min-art" value="0" placeholder="Ex: 20" oninput="calcPricing()" />
               </div>
               <div>
                 <label>Margem Perda / Refugo (%)</label>
-                <input type="number" step="1" id="pr-waste-pct" value="8" oninput="calcPricing()" />
+                <input type="number" step="1" id="pr-waste-pct" oninput="calcPricing()" />
               </div>
             </div>
             <div class="form-row">
               <div>
                 <label>Taxas Venda / Cartão / MEI (%)</label>
-                <input type="number" step="0.5" id="pr-tax-pct" value="6" oninput="calcPricing()" />
+                <input type="number" step="0.5" id="pr-tax-pct" oninput="calcPricing()" />
               </div>
               <div>
                 <label>Margem de Lucro Líquido (%)</label>
-                <input type="number" step="1" id="pr-profit-pct" value="35" oninput="calcPricing()" />
+                <input type="number" step="1" id="pr-profit-pct" oninput="calcPricing()" />
               </div>
               <div>
-                <label>Preço Praticado / Manual (Opcional)</label>
-                <input type="number" step="0.5" id="pr-manual-price" placeholder="Deixe vazio p/ sugerido" oninput="calcPricing()" />
+                <label>Preço Manual (Opcional)</label>
+                <input type="number" step="0.5" id="pr-manual-price" placeholder="Vazio = preço sugerido" oninput="calcPricing()" />
               </div>
             </div>
           </div>
@@ -945,7 +934,7 @@
             <div class="price-highlight">
               <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:700;opacity:0.9;">Preço de Venda Sugerido (Varejo)</div>
               <div class="big-num" id="res-final-price">R$ 0,00</div>
-              <div style="font-size:12px;margin-top:4px;opacity:0.95;" id="res-markup-info">Markup Divisor: 1.00x · Lucro Líquido: R$ 0,00</div>
+              <div style="font-size:12px;margin-top:4px;opacity:0.95;" id="res-markup-info">Preencha os custos ao lado para calcular</div>
             </div>
 
             <div class="cost-bar" id="res-cost-bar"></div>
@@ -983,43 +972,49 @@
     <!-- 4. ESTOQUE PRONTA ENTREGA                  -->
     <!-- ========================================== -->
     <section id="sec-products" class="section">
-      <div class="filter-bar">
-        <div id="prod-cat-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-        <div style="flex:1;min-width:200px;max-width:320px;margin-left:auto;">
-          <input type="text" id="prod-search" placeholder="Buscar produto, SKU ou mold..." oninput="renderProducts()" />
+      <div id="products-empty-guide"></div>
+      <div id="products-content" style="display:none;">
+        <div class="filter-bar">
+          <div id="prod-cat-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          <div style="flex:1;min-width:200px;max-width:320px;margin-left:auto;">
+            <input type="text" id="prod-search" placeholder="Buscar produto, SKU ou mold..." oninput="renderProducts()" />
+          </div>
+          <button class="btn btn-primary" onclick="openProductModal()">+ Novo Produto</button>
         </div>
-        <button class="btn btn-primary" onclick="openProductModal()">+ Novo Produto</button>
+        <div class="grid-3" id="products-grid"></div>
       </div>
-      <div class="grid-3" id="products-grid"></div>
     </section>
 
     <!-- ========================================== -->
     <!-- 5. MATÉRIA-PRIMA & INSUMOS                 -->
     <!-- ========================================== -->
     <section id="sec-materials" class="section">
-      <div class="filter-bar">
-        <button class="chip active" id="mat-filter-all" onclick="setMatFilter('all')">Todos os Insumos</button>
-        <button class="chip" id="mat-filter-low" onclick="setMatFilter('low')">⚠️ Abaixo do Mínimo</button>
-        <div style="flex:1;min-width:200px;max-width:320px;margin-left:auto;">
-          <input type="text" id="mat-search" placeholder="Buscar madeira, cimento, vinil..." oninput="renderMaterials()" />
+      <div id="materials-empty-guide"></div>
+      <div id="materials-content" style="display:none;">
+        <div class="filter-bar">
+          <button class="chip active" id="mat-filter-all" onclick="setMatFilter('all')">Todos os Insumos</button>
+          <button class="chip" id="mat-filter-low" onclick="setMatFilter('low')">⚠️ Abaixo do Mínimo</button>
+          <div style="flex:1;min-width:200px;max-width:320px;margin-left:auto;">
+            <input type="text" id="mat-search" placeholder="Buscar madeira, cimento, vinil..." oninput="renderMaterials()" />
+          </div>
+          <button class="btn btn-primary" onclick="openMaterialModal()">+ Nova Matéria-Prima</button>
         </div>
-        <button class="btn btn-primary" onclick="openMaterialModal()">+ Nova Matéria-Prima</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Insumo / Material</th>
-              <th>Categoria</th>
-              <th>Fornecedor</th>
-              <th>Custo Unitário</th>
-              <th>Estoque Atual</th>
-              <th>Status</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody id="materials-tbody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Insumo / Material</th>
+                <th>Categoria</th>
+                <th>Fornecedor</th>
+                <th>Custo Unitário</th>
+                <th>Estoque Atual</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="materials-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -1027,40 +1022,49 @@
     <!-- 6. CLIENTES & VÍNCULO COMUNITÁRIO          -->
     <!-- ========================================== -->
     <section id="sec-clients" class="section">
-      <div class="filter-bar">
-        <button class="chip active" id="cli-filter-all" onclick="setClientFilter('all')">Todos os Clientes</button>
-        <button class="chip" id="cli-filter-bday" onclick="setClientFilter('bday')">🎂 Aniversariantes do Mês</button>
-        <button class="chip" id="cli-filter-vip" onclick="setClientFilter('vip')">⭐ Maiores Compradores</button>
-        <div style="flex:1;min-width:220px;max-width:340px;margin-left:auto;">
-          <input type="text" id="client-search" placeholder="Buscar nome, @insta, deck preferido, cor..." oninput="renderClients()" />
+      <div id="clients-empty-guide"></div>
+      <div id="clients-content" style="display:none;">
+        <div class="filter-bar">
+          <button class="chip active" id="cli-filter-all" onclick="setClientFilter('all')">Todos os Clientes</button>
+          <button class="chip" id="cli-filter-bday" onclick="setClientFilter('bday')">🎂 Aniversariantes do Mês</button>
+          <button class="chip" id="cli-filter-vip" onclick="setClientFilter('vip')">⭐ Maiores Compradores</button>
+          <div style="flex:1;min-width:220px;max-width:340px;margin-left:auto;">
+            <input type="text" id="client-search" placeholder="Buscar nome, @insta, deck preferido, cor..." oninput="renderClients()" />
+          </div>
+          <button class="btn btn-primary" onclick="openClientModal()">+ Novo Cliente</button>
         </div>
-        <button class="btn btn-primary" onclick="openClientModal()">+ Novo Cliente</button>
+        <div class="grid-3" id="clients-grid"></div>
       </div>
-      <div class="grid-3" id="clients-grid"></div>
     </section>
 
     <!-- ========================================== -->
     <!-- 7. FORNECEDORES                            -->
     <!-- ========================================== -->
     <section id="sec-suppliers" class="section">
-      <div class="filter-bar">
-        <div style="flex:1;min-width:220px;max-width:360px;">
-          <input type="text" id="sup-search" placeholder="Buscar fornecedor, material ou cidade..." oninput="renderSuppliers()" />
+      <div id="suppliers-empty-guide"></div>
+      <div id="suppliers-content" style="display:none;">
+        <div class="filter-bar">
+          <div style="flex:1;min-width:220px;max-width:360px;">
+            <input type="text" id="sup-search" placeholder="Buscar fornecedor, material ou cidade..." oninput="renderSuppliers()" />
+          </div>
+          <button class="btn btn-primary" style="margin-left:auto;" onclick="openSupplierModal()">+ Novo Fornecedor</button>
         </div>
-        <button class="btn btn-primary" style="margin-left:auto;" onclick="openSupplierModal()">+ Novo Fornecedor</button>
+        <div class="grid-3" id="suppliers-grid"></div>
       </div>
-      <div class="grid-3" id="suppliers-grid"></div>
     </section>
 
     <!-- ========================================== -->
     <!-- 8. IDEIAS & PROJETOS FUTUROS               -->
     <!-- ========================================== -->
     <section id="sec-projects" class="section">
-      <div class="filter-bar">
-        <div id="proj-status-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-        <button class="btn btn-primary" style="margin-left:auto;" onclick="openProjectModal()">+ Nova Ideia / Projeto</button>
+      <div id="projects-empty-guide"></div>
+      <div id="projects-content" style="display:none;">
+        <div class="filter-bar">
+          <div id="proj-status-chips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          <button class="btn btn-primary" style="margin-left:auto;" onclick="openProjectModal()">+ Nova Ideia / Projeto</button>
+        </div>
+        <div class="grid-3" id="projects-grid"></div>
       </div>
-      <div class="grid-3" id="projects-grid"></div>
     </section>
 
     <!-- ========================================== -->
@@ -1099,7 +1103,6 @@
         </div>
       </div>
 
-      <!-- KPIs FINANCEIROS DO RELATÓRIO -->
       <div class="kpi-grid" id="rep-kpis"></div>
 
       <div class="grid-2" style="margin-bottom:18px;">
@@ -1152,210 +1155,27 @@
 
   <script>
     // =========================================================
-    // ESTADO & DADOS INICIAIS REALISTAS DA CRUZZATA
+    // ESTADO 100% CRU (ZERO DADOS FICTÍCIOS)
     // =========================================================
-    const STORAGE_KEY = 'cruzzata_office_v2';
+    const STORAGE_KEY = 'cruzzata_office_clean_v1';
 
-    const DEFAULT_DATA = {
+    const EMPTY_DATA = {
       pricingConfig: {
-        fixedMonth: 480,
-        prolabore: 2400,
-        hoursMonth: 120,
-        wastePct: 8,
+        configured: false,
+        fixedMonth: 0,
+        prolabore: 0,
+        hoursMonth: 0,
+        wastePct: 5,
         taxPct: 6,
         profitPct: 35
       },
-      savedPrices: [
-        { id: 'pr1', name: 'Deck 5-Ply Pro 34mm (Gráfico Exclusivo)', cat: 'Decks', matCost: 14.50, laborCost: 26.00, finalPrice: 74.90, profit: 29.90 },
-        { id: 'pr2', name: 'Curb Concreto + Azulejo Vintage', cat: 'Obstáculos', matCost: 16.80, laborCost: 22.00, finalPrice: 69.90, profit: 26.90 },
-        { id: 'pr3', name: 'Kit Mini Street Props 1:8 (Spray + Caixa)', cat: 'Props 1:8', matCost: 5.20, laborCost: 14.00, finalPrice: 34.90, profit: 13.60 }
-      ],
-      clients: [
-        {
-          id: 'c1',
-          name: 'Lucas Andrade',
-          insta: '@lucas.fb_nf',
-          phone: '(22) 99812-3410',
-          city: 'Nova Friburgo - RJ',
-          birthday: '2003-12-18',
-          deckSize: '34mm',
-          shape: 'Street / Popsicle',
-          concave: 'Médio',
-          style: 'Street técnico & corrimão',
-          favColors: 'Verde musgo, preto fosco, madeira natural',
-          giftHistory: 'Adesivo holográfico Cruzzata + Mini lata spray 1:8 azul',
-          nextGiftIdea: 'Fingerboard wax Cruzzata + cartela adesivos samurai',
-          notes: 'Cola sempre nas sessões da CZZT Plaza. Curte gráficos estilo xilogravura.',
-          legacyOrders: 2,
-          legacySpent: 135.00
-        },
-        {
-          id: 'c2',
-          name: 'Mariana Tavares',
-          insta: '@mari.finger',
-          phone: '(21) 99744-8821',
-          city: 'Rio de Janeiro - RJ',
-          birthday: '2001-05-09',
-          deckSize: '33.5mm',
-          shape: 'Boxy / Nose cheio',
-          concave: 'Alto',
-          style: 'Plaza & transições',
-          favColors: 'Lilás, creme, prata holográfico',
-          giftHistory: 'Mini caixa de pizza 1:8 + adesivo vinil prata',
-          nextGiftIdea: 'Mini caixa de cereal 1:8 customizada',
-          notes: 'Coleciona obstáculos de azulejo da Cruzzata.',
-          legacyOrders: 3,
-          legacySpent: 240.00
-        },
-        {
-          id: 'c3',
-          name: 'Gabriel Rocha',
-          insta: '@biel_skt8',
-          phone: '(22) 99201-7765',
-          city: 'Nova Friburgo - RJ',
-          birthday: '2006-12-27',
-          deckSize: '32mm',
-          shape: 'Street clássico',
-          concave: 'Baixo / Médio',
-          style: 'Flip & manual',
-          favColors: 'Vermelho, preto, dourado',
-          giftHistory: 'Cartela mini adesivos Cruzzata',
-          nextGiftIdea: 'Sacola kraft 1:8 + foam tape extra',
-          notes: 'Prefere decks mais leves e acabamento fosco.',
-          legacyOrders: 1,
-          legacySpent: 65.00
-        }
-      ],
-      orders: [
-        {
-          id: 'PED-101',
-          date: '2026-12-02',
-          dueDate: '2026-12-14',
-          clientId: 'c1',
-          item: 'Deck 5-Ply Custom 34mm + Curb Azulejo',
-          category: 'Decks',
-          specs: '34mm · Concave Médio · Gráfico Xilogravura Verde/Preto',
-          qty: 1,
-          total: 139.80,
-          paid: 70.00,
-          costEst: 54.00,
-          status: 'Em Produção',
-          notes: 'Prensado; falta lixar bordas e aplicar verniz PU.'
-        },
-        {
-          id: 'PED-102',
-          date: '2026-12-05',
-          dueDate: '2026-12-16',
-          clientId: 'c2',
-          item: 'Ledge Concreto & Azulejo Retrô + Kit Props 1:8',
-          category: 'Obstáculos',
-          specs: 'Concreto cinza claro + azulejo creme + cantoneira alumínio',
-          qty: 1,
-          total: 114.80,
-          paid: 114.80,
-          costEst: 41.50,
-          status: 'Acabamento / Cura',
-          notes: 'Cura concluída, falta seladora e pés antiderrapantes.'
-        },
-        {
-          id: 'PED-103',
-          date: '2026-11-20',
-          dueDate: '2026-11-28',
-          clientId: 'c3',
-          item: 'Deck 32mm Série Street + Foam Tape',
-          category: 'Decks',
-          specs: '32mm · Lâmina externa vermelha tingida',
-          qty: 1,
-          total: 74.90,
-          paid: 74.90,
-          costEst: 28.00,
-          status: 'Entregue',
-          notes: 'Entregue em mãos em Nova Friburgo.'
-        },
-        {
-          id: 'PED-104',
-          date: '2026-12-08',
-          dueDate: '2026-12-20',
-          clientId: 'c1',
-          item: 'Kit 3 Mini Props Street 1:8 (Spray + Cereal + Kraft)',
-          category: 'Props 1:8',
-          specs: 'Acabamento laminado BOPP fosco',
-          qty: 1,
-          total: 49.90,
-          paid: 25.00,
-          costEst: 15.00,
-          status: 'Orçamento',
-          notes: 'Aguardando confirmação das artes das miniaturas.'
-        }
-      ],
-      products: [
-        { id: 'p1', sku: 'CZZT-DK34-01', name: 'Deck 5-Ply Pro 34mm · Logo Verde', category: 'Decks', specs: '34x96mm · Concave Médio · Verniz PU', cost: 28.50, price: 74.90, qty: 4, minQty: 3 },
-        { id: 'p2', sku: 'CZZT-DK32-02', name: 'Deck 5-Ply Street 32mm · Natural/Preto', category: 'Decks', specs: '32x96mm · Concave Baixo', cost: 27.00, price: 69.90, qty: 2, minQty: 3 },
-        { id: 'p3', sku: 'CZZT-OB-01', name: 'Curb Concreto & Azulejo Branco', category: 'Obstáculos', specs: '24cm · Base emborrachada', cost: 26.00, price: 69.90, qty: 3, minQty: 2 },
-        { id: 'p4', sku: 'CZZT-PR-01', name: 'Kit Mini Props 1:8 (Spray + Pizza + Kraft)', category: 'Props 1:8', specs: 'Escala 1:8 · Papel 180g + BOPP', cost: 9.50, price: 34.90, qty: 6, minQty: 4 },
-        { id: 'p5', sku: 'CZZT-AD-01', name: 'Cartela Adesivos Holográficos Cruzzata', category: 'Adesivos & Papelaria', specs: 'Vinil Holográfico + Laminação BOPP', cost: 3.20, price: 15.00, qty: 12, minQty: 5 }
-      ],
-      materials: [
-        { id: 'm1', name: 'Lâmina de Madeira Marfim/Maple (0.6mm)', category: 'Madeiras', supplier: 'Laminort', unitCost: 2.40, unit: 'folha', qty: 18, minQty: 25 },
-        { id: 'm2', name: 'Cimento Estrutural / Argamassa Polimérica', category: 'Concreto & Obra', supplier: 'Rezende Materiais', unitCost: 1.80, unit: 'kg', qty: 14, minQty: 10 },
-        { id: 'm3', name: 'Azulejo Cerâmico 15x15cm Liso', category: 'Concreto & Obra', supplier: 'Rezende Materiais', unitCost: 3.50, unit: 'un', qty: 5, minQty: 8 },
-        { id: 'm4', name: 'Vinil Adesivo Holográfico Masterprint A4', category: 'Papelaria & Impressão', supplier: 'Masterprint / Mercado Livre', unitCost: 2.90, unit: 'folha', qty: 22, minQty: 15 },
-        { id: 'm5', name: 'Verniz PU Automotivo / Seladora', category: 'Acabamento', supplier: 'Rezende Materiais', unitCost: 0.12, unit: 'ml', qty: 450, minQty: 200 },
-        { id: 'm6', name: 'Foam Tape Uncut 1mm (Folha)', category: 'Hardware FB', supplier: 'Importação / Shopee FB', unitCost: 1.90, unit: 'un', qty: 9, minQty: 12 }
-      ],
-      suppliers: [
-        { id: 's1', name: 'Laminort Madeiras', category: 'Lâminas & Madeiras', contact: 'Comercial Lâminas · WhatsApp / Site', city: 'Sul / Envio Nacional', leadTime: '5 a 8 dias úteis', minOrder: 'R$ 150,00', rating: '5/5', notes: 'Lâminas de 0.6mm ideais para prensagem 5-ply de decks.' },
-        { id: 's2', name: 'Rezende Materiais para Construção', category: 'Cimento, Azulejos & Verniz', contact: 'Loja Rua Moisés Amélio · Nova Friburgo', city: 'Nova Friburgo - RJ', leadTime: 'Imediato (Retirada)', minOrder: 'Sem mínimo', rating: '5/5', notes: 'Cimento, argamassa, lixas d’água, cantoneiras de alumínio e vernizes.' },
-        { id: 's3', name: 'Masterprint Suprimentos', category: 'Papéis, Vinis & BOPP', contact: 'Distribuidora / Loja Oficial', city: 'Online', leadTime: '3 a 5 dias úteis', minOrder: 'R$ 80,00', rating: '5/5', notes: 'Vinil holográfico, dourado, prata e papéis 108g/180g para props 1:8.' }
-      ],
-      projects: [
-        {
-          id: 'pj1',
-          title: 'Linha Decks 5-Ply Próprios Cruzzata',
-          type: 'Novo Produto / Mold',
-          status: 'Prototipagem',
-          owner: 'Bruno + Carol',
-          budget: 450.00,
-          dueDate: '2027-01-20',
-          notes: 'Desenvolvimento da geometria própria (kicks, concave e wheelbase) e prensagem com lâminas Laminort.',
-          checklist: [
-            { text: 'Definir medidas finais (32mm e 34mm) e wheelbase', done: true },
-            { text: 'Testar colagem e tempo de prensa das 5 lâminas', done: true },
-            { text: 'Finalizar gabarito de furação dos trucks', done: false },
-            { text: 'Imprimir primeira tiragem de gráficos heat-transfer/vinil', done: false }
-          ]
-        },
-        {
-          id: 'pj2',
-          title: '2ª Cruzzata Comunitária · Oficina & Campeonato',
-          type: 'Ação Comunitária / Evento',
-          status: 'Ideia / Brainstorm',
-          owner: 'Carol + Bruno',
-          budget: 600.00,
-          dueDate: '2027-03-15',
-          notes: 'Nova edição gratuita para a criançada do bairro com obstáculos inéditos, brindes e premiação.',
-          checklist: [
-            { text: 'Levantar lista de participantes e tamanhos de kits', done: true },
-            { text: 'Produzir 2 novos obstáculos portáteis para a pista', done: false },
-            { text: 'Imprimir certificados, pulseiras e cartelas de adesivos', done: false }
-          ]
-        },
-        {
-          id: 'pj3',
-          title: 'Pista Temática Samurai & CZZT Plaza',
-          type: 'Obstáculo / Pista',
-          status: 'Lançado / Realizado',
-          owner: 'Bruno + Carol',
-          budget: 320.00,
-          dueDate: '2026-10-12',
-          notes: 'Pista comunitária temática samurai com máscara japonesa construída para a ação das crianças.',
-          checklist: [
-            { text: 'Estruturação de madeira e concreto dos obstáculos', done: true },
-            { text: 'Pintura temática samurai e acabamento da máscara', done: true },
-            { text: 'Inauguração na 1ª Cruzzata Comunitária', done: true }
-          ]
-        }
-      ]
+      savedPrices: [],
+      clients: [],
+      orders: [],
+      products: [],
+      materials: [],
+      suppliers: [],
+      projects: []
     };
 
     let state = loadState();
@@ -1365,36 +1185,34 @@
     let matFilter = 'all';
     let clientFilter = 'all';
     let projStatusFilter = 'Todos';
-    let pricingMaterials = [
-      { name: '5x Lâminas Madeira 0.6mm', qty: 5, unitCost: 2.40 },
-      { name: 'Cola PVA + Verniz PU', qty: 1, unitCost: 2.50 }
-    ];
+    let pricingMaterials = [];
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        if (!raw) return JSON.parse(JSON.stringify(EMPTY_DATA));
         const parsed = JSON.parse(raw);
         return {
-          ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+          ...JSON.parse(JSON.stringify(EMPTY_DATA)),
           ...parsed,
-          pricingConfig: { ...DEFAULT_DATA.pricingConfig, ...(parsed.pricingConfig || {}) }
+          pricingConfig: { ...EMPTY_DATA.pricingConfig, ...(parsed.pricingConfig || {}) }
         };
       } catch (e) {
-        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        return JSON.parse(JSON.stringify(EMPTY_DATA));
       }
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       updateSidebarBadges();
+      renderCoachBanner();
     }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2600);
+      setTimeout(() => t.classList.remove('show'), 2800);
     }
 
     function fmtBRL(v) {
@@ -1402,7 +1220,7 @@
     }
 
     function fmtDate(iso) {
-      if (!iso) return '—';
+      if (!iso) return 'Não informado';
       const [y, m, d] = iso.split('-');
       return d && m && y ? `${d}/${m}/${y}` : iso;
     }
@@ -1412,10 +1230,108 @@
     }
 
     // =========================================================
+    // SISTEMA DE GUIA / ONBOARDING PROGRESSIVO
+    // =========================================================
+    function getSetupSteps() {
+      return [
+        {
+          id: 'step-office',
+          num: 'Passo 1',
+          title: 'Configurar Oficina & Hora Técnica',
+          desc: 'Informe os gastos fixos mensais, meta de pró-labore e horas trabalhadas para o sistema calcular o valor real da sua hora na bancada.',
+          done: Boolean(state.pricingConfig.configured && Number(state.pricingConfig.hoursMonth) > 0),
+          btnLabel: 'Configurar Hora Técnica',
+          action: "switchTab('pricing')"
+        },
+        {
+          id: 'step-suppliers',
+          num: 'Passo 2',
+          title: 'Cadastrar Fornecedores',
+          desc: 'Registre onde vocês compram lâminas de madeira, cimento, azulejos, vinis adesivos, BOPP e vernizes.',
+          done: state.suppliers.length > 0,
+          btnLabel: '+ Cadastrar Fornecedor',
+          action: 'openSupplierModal()'
+        },
+        {
+          id: 'step-materials',
+          num: 'Passo 3',
+          title: 'Alimentar Matéria-Prima',
+          desc: 'Cadastre os insumos da oficina com custo unitário e quantidade mínima. Eles abastecem automaticamente a calculadora de preços.',
+          done: state.materials.length > 0,
+          btnLabel: '+ Cadastrar Insumo',
+          action: 'openMaterialModal()'
+        },
+        {
+          id: 'step-pricing',
+          num: 'Passo 4',
+          title: 'Precificar 1º Produto Real',
+          desc: 'Monte a ficha de custos de um deck, obstáculo ou prop 1:8, salve na Tabela Cruzzata ou envie para Pronta Entrega.',
+          done: state.savedPrices.length > 0 || state.products.length > 0,
+          btnLabel: 'Ir para Precificação',
+          action: "switchTab('pricing')"
+        },
+        {
+          id: 'step-clients',
+          num: 'Passo 5',
+          title: 'Cadastrar Clientes & Preferências',
+          desc: 'Salve largura de deck preferida, shape, cores favoritas, aniversário e brindes enviados para criar vínculo com cada cliente.',
+          done: state.clients.length > 0,
+          btnLabel: '+ Cadastrar Cliente',
+          action: 'openClientModal()'
+        },
+        {
+          id: 'step-orders',
+          num: 'Passo 6',
+          title: 'Lançar 1º Pedido ou Projeto',
+          desc: 'Registre uma encomenda ativa na bancada ou cadastre uma ideia/ação futura da Cruzzata no laboratório.',
+          done: state.orders.length > 0 || state.projects.length > 0,
+          btnLabel: '+ Novo Pedido',
+          action: 'openOrderModal()'
+        }
+      ];
+    }
+
+    function renderCoachBanner() {
+      const banner = document.getElementById('coach-banner');
+      const steps = getSetupSteps();
+      const nextStep = steps.find(s => !s.done);
+      if (!nextStep) {
+        banner.style.display = 'none';
+        return;
+      }
+      banner.style.display = 'flex';
+      banner.innerHTML = `
+        <div class="coach-banner-left">
+          <span class="coach-pill">Próximo Passo · ${nextStep.num}</span>
+          <div>
+            <strong style="font-size:13px;">${nextStep.title}</strong>
+            <div style="font-size:12px;color:var(--text-muted);">${nextStep.desc}</div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="${nextStep.action}">${nextStep.btnLabel} →</button>
+      `;
+    }
+
+    function renderEmptyGuideHTML({ tag, title, desc, items, btnLabel, action }) {
+      return `
+        <div class="empty-guide">
+          <span class="empty-guide-tag">${tag}</span>
+          <h3>${title}</h3>
+          <p>${desc}</p>
+          <div class="guide-checklist">
+            <strong style="color:var(--text-main);margin-bottom:2px;">O que você vai alimentar aqui:</strong>
+            ${items.map(it => `<div>• ${it}</div>`).join('')}
+          </div>
+          <button class="btn btn-primary" onclick="${action}">${btnLabel}</button>
+        </div>
+      `;
+    }
+
+    // =========================================================
     // NAVEGAÇÃO & TEMA
     // =========================================================
     const TAB_META = {
-      dashboard: ['Visão Geral da Oficina', 'Painel unificado de produção, financeiro, estoque e comunidade Cruzzata'],
+      dashboard: ['Visão Geral & Guia da Oficina', 'Acompanhe o preenchimento inicial e o resumo diário da Cruzzata'],
       orders: ['Pedidos & Encomendas', 'Controle completo de produção custom, sinais pagos e prazos de entrega'],
       pricing: ['Precificação Inteligente Cruzzata', 'Formação de preço baseada em insumos, hora técnica da oficina, taxas e lucro real'],
       products: ['Estoque Pronta Entrega', 'Produtos finalizados disponíveis para venda imediata e eventos'],
@@ -1439,6 +1355,7 @@
 
     function renderCurrentTab() {
       updateSidebarBadges();
+      renderCoachBanner();
       if (currentTab === 'dashboard') renderDashboard();
       if (currentTab === 'orders') renderOrders();
       if (currentTab === 'pricing') initPricingTab();
@@ -1468,7 +1385,7 @@
     }
 
     // =========================================================
-    // CÁLCULO DE MÉTRICAS POR CLIENTE (GASTO TOTAL & PEDIDOS)
+    // MÉTRICAS POR CLIENTE
     // =========================================================
     function getClientMetrics(client) {
       const clientOrders = state.orders.filter(o => o.clientId === client.id && o.status !== 'Cancelado');
@@ -1497,6 +1414,38 @@
     // 1. DASHBOARD
     // =========================================================
     function renderDashboard() {
+      const steps = getSetupSteps();
+      const doneCount = steps.filter(s => s.done).length;
+      const pctDone = Math.round((doneCount / steps.length) * 100);
+      const nextStep = steps.find(s => !s.done);
+
+      const onbCard = document.getElementById('onboarding-card');
+      if (doneCount === steps.length) {
+        onbCard.style.display = 'none';
+      } else {
+        onbCard.style.display = 'block';
+        document.getElementById('onboarding-progress-badge').textContent = `${doneCount} de ${steps.length} etapas concluídas (${pctDone}%)`;
+        document.getElementById('onboarding-progress-fill').style.width = `${pctDone}%`;
+        document.getElementById('onboarding-steps-grid').innerHTML = steps.map(s => {
+          const isNext = nextStep && nextStep.id === s.id;
+          return `
+            <div class="wizard-step ${s.done ? 'done' : ''} ${isNext ? 'next-up' : ''}">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                  <span style="font-size:11px;font-weight:800;color:${s.done ? 'var(--cz-green-light)' : 'var(--text-soft)'};text-transform:uppercase;">${s.num}</span>
+                  ${s.done ? '<span class="badge badge-green">✓ Preenchido</span>' : (isNext ? '<span class="badge badge-amber">Começar aqui</span>' : '<span class="badge badge-neutral">Pendente</span>')}
+                </div>
+                <strong style="font-size:14px;display:block;margin-bottom:4px;">${s.title}</strong>
+                <div style="font-size:12px;color:var(--text-muted);">${s.desc}</div>
+              </div>
+              <div style="margin-top:4px;">
+                <button class="btn btn-sm ${isNext ? 'btn-primary' : ''}" onclick="${s.action}">${s.done ? 'Abrir / Revisar' : s.btnLabel}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       const activeOrders = state.orders.filter(o => o.status !== 'Entregue' && o.status !== 'Cancelado');
       const totalRevenue = state.orders.filter(o => o.status !== 'Cancelado').reduce((s, o) => s + Number(o.total || 0), 0);
       const totalPaid = state.orders.filter(o => o.status !== 'Cancelado').reduce((s, o) => s + Number(o.paid || 0), 0);
@@ -1530,7 +1479,7 @@
       // Próximos pedidos
       const dashOrdersEl = document.getElementById('dash-orders');
       if (!activeOrders.length) {
-        dashOrdersEl.innerHTML = '<p style="color:var(--text-muted)">Nenhum pedido pendente na bancada.</p>';
+        dashOrdersEl.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Nenhum pedido cadastrado ainda. <a href="#" style="color:var(--cz-green-light);" onclick="event.preventDefault();openOrderModal()">+ Lançar primeiro pedido</a></p>`;
       } else {
         dashOrdersEl.innerHTML = activeOrders.slice(0, 4).map(o => {
           const cli = state.clients.find(c => c.id === o.clientId);
@@ -1538,7 +1487,7 @@
             <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;">
               <div>
                 <strong>${o.item}</strong>
-                <div style="font-size:12px;color:var(--text-muted);">${cli ? cli.name : 'Cliente Avulso'} · Entrega: ${fmtDate(o.dueDate)}</div>
+                <div style="font-size:12px;color:var(--text-muted);">${cli ? cli.name : (o.clientName || 'Cliente Avulso')} · Entrega: ${fmtDate(o.dueDate)}</div>
               </div>
               <div style="text-align:right;">
                 ${statusBadge(o.status)}
@@ -1553,8 +1502,10 @@
       const curMonth = new Date().getMonth() + 1;
       const bdays = state.clients.filter(c => c.birthday && Number(c.birthday.split('-')[1]) === curMonth);
       const dashBdayEl = document.getElementById('dash-birthdays');
-      if (!bdays.length) {
-        dashBdayEl.innerHTML = '<p style="color:var(--text-muted)">Nenhum aniversariante cadastrado neste mês.</p>';
+      if (!state.clients.length) {
+        dashBdayEl.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Nenhum cliente cadastrado ainda. <a href="#" style="color:var(--cz-green-light);" onclick="event.preventDefault();openClientModal()">+ Cadastrar primeiro cliente</a></p>`;
+      } else if (!bdays.length) {
+        dashBdayEl.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">Nenhum cliente faz aniversário neste mês.</p>';
       } else {
         dashBdayEl.innerHTML = bdays.map(c => {
           const m = getClientMetrics(c);
@@ -1562,7 +1513,7 @@
             <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;">
               <div>
                 <strong>🎂 ${c.name}</strong> <span style="color:var(--cz-green-light);font-size:12px;">(${c.insta || 'sem @'})</span>
-                <div style="font-size:12px;color:var(--text-muted);">Dia ${c.birthday.split('-')[2]}/${c.birthday.split('-')[1]} · Prefere: ${c.deckSize || '—'} · ${c.favColors || ''}</div>
+                <div style="font-size:12px;color:var(--text-muted);">Dia ${c.birthday.split('-')[2]}/${c.birthday.split('-')[1]} · Prefere: ${c.deckSize || 'Não informado'}</div>
                 <div style="font-size:11px;color:var(--cz-green-light);margin-top:2px;">Ideia de brinde: ${c.nextGiftIdea || 'Definir mimo'}</div>
               </div>
               <span class="badge badge-green">${m.totalOrders} ped · ${fmtBRL(m.totalSpent)}</span>
@@ -1573,30 +1524,38 @@
 
       // Alertas de Estoque
       const alertsEl = document.getElementById('dash-alerts');
-      const allAlerts = [
-        ...lowMaterials.map(m => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>🪵 <strong>${m.name}</strong> (Matéria-prima)</span><span class="badge badge-red">${m.qty} / mín ${m.minQty} ${m.unit}</span></div>`),
-        ...lowProducts.map(p => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>🛹 <strong>${p.name}</strong> (Pronta entrega)</span><span class="badge badge-amber">${p.qty} / mín ${p.minQty} un</span></div>`)
-      ];
-      alertsEl.innerHTML = allAlerts.length ? allAlerts.join('') : '<p style="color:var(--cz-green-light)">✅ Todos os insumos e produtos estão acima do estoque mínimo!</p>';
+      if (!state.materials.length && !state.products.length) {
+        alertsEl.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Seu estoque ainda está vazio. <a href="#" style="color:var(--cz-green-light);" onclick="event.preventDefault();openMaterialModal()">+ Adicionar matéria-prima</a></p>`;
+      } else {
+        const allAlerts = [
+          ...lowMaterials.map(m => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>🪵 <strong>${m.name}</strong> (Matéria-prima)</span><span class="badge badge-red">${m.qty} / mín ${m.minQty} ${m.unit}</span></div>`),
+          ...lowProducts.map(p => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>🛹 <strong>${p.name}</strong> (Pronta entrega)</span><span class="badge badge-amber">${p.qty} / mín ${p.minQty} un</span></div>`)
+        ];
+        alertsEl.innerHTML = allAlerts.length ? allAlerts.join('') : '<p style="color:var(--cz-green-light);font-size:13px;">✅ Todos os insumos e produtos cadastrados estão acima do mínimo!</p>';
+      }
 
       // Projetos
       const projEl = document.getElementById('dash-projects');
-      projEl.innerHTML = state.projects.slice(0, 3).map(p => {
-        const pct = calcProjectProgress(p);
-        return `
-          <div style="padding:10px 0;border-bottom:1px solid var(--border);">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${p.title}</strong>
-              <span class="badge badge-neutral">${p.status}</span>
+      if (!state.projects.length) {
+        projEl.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Nenhuma ideia ou projeto registrado ainda. <a href="#" style="color:var(--cz-green-light);" onclick="event.preventDefault();openProjectModal()">+ Registrar primeira ideia</a></p>`;
+      } else {
+        projEl.innerHTML = state.projects.slice(0, 3).map(p => {
+          const pct = calcProjectProgress(p);
+          return `
+            <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${p.title}</strong>
+                <span class="badge badge-neutral">${p.status}</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div style="font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;">
+                <span>${p.owner} · ${p.type}</span>
+                <span>${pct}% concluído</span>
+              </div>
             </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div style="font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;">
-              <span>${p.owner} · ${p.type}</span>
-              <span>${pct}% concluído</span>
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
     }
 
     // =========================================================
@@ -1613,6 +1572,31 @@
     }
 
     function renderOrders() {
+      const emptyEl = document.getElementById('orders-empty-guide');
+      const contentEl = document.getElementById('orders-content');
+
+      if (!state.orders.length) {
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        emptyEl.innerHTML = renderEmptyGuideHTML({
+          tag: 'Módulo de Pedidos & Bancada',
+          title: 'Nenhum pedido registrado ainda',
+          desc: 'Aqui vocês controlam todas as encomendas sob medida ou vendas de pronta entrega. Cada pedido salvo atualiza automaticamente o total gasto do cliente e os relatórios financeiros.',
+          items: [
+            'Cliente (você pode escolher um cliente cadastrado ou digitar na hora)',
+            'Peça encomendada e especificações técnicas (largura, concave, cor, gráfico)',
+            'Prazo de entrega, valor total, sinal pago e custo estimado de produção',
+            'Estágio na bancada (Orçamento, Em Produção, Acabamento/Cura, Entregue)'
+          ],
+          btnLabel: '+ Registrar Primeiro Pedido',
+          action: 'openOrderModal()'
+        });
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
       const chipsEl = document.getElementById('order-status-chips');
       chipsEl.innerHTML = ORDER_STATUSES.map(st => {
         const count = st === 'Todos' ? state.orders.length : state.orders.filter(o => o.status === st).length;
@@ -1623,7 +1607,7 @@
       const filtered = state.orders.filter(o => {
         if (orderStatusFilter !== 'Todos' && o.status !== orderStatusFilter) return false;
         const cli = state.clients.find(c => c.id === o.clientId);
-        const blob = `${o.id} ${o.item} ${o.specs} ${cli ? cli.name : ''}`.toLowerCase();
+        const blob = `${o.id} ${o.item} ${o.specs} ${cli ? cli.name : (o.clientName || '')}`.toLowerCase();
         return blob.includes(q);
       });
 
@@ -1643,7 +1627,7 @@
               <div style="font-size:11px;color:var(--text-soft);">${fmtDate(o.date)}</div>
             </td>
             <td>
-              <strong>${cli ? cli.name : 'Cliente Avulso'}</strong>
+              <strong>${cli ? cli.name : (o.clientName || 'Cliente Avulso')}</strong>
               <div style="font-size:11px;color:var(--text-muted);">${cli ? (cli.insta || cli.city) : ''}</div>
             </td>
             <td>
@@ -1689,7 +1673,7 @@
 
     function openOrderModal(editId) {
       const ord = editId ? state.orders.find(o => o.id === editId) : null;
-      const clientOptions = `<option value="">-- Cliente Avulso --</option>` + state.clients.map(c => `<option value="${c.id}" ${ord && ord.clientId === c.id ? 'selected' : ''}>${c.name} (${c.insta || c.city})</option>`).join('');
+      const clientOptions = `<option value="">-- Cliente Avulso / Digitar Abaixo --</option>` + state.clients.map(c => `<option value="${c.id}" ${ord && ord.clientId === c.id ? 'selected' : ''}>${c.name} (${c.insta || c.city})</option>`).join('');
       const prodOptions = `<option value="">-- Não baixar estoque pronto --</option>` + state.products.map(p => `<option value="${p.id}">${p.name} (Estoque: ${p.qty})</option>`).join('');
 
       document.getElementById('modal-content').innerHTML = `
@@ -1699,20 +1683,24 @@
         </div>
         <div class="form-row">
           <div>
-            <label>Cliente</label>
+            <label>Cliente Cadastrado</label>
             <select id="m-ord-client">${clientOptions}</select>
+          </div>
+          <div>
+            <label>Ou Nome Rápido (se ainda não cadastrou)</label>
+            <input type="text" id="m-ord-client-name" value="${ord && !ord.clientId ? (ord.clientName || '') : ''}" placeholder="Ex: João Silva (@joao.fb)" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div style="flex:2;">
+            <label>Item / Descrição do Pedido</label>
+            <input type="text" id="m-ord-item" value="${ord ? ord.item : ''}" placeholder="Ex: Deck 5-Ply Custom 34mm" />
           </div>
           <div>
             <label>Categoria</label>
             <select id="m-ord-cat">
               ${['Decks', 'Obstáculos', 'Props 1:8', 'Kits', 'Adesivos & Papelaria'].map(c => `<option value="${c}" ${ord && ord.category === c ? 'selected' : ''}>${c}</option>`).join('')}
             </select>
-          </div>
-        </div>
-        <div class="form-row">
-          <div style="flex:2;">
-            <label>Item / Descrição do Pedido</label>
-            <input type="text" id="m-ord-item" value="${ord ? ord.item : ''}" placeholder="Ex: Deck 5-Ply Custom 34mm + Curb Concreto" />
           </div>
           <div>
             <label>Status</label>
@@ -1723,7 +1711,7 @@
         </div>
         <div style="margin-bottom:12px;">
           <label>Especificações Técnicas (Shape, Largura, Concave, Cor, Gráfico)</label>
-          <input type="text" id="m-ord-specs" value="${ord ? ord.specs : ''}" placeholder="Ex: 34mm · Concave Médio · Gráfico Samurai Verde/Preto" />
+          <input type="text" id="m-ord-specs" value="${ord ? ord.specs : ''}" placeholder="Ex: 34mm · Concave Médio · Gráfico Xilogravura" />
         </div>
         <div class="form-row">
           <div>
@@ -1738,7 +1726,7 @@
         <div class="form-row">
           <div>
             <label>Valor Total (R$)</label>
-            <input type="number" step="0.01" id="m-ord-total" value="${ord ? ord.total : ''}" />
+            <input type="number" step="0.01" id="m-ord-total" value="${ord ? ord.total : ''}" placeholder="0.00" />
           </div>
           <div>
             <label>Sinal / Valor Pago (R$)</label>
@@ -1749,7 +1737,7 @@
             <input type="number" step="0.01" id="m-ord-cost" value="${ord ? ord.costEst : '0'}" />
           </div>
         </div>
-        ${!ord ? `
+        ${!ord && state.products.length ? `
         <div style="margin-bottom:12px;">
           <label>Dar Baixa Automática no Estoque Pronta Entrega? (Opcional)</label>
           <select id="m-ord-stock-deduct">${prodOptions}</select>
@@ -1772,6 +1760,7 @@
       const payload = {
         id: editId || 'PED-' + (100 + state.orders.length + 1),
         clientId: document.getElementById('m-ord-client').value,
+        clientName: document.getElementById('m-ord-client-name').value.trim(),
         category: document.getElementById('m-ord-cat').value,
         item,
         specs: document.getElementById('m-ord-specs').value.trim(),
@@ -1798,32 +1787,63 @@
       saveState();
       closeModal();
       renderCurrentTab();
-      showToast('Pedido salvo e vinculado ao histórico do cliente!');
+      showToast('Pedido salvo com sucesso!');
     }
 
     // =========================================================
-    // 3. PRECIFICAÇÃO INTELIGENTE (SEBRAE & MAKER)
+    // 3. PRECIFICAÇÃO INTELIGENTE
     // =========================================================
     function initPricingTab() {
-      document.getElementById('pr-fixed-month').value = state.pricingConfig.fixedMonth;
-      document.getElementById('pr-prolabore').value = state.pricingConfig.prolabore;
-      document.getElementById('pr-hours-month').value = state.pricingConfig.hoursMonth;
+      document.getElementById('pr-fixed-month').value = state.pricingConfig.fixedMonth || '';
+      document.getElementById('pr-prolabore').value = state.pricingConfig.prolabore || '';
+      document.getElementById('pr-hours-month').value = state.pricingConfig.hoursMonth || '';
       document.getElementById('pr-waste-pct').value = state.pricingConfig.wastePct;
       document.getElementById('pr-tax-pct').value = state.pricingConfig.taxPct;
       document.getElementById('pr-profit-pct').value = state.pricingConfig.profitPct;
 
-      const sel = document.getElementById('pr-mat-select');
-      sel.innerHTML = state.materials.map(m => `<option value="${m.id}">${m.name} (${fmtBRL(m.unitCost)} / ${m.unit})</option>`).join('');
+      const pickerBox = document.getElementById('pr-stock-picker-box');
+      if (!state.materials.length) {
+        pickerBox.innerHTML = `
+          <div style="background:var(--amber-tint);padding:11px;border-radius:var(--radius-sm);border:1px dashed var(--cz-amber);margin-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:12px;color:var(--text-main);">
+              <strong>Dica:</strong> Seu estoque de matéria-prima ainda está vazio. Cadastre seus insumos para puxá-los aqui com 1 clique.
+            </span>
+            <button class="btn btn-sm" onclick="openMaterialModal()">+ Cadastrar Matéria-Prima</button>
+          </div>
+        `;
+      } else {
+        const opts = state.materials.map(m => `<option value="${m.id}">${m.name} (${fmtBRL(m.unitCost)} / ${m.unit})</option>`).join('');
+        pickerBox.innerHTML = `
+          <div style="background:var(--bg-card-alt);padding:11px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:12px;">
+            <label style="color:var(--cz-green-light);">+ Puxar Insumo do Estoque de Matéria-Prima</label>
+            <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;margin-top:4px;">
+              <select id="pr-mat-select">${opts}</select>
+              <input type="number" step="0.01" id="pr-mat-qty" placeholder="Qtd usada" value="1" />
+              <button class="btn btn-primary btn-sm" onclick="addPricingMaterialFromStock()">Adicionar</button>
+            </div>
+          </div>
+        `;
+      }
 
       renderPricingMaterialsList();
       renderSavedPricesList();
       calcPricing();
     }
 
+    function confirmPricingConfig() {
+      const hours = Number(document.getElementById('pr-hours-month').value || 0);
+      if (hours <= 0) {
+        return alert('Informe quantas horas produtivas por mês vocês dedicam à oficina para calcular o valor da hora.');
+      }
+      state.pricingConfig.configured = true;
+      calcPricing();
+      showToast('Parâmetros da oficina salvos! Hora técnica atualizada.');
+    }
+
     function renderPricingMaterialsList() {
       const el = document.getElementById('pr-materials-list');
       if (!pricingMaterials.length) {
-        el.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">Nenhum insumo adicionado ainda.</div>';
+        el.innerHTML = '<div style="font-size:12px;color:var(--text-muted);padding:6px 0;">Nenhum insumo adicionado nesta peça ainda.</div>';
         return;
       }
       el.innerHTML = pricingMaterials.map((m, idx) => `
@@ -1838,9 +1858,10 @@
     }
 
     function addPricingMaterialFromStock() {
-      const id = document.getElementById('pr-mat-select').value;
+      const sel = document.getElementById('pr-mat-select');
+      if (!sel) return;
       const qty = Number(document.getElementById('pr-mat-qty').value || 1);
-      const mat = state.materials.find(m => m.id === id);
+      const mat = state.materials.find(m => m.id === sel.value);
       if (!mat) return;
       pricingMaterials.push({ name: `${mat.name} (${mat.unit})`, qty, unitCost: Number(mat.unitCost) });
       renderPricingMaterialsList();
@@ -1848,7 +1869,7 @@
     }
 
     function addCustomPricingMaterial() {
-      pricingMaterials.push({ name: 'Embalagem / Adesivo / Lixa', qty: 1, unitCost: 2.00 });
+      pricingMaterials.push({ name: 'Insumo / Embalagem', qty: 1, unitCost: 0 });
       renderPricingMaterialsList();
       calcPricing();
     }
@@ -1856,6 +1877,8 @@
     function resetPricingForm() {
       document.getElementById('pr-name').value = '';
       document.getElementById('pr-manual-price').value = '';
+      document.getElementById('pr-min-prod').value = '0';
+      document.getElementById('pr-min-art').value = '0';
       pricingMaterials = [];
       renderPricingMaterialsList();
       calcPricing();
@@ -1864,13 +1887,13 @@
     function calcPricing() {
       const fixedMonth = Number(document.getElementById('pr-fixed-month').value || 0);
       const prolabore = Number(document.getElementById('pr-prolabore').value || 0);
-      const hoursMonth = Math.max(1, Number(document.getElementById('pr-hours-month').value || 1));
+      const hoursMonth = Number(document.getElementById('pr-hours-month').value || 0);
 
       state.pricingConfig.fixedMonth = fixedMonth;
       state.pricingConfig.prolabore = prolabore;
       state.pricingConfig.hoursMonth = hoursMonth;
 
-      const hourlyRate = (fixedMonth + prolabore) / hoursMonth;
+      const hourlyRate = hoursMonth > 0 ? (fixedMonth + prolabore) / hoursMonth : 0;
       document.getElementById('hourly-rate-badge').textContent = `${fmtBRL(hourlyRate)}/h`;
 
       const rawMatTotal = pricingMaterials.reduce((s, m) => s + (Number(m.qty || 0) * Number(m.unitCost || 0)), 0);
@@ -1905,21 +1928,22 @@
       const wholesale = activePrice * 0.80;
 
       document.getElementById('res-final-price').textContent = fmtBRL(activePrice);
-      document.getElementById('res-markup-info').textContent = `Markup: ${markupMult.toFixed(2)}x · Lucro Líquido Real: ${fmtBRL(netProfit)} (${realMarginPct.toFixed(1)}%)`;
+      document.getElementById('res-markup-info').textContent = activePrice > 0
+        ? `Markup: ${markupMult.toFixed(2)}x · Lucro Líquido Real: ${fmtBRL(netProfit)} (${realMarginPct.toFixed(1)}%)`
+        : 'Preencha os custos e tempos ao lado para calcular';
       document.getElementById('res-breakeven').textContent = fmtBRL(breakeven);
       document.getElementById('res-wholesale').textContent = fmtBRL(wholesale);
 
-      // Barra visual
       const pMat = activePrice > 0 ? Math.max(0, (matWithWaste / activePrice) * 100) : 0;
       const pLab = activePrice > 0 ? Math.max(0, (laborAndFixedCost / activePrice) * 100) : 0;
       const pTax = activePrice > 0 ? Math.max(0, (taxAmount / activePrice) * 100) : 0;
       const pPro = activePrice > 0 ? Math.max(0, (netProfit / activePrice) * 100) : 0;
 
       document.getElementById('res-cost-bar').innerHTML = `
-        <div class="cost-seg" style="width:${pMat}%;background:#3b82f6;" title="Matéria-prima + Perda"></div>
-        <div class="cost-seg" style="width:${pLab}%;background:#e69d24;" title="Mão de Obra & Oficina"></div>
-        <div class="cost-seg" style="width:${pTax}%;background:#dc4c3e;" title="Taxas & Impostos"></div>
-        <div class="cost-seg" style="width:${pPro}%;background:#56ab2b;" title="Lucro Líquido"></div>
+        <div class="cost-seg" style="width:${pMat}%;background:#3b82f6;"></div>
+        <div class="cost-seg" style="width:${pLab}%;background:#e69d24;"></div>
+        <div class="cost-seg" style="width:${pTax}%;background:#dc4c3e;"></div>
+        <div class="cost-seg" style="width:${pPro}%;background:#56ab2b;"></div>
       `;
 
       document.getElementById('res-breakdown').innerHTML = `
@@ -1930,7 +1954,7 @@
       `;
 
       window._lastPricingCalc = {
-        name: document.getElementById('pr-name').value.trim() || 'Produto Calculado Cruzzata',
+        name: document.getElementById('pr-name').value.trim(),
         cat: document.getElementById('pr-cat').value,
         matCost: matWithWaste,
         laborCost: laborAndFixedCost,
@@ -1942,7 +1966,7 @@
 
     function savePricingToTable() {
       const c = window._lastPricingCalc;
-      if (!c) return;
+      if (!c || !c.name) return alert('Dê um nome ao produto no passo 2 antes de salvar na tabela.');
       state.savedPrices.unshift({ id: uid('pr'), ...c });
       saveState();
       renderSavedPricesList();
@@ -1951,13 +1975,13 @@
 
     function sendPricingToStock() {
       const c = window._lastPricingCalc;
-      if (!c) return;
+      if (!c || !c.name) return alert('Dê um nome ao produto no passo 2 antes de enviar para o estoque.');
       state.products.unshift({
         id: uid('p'),
         sku: 'CZZT-' + Math.floor(100 + Math.random() * 900),
         name: c.name,
         category: c.cat,
-        specs: 'Cadastrado via Precificação',
+        specs: 'Precificado na calculadora',
         cost: Number(c.directCost.toFixed(2)),
         price: Number(c.finalPrice.toFixed(2)),
         qty: 1,
@@ -1971,7 +1995,7 @@
       document.getElementById('saved-prices-count').textContent = `${state.savedPrices.length} itens`;
       const el = document.getElementById('saved-prices-list');
       if (!state.savedPrices.length) {
-        el.innerHTML = '<div style="color:var(--text-muted);font-size:12px;">Nenhum preço salvo ainda.</div>';
+        el.innerHTML = '<div style="color:var(--text-muted);font-size:12px;">Nenhum preço salvo ainda. Calcule uma peça acima e clique em "Salvar na Tabela Cruzzata".</div>';
         return;
       }
       el.innerHTML = state.savedPrices.map((p, i) => `
@@ -1992,6 +2016,30 @@
     // 4. ESTOQUE PRONTA ENTREGA
     // =========================================================
     function renderProducts() {
+      const emptyEl = document.getElementById('products-empty-guide');
+      const contentEl = document.getElementById('products-content');
+
+      if (!state.products.length) {
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        emptyEl.innerHTML = renderEmptyGuideHTML({
+          tag: 'Estoque Pronta Entrega',
+          title: 'Nenhuma peça pronta cadastrada ainda',
+          desc: 'Cadastre aqui os decks, obstáculos, mini props 1:8 e adesivos que já estão prontos na oficina para venda imediata ou eventos. Você também pode enviar itens direto da aba Precificação.',
+          items: [
+            'Código SKU, categoria e nome da peça',
+            'Especificações técnicas (largura, concave, acabamento)',
+            'Custo de produção, preço de venda, quantidade atual e alerta mínimo'
+          ],
+          btnLabel: '+ Cadastrar Primeiro Produto',
+          action: 'openProductModal()'
+        });
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
       const cats = ['Todos', ...new Set(state.products.map(p => p.category))];
       document.getElementById('prod-cat-chips').innerHTML = cats.map(c => `
         <button class="chip ${prodCatFilter === c ? 'active' : ''}" onclick="prodCatFilter='${c}';renderProducts()">${c}</button>
@@ -2055,8 +2103,8 @@
           <div><label>SKU / Código</label><input type="text" id="mp-sku" value="${p ? p.sku : 'CZZT-' + Math.floor(100+Math.random()*899)}" /></div>
           <div><label>Categoria</label><input type="text" id="mp-cat" value="${p ? p.category : 'Decks'}" /></div>
         </div>
-        <div style="margin-bottom:12px;"><label>Nome do Produto</label><input type="text" id="mp-name" value="${p ? p.name : ''}" /></div>
-        <div style="margin-bottom:12px;"><label>Especificações</label><input type="text" id="mp-specs" value="${p ? p.specs : ''}" /></div>
+        <div style="margin-bottom:12px;"><label>Nome do Produto</label><input type="text" id="mp-name" value="${p ? p.name : ''}" placeholder="Ex: Deck 5-Ply Pro 34mm" /></div>
+        <div style="margin-bottom:12px;"><label>Especificações</label><input type="text" id="mp-specs" value="${p ? p.specs : ''}" placeholder="Ex: 34x96mm · Concave Médio · Verniz PU" /></div>
         <div class="form-row">
           <div><label>Custo Unitário (R$)</label><input type="number" step="0.01" id="mp-cost" value="${p ? p.cost : 0}" /></div>
           <div><label>Preço Venda (R$)</label><input type="number" step="0.01" id="mp-price" value="${p ? p.price : 0}" /></div>
@@ -2108,6 +2156,31 @@
     }
 
     function renderMaterials() {
+      const emptyEl = document.getElementById('materials-empty-guide');
+      const contentEl = document.getElementById('materials-content');
+
+      if (!state.materials.length) {
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        emptyEl.innerHTML = renderEmptyGuideHTML({
+          tag: 'Base da Oficina & Precificação',
+          title: 'Nenhuma matéria-prima cadastrada ainda',
+          desc: 'Este é um dos cadastros mais importantes: tudo o que você registrar aqui fica disponível na Calculadora de Precificação para montar o custo exato de cada produto.',
+          items: [
+            'Lâminas de madeira (custo por folha), cola, verniz PU e lixas',
+            'Cimento, argamassa polimérica, azulejos e cantoneiras',
+            'Vinil adesivo holográfico/dourado/prata, papel 108g/180g e filme BOPP',
+            'Quantidade atual e limite mínimo para receber alerta antes de acabar'
+          ],
+          btnLabel: '+ Cadastrar Primeira Matéria-Prima',
+          action: 'openMaterialModal()'
+        });
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
       const q = (document.getElementById('mat-search').value || '').toLowerCase();
       const filtered = state.materials.filter(m => {
         if (matFilter === 'low' && Number(m.qty) > Number(m.minQty)) return false;
@@ -2120,7 +2193,7 @@
           <tr>
             <td><strong>${m.name}</strong></td>
             <td><span class="badge badge-neutral">${m.category}</span></td>
-            <td>${m.supplier || '—'}</td>
+            <td>${m.supplier || 'Não informado'}</td>
             <td style="font-family:var(--font-mono);">${fmtBRL(m.unitCost)} / ${m.unit}</td>
             <td style="font-family:var(--font-mono);"><strong>${m.qty} ${m.unit}</strong> <span style="font-size:11px;color:var(--text-soft);">(mín ${m.minQty})</span></td>
             <td>${low ? '<span class="badge badge-red">⚠️ Repor</span>' : '<span class="badge badge-green">✓ OK</span>'}</td>
@@ -2139,20 +2212,25 @@
 
     function openMaterialModal(editId) {
       const m = editId ? state.materials.find(x => x.id === editId) : null;
+      const supDatalist = state.suppliers.map(s => `<option value="${s.name}">`).join('');
       document.getElementById('modal-content').innerHTML = `
         <div class="modal-head">
           <h3>${m ? 'Editar Matéria-Prima' : 'Nova Matéria-Prima'}</h3>
           <button class="btn btn-sm" onclick="closeModal()">✕</button>
         </div>
-        <div style="margin-bottom:12px;"><label>Nome do Insumo</label><input type="text" id="mm-name" value="${m ? m.name : ''}" /></div>
+        <div style="margin-bottom:12px;"><label>Nome do Insumo</label><input type="text" id="mm-name" value="${m ? m.name : ''}" placeholder="Ex: Lâmina de Madeira 0.6mm" /></div>
         <div class="form-row">
-          <div><label>Categoria</label><input type="text" id="mm-cat" value="${m ? m.category : 'Madeiras'}" /></div>
-          <div><label>Fornecedor</label><input type="text" id="mm-sup" value="${m ? m.supplier : ''}" /></div>
+          <div><label>Categoria</label><input type="text" id="mm-cat" value="${m ? m.category : 'Madeiras'}" placeholder="Madeiras, Concreto, Papelaria..." /></div>
+          <div>
+            <label>Fornecedor</label>
+            <input type="text" list="sup-list-dl" id="mm-sup" value="${m ? m.supplier : ''}" placeholder="Selecione ou digite..." />
+            <datalist id="sup-list-dl">${supDatalist}</datalist>
+          </div>
         </div>
         <div class="form-row">
-          <div><label>Custo Unitário (R$)</label><input type="number" step="0.01" id="mm-cost" value="${m ? m.unitCost : 0}" /></div>
+          <div><label>Custo Unitário (R$)</label><input type="number" step="0.01" id="mm-cost" value="${m ? m.unitCost : ''}" placeholder="Ex: 2.40" /></div>
           <div><label>Unidade (folha, kg, ml, un)</label><input type="text" id="mm-unit" value="${m ? m.unit : 'un'}" /></div>
-          <div><label>Qtd Atual</label><input type="number" step="0.1" id="mm-qty" value="${m ? m.qty : 0}" /></div>
+          <div><label>Qtd Atual</label><input type="number" step="0.1" id="mm-qty" value="${m ? m.qty : ''}" placeholder="Ex: 20" /></div>
           <div><label>Mínimo Alerta</label><input type="number" step="0.1" id="mm-min" value="${m ? m.minQty : 5}" /></div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
@@ -2184,12 +2262,12 @@
       }
       saveState();
       closeModal();
-      renderMaterials();
+      renderCurrentTab();
       showToast('Matéria-prima salva!');
     }
 
     // =========================================================
-    // 6. CLIENTES & VÍNCULO COMUNITÁRIO (COM TOTAL GASTO & PEDIDOS)
+    // 6. CLIENTES & VÍNCULO COMUNITÁRIO
     // =========================================================
     function setClientFilter(f) {
       clientFilter = f;
@@ -2200,6 +2278,31 @@
     }
 
     function renderClients() {
+      const emptyEl = document.getElementById('clients-empty-guide');
+      const contentEl = document.getElementById('clients-content');
+
+      if (!state.clients.length) {
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        emptyEl.innerHTML = renderEmptyGuideHTML({
+          tag: 'Comunidade & Relacionamento Cruzzata',
+          title: 'Nenhum cliente cadastrado ainda',
+          desc: 'Cadastre os riders e clientes da Cruzzata para acompanhar quanto cada pessoa já investiu na marca, quantos pedidos fez e guardar detalhes que criam conexão real.',
+          items: [
+            'Nome, @Instagram, WhatsApp, cidade e data de aniversário (o sistema avisa no mês do aniversário)',
+            'Preferências técnicas: largura do deck (32mm, 33.5mm, 34mm), shape, concave, cores e estilo de role',
+            'Controle de brindes já enviados (para nunca repetir adesivo ou miniatura) e ideia de próximo mimo',
+            'Histórico automático de valor total gasto, quantidade de pedidos e ticket médio'
+          ],
+          btnLabel: '+ Cadastrar Primeiro Cliente',
+          action: 'openClientModal()'
+        });
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
       const q = (document.getElementById('client-search').value || '').toLowerCase();
       const curMonth = new Date().getMonth() + 1;
 
@@ -2228,7 +2331,6 @@
               </div>
             </div>
 
-            <!-- HISTÓRICO FINANCEIRO DO CLIENTE NA CRUZZATA -->
             <div class="client-stats-strip">
               <div class="cs-item">
                 <span>Total Já Gasto</span>
@@ -2255,7 +2357,7 @@
 
             <div class="gift-box">
               <div><strong>🎁 Brindes já enviados:</strong> ${c.giftHistory || 'Nenhum registrado ainda'}</div>
-              <div style="margin-top:4px;"><strong>✨ Próximo mimo sugerido:</strong> ${c.nextGiftIdea || '—'}</div>
+              <div style="margin-top:4px;"><strong>✨ Próximo mimo sugerido:</strong> ${c.nextGiftIdea || 'Não definido'}</div>
             </div>
 
             ${c.notes ? `<div style="font-size:12px;color:var(--text-soft);margin-top:8px;">📝 ${c.notes}</div>` : ''}
@@ -2322,9 +2424,9 @@
         </div>
 
         <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:12px;">
-          <strong style="font-size:12px;color:var(--cz-green-light);display:block;margin-bottom:8px;">🛹 Preferências de Setup &amp; Estilo</strong>
+          <strong style="font-size:12px;color:var(--cz-green-light);display:block;margin-bottom:8px;">🛹 Preferências de Setup &amp; Estilo (Para Personalizar Atendimento)</strong>
           <div class="form-row">
-            <div><label>Largura Deck Preferida</label><input type="text" id="mc-size" value="${c ? c.deckSize : '34mm'}" placeholder="Ex: 32mm, 33.5mm, 34mm" /></div>
+            <div><label>Largura Deck Preferida</label><input type="text" id="mc-size" value="${c ? c.deckSize : ''}" placeholder="Ex: 32mm, 33.5mm, 34mm" /></div>
             <div><label>Shape / Mold Favorito</label><input type="text" id="mc-shape" value="${c ? c.shape : ''}" placeholder="Street, Boxy, Cruiser..." /></div>
             <div><label>Concave</label><input type="text" id="mc-concave" value="${c ? c.concave : ''}" placeholder="Baixo, Médio, Alto" /></div>
           </div>
@@ -2338,12 +2440,12 @@
           <strong style="font-size:12px;color:var(--cz-green-light);display:block;margin-bottom:8px;">🎁 Controle de Brindes &amp; Vínculo</strong>
           <div class="form-row" style="margin-bottom:0;">
             <div><label>Brindes Já Enviados (p/ não repetir)</label><input type="text" id="mc-gifts" value="${c ? c.giftHistory : ''}" placeholder="Ex: Adesivo holo + spray 1:8" /></div>
-            <div><label>Ideia de Próximo Brinde</label><input type="text" id="mc-nextgift" value="${c ? c.nextGiftIdea : ''}" placeholder="Ex: Fingerboard wax + zine" /></div>
+            <div><label>Ideia de Próximo Brinde</label><input type="text" id="mc-nextgift" value="${c ? c.nextGiftIdea : ''}" placeholder="Ex: Wax + cartela adesivos" /></div>
           </div>
         </div>
 
         <div class="form-row">
-          <div><label>Pedidos Antigos (Fora do Sistema)</label><input type="number" id="mc-leg-ord" value="${c ? (c.legacyOrders || 0) : 0}" /></div>
+          <div><label>Pedidos Antigos (Antes deste Sistema)</label><input type="number" id="mc-leg-ord" value="${c ? (c.legacyOrders || 0) : 0}" /></div>
           <div><label>Valor Gasto Anterior (R$)</label><input type="number" step="0.01" id="mc-leg-spent" value="${c ? (c.legacySpent || 0) : 0}" /></div>
         </div>
 
@@ -2386,7 +2488,7 @@
       }
       saveState();
       closeModal();
-      renderClients();
+      renderCurrentTab();
       showToast('Ficha do cliente salva!');
     }
 
@@ -2394,6 +2496,30 @@
     // 7. FORNECEDORES
     // =========================================================
     function renderSuppliers() {
+      const emptyEl = document.getElementById('suppliers-empty-guide');
+      const contentEl = document.getElementById('suppliers-content');
+
+      if (!state.suppliers.length) {
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        emptyEl.innerHTML = renderEmptyGuideHTML({
+          tag: 'Rede de Suprimentos Cruzzata',
+          title: 'Nenhum fornecedor cadastrado ainda',
+          desc: 'Centralize aqui os contatos e prazos de entrega de quem fornece matéria-prima e embalagens para a Cruzzata, facilitando na hora de repor estoque.',
+          items: [
+            'Nome do fornecedor e categoria (Madeiras, Concreto/Obra, Papelaria/Vinil, Hardware)',
+            'WhatsApp, site ou endereço da loja física',
+            'Prazo médio de entrega, pedido mínimo e observações de qualidade'
+          ],
+          btnLabel: '+ Cadastrar Primeiro Fornecedor',
+          action: 'openSupplierModal()'
+        });
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
       const q = (document.getElementById('sup-search').value || '').toLowerCase();
       const filtered = state.suppliers.filter(s => `${s.name} ${s.category} ${s.city} ${s.notes}`.toLowerCase().includes(q));
       document.getElementById('suppliers-grid').innerHTML = filtered.map(s => `
@@ -2406,9 +2532,9 @@
             <span class="badge badge-neutral">⭐ ${s.rating || '5/5'}</span>
           </div>
           <div style="font-size:12px;color:var(--text-muted);margin:10px 0;">
-            <div>📍 <strong>Cidade/Envio:</strong> ${s.city || '—'}</div>
-            <div>📞 <strong>Contato:</strong> ${s.contact || '—'}</div>
-            <div>⏱️ <strong>Prazo Médio:</strong> ${s.leadTime || '—'} · <strong>Mínimo:</strong> ${s.minOrder || '—'}</div>
+            <div>📍 <strong>Cidade/Envio:</strong> ${s.city || 'Não informado'}</div>
+            <div>📞 <strong>Contato:</strong> ${s.contact || 'Não informado'}</div>
+            <div>⏱️ <strong>Prazo Médio:</strong> ${s.leadTime || 'Não informado'} · <strong>Mínimo:</strong> ${s.minOrder || 'Sem mínimo'}</div>
           </div>
           ${s.notes ? `<div style="background:var(--bg-card-alt);padding:9px;border-radius:var(--radius-sm);font-size:12px;color:var(--text-muted);">${s.notes}</div>` : ''}
           <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:12px;">
@@ -2427,7 +2553,7 @@
           <button class="btn btn-sm" onclick="closeModal()">✕</button>
         </div>
         <div class="form-row">
-          <div style="flex:2;"><label>Nome do Fornecedor</label><input type="text" id="ms-name" value="${s ? s.name : ''}" /></div>
+          <div style="flex:2;"><label>Nome do Fornecedor</label><input type="text" id="ms-name" value="${s ? s.name : ''}" placeholder="Ex: Laminort, Rezende Materiais..." /></div>
           <div><label>Categoria</label><input type="text" id="ms-cat" value="${s ? s.category : 'Madeiras'}" /></div>
         </div>
         <div class="form-row">
@@ -2435,8 +2561,8 @@
           <div><label>Cidade / Região</label><input type="text" id="ms-city" value="${s ? s.city : ''}" /></div>
         </div>
         <div class="form-row">
-          <div><label>Prazo Entrega</label><input type="text" id="ms-lead" value="${s ? s.leadTime : ''}" /></div>
-          <div><label>Pedido Mínimo</label><input type="text" id="ms-min" value="${s ? s.minOrder : ''}" /></div>
+          <div><label>Prazo Entrega</label><input type="text" id="ms-lead" value="${s ? s.leadTime : ''}" placeholder="Ex: 5 dias úteis" /></div>
+          <div><label>Pedido Mínimo</label><input type="text" id="ms-min" value="${s ? s.minOrder : ''}" placeholder="Ex: R$ 150,00" /></div>
           <div><label>Avaliação</label><input type="text" id="ms-rat" value="${s ? s.rating : '5/5'}" /></div>
         </div>
         <div style="margin-bottom:14px;"><label>Observações &amp; Materiais Comprados</label><textarea rows="2" id="ms-notes">${s ? s.notes : ''}</textarea></div>
@@ -2470,7 +2596,7 @@
       }
       saveState();
       closeModal();
-      renderSuppliers();
+      renderCurrentTab();
       showToast('Fornecedor salvo!');
     }
 
@@ -2486,6 +2612,30 @@
     }
 
     function renderProjects() {
+      const emptyEl = document.getElementById('projects-empty-guide');
+      const contentEl = document.getElementById('projects-content');
+
+      if (!state.projects.length) {
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        emptyEl.innerHTML = renderEmptyGuideHTML({
+          tag: 'Laboratório Criativo & Ações Comunitárias',
+          title: 'Nenhuma ideia ou projeto registrado ainda',
+          desc: 'Use este espaço para tirar ideias do papel em dupla: novos molds de decks 5-ply, obstáculos inéditos, props 1:8 ou próximas edições da Cruzzata Comunitária.',
+          items: [
+            'Título do projeto, categoria (Novo Produto/Mold, Obstáculo, Ação Comunitária, Hub) e estágio',
+            'Responsáveis (Carol, Bruno ou ambos), orçamento estimado e data alvo',
+            'Checklist interativa de etapas com barra de progresso automática (que também entra nos relatórios)'
+          ],
+          btnLabel: '+ Registrar Primeira Ideia / Projeto',
+          action: 'openProjectModal()'
+        });
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
       document.getElementById('proj-status-chips').innerHTML = PROJ_STATUSES.map(st => `
         <button class="chip ${projStatusFilter === st ? 'active' : ''}" onclick="projStatusFilter='${st}';renderProjects()">${st}</button>
       `).join('');
@@ -2547,7 +2697,7 @@
           <h3>${p ? 'Editar Projeto / Ideia' : 'Nova Ideia ou Projeto Cruzzata'}</h3>
           <button class="btn btn-sm" onclick="closeModal()">✕</button>
         </div>
-        <div style="margin-bottom:12px;"><label>Título do Projeto / Ação</label><input type="text" id="mpj-title" value="${p ? p.title : ''}" /></div>
+        <div style="margin-bottom:12px;"><label>Título do Projeto / Ação</label><input type="text" id="mpj-title" value="${p ? p.title : ''}" placeholder="Ex: Linha Decks 5-Ply Próprios" /></div>
         <div class="form-row">
           <div>
             <label>Tipo</label>
@@ -2569,8 +2719,8 @@
         </div>
         <div style="margin-bottom:12px;"><label>Conceito / Detalhes Técnicos</label><textarea rows="2" id="mpj-notes">${p ? p.notes : ''}</textarea></div>
         <div style="margin-bottom:14px;">
-          <label>Checklist de Etapas (1 etapa por linha; use [x] para já concluída)</label>
-          <textarea rows="4" id="mpj-checks" placeholder="Ex:&#10;[x] Desenhar molde 34mm&#10;Testar prensagem 5-ply&#10;Produzir primeira tiragem">${checksText}</textarea>
+          <label>Checklist de Etapas (1 etapa por linha; use [x] se já estiver concluída)</label>
+          <textarea rows="4" id="mpj-checks" placeholder="Ex:&#10;Definir medidas do molde&#10;Testar prensagem 5-ply&#10;Imprimir gráficos">${checksText}</textarea>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
           <button class="btn" onclick="closeModal()">Cancelar</button>
@@ -2608,12 +2758,12 @@
       }
       saveState();
       closeModal();
-      renderProjects();
+      renderCurrentTab();
       showToast('Projeto salvo no laboratório!');
     }
 
     // =========================================================
-    // 9. CENTRAL DE RELATÓRIOS COMPLETOS (FINANCEIRO & PROJETOS)
+    // 9. CENTRAL DE RELATÓRIOS COMPLETOS
     // =========================================================
     function handleReportPeriodChange() {
       const p = document.getElementById('rep-period').value;
@@ -2690,11 +2840,11 @@
           <div class="hbar-meta"><span>${cat}</span><span>${fmtBRL(val)} (${grossRev > 0 ? ((val/grossRev)*100).toFixed(1) : 0}%)</span></div>
           <div class="hbar-bg"><div class="hbar-val" style="width:${(val/maxCat)*100}%"></div></div>
         </div>
-      `).join('') : '<p style="color:var(--text-muted)">Sem vendas registradas neste período.</p>';
+      `).join('') : '<p style="color:var(--text-muted);font-size:13px;">Alimente a aba Pedidos para visualizar o faturamento por categoria.</p>';
 
-      // Top Clientes (Total Gasto + Pedidos)
+      // Top Clientes
       const rankedClients = state.clients.map(c => ({ ...c, m: getClientMetrics(c) })).sort((a, b) => b.m.totalSpent - a.m.totalSpent);
-      document.getElementById('rep-top-clients').innerHTML = rankedClients.map((c, idx) => `
+      document.getElementById('rep-top-clients').innerHTML = rankedClients.length ? rankedClients.map((c, idx) => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
           <div>
             <strong>#${idx + 1} ${c.name}</strong> <span style="font-size:11px;color:var(--text-muted);">${c.insta || ''}</span>
@@ -2702,12 +2852,12 @@
           </div>
           <strong style="font-family:var(--font-mono);color:var(--cz-green-light);">${fmtBRL(c.m.totalSpent)}</strong>
         </div>
-      `).join('');
+      `).join('') : '<p style="color:var(--text-muted);font-size:13px;">Cadastre clientes e pedidos para gerar o ranking de compradores.</p>';
 
-      // Relatório de Projetos e Ações
+      // Projetos
       const totalProjBudget = state.projects.reduce((s, p) => s + Number(p.budget || 0), 0);
       const doneProjects = state.projects.filter(p => p.status === 'Lançado / Realizado').length;
-      document.getElementById('rep-projects-summary').innerHTML = `
+      document.getElementById('rep-projects-summary').innerHTML = state.projects.length ? `
         <div style="display:flex;gap:12px;margin-bottom:12px;font-size:12px;">
           <span class="badge badge-green">✓ ${doneProjects} Concluído(s)</span>
           <span class="badge badge-amber">⚡ ${state.projects.length - doneProjects} Em Andamento / Ideia</span>
@@ -2726,14 +2876,14 @@
             </div>
           `;
         }).join('')}
-      `;
+      ` : '<p style="color:var(--text-muted);font-size:13px;">Registre ideias e ações comunitárias na aba Ideias & Projetos para acompanhá-las aqui.</p>';
 
-      // Inteligência de Comunidade & Brindes
+      // Comunidade & Brindes
       const sizeCounts = {};
       state.clients.forEach(c => {
         if (c.deckSize) sizeCounts[c.deckSize] = (sizeCounts[c.deckSize] || 0) + 1;
       });
-      const sizeSummary = Object.entries(sizeCounts).map(([sz, ct]) => `${sz} (${ct})`).join(' · ') || 'Sem dados';
+      const sizeSummary = Object.entries(sizeCounts).map(([sz, ct]) => `${sz} (${ct})`).join(' · ') || 'Aguardando cadastro de clientes';
       document.getElementById('rep-community-insights').innerHTML = `
         <div style="margin-bottom:10px;font-size:13px;">
           <strong>🛹 Formatos de Deck Preferidos na Base:</strong>
@@ -2741,13 +2891,14 @@
         </div>
         <div style="font-size:13px;">
           <strong>🎁 Registro de Brindes &amp; Fidelização:</strong>
-          <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">
-            ${state.clients.map(c => `
-              <div style="font-size:12px;background:var(--bg-card-alt);padding:7px 10px;border-radius:var(--radius-sm);">
-                <strong>${c.name}:</strong> Já ganhou <em>"${c.giftHistory || 'nada ainda'}"</em> → Próximo: <strong style="color:var(--cz-green-light);">${c.nextGiftIdea || 'definir'}</strong>
-              </div>
-            `).join('')}
-          </div>
+          ${state.clients.length ? `
+            <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">
+              ${state.clients.map(c => `
+                <div style="font-size:12px;background:var(--bg-card-alt);padding:7px 10px;border-radius:var(--radius-sm);">
+                  <strong>${c.name}:</strong> Já ganhou <em>"${c.giftHistory || 'nada ainda'}"</em> → Próximo: <strong style="color:var(--cz-green-light);">${c.nextGiftIdea || 'definir'}</strong>
+                </div>
+              `).join('')}
+            </div>` : '<div style="color:var(--text-muted);font-size:12px;margin-top:4px;">Nenhum cliente cadastrado ainda.</div>'}
         </div>
       `;
 
@@ -2777,7 +2928,7 @@
         </div>
         <div style="font-size:13px;">
           <strong>Lista de Compras Prioritária (Abaixo do Mínimo):</strong>
-          ${urgentMats.length ? urgentMats.map(m => `<span class="badge badge-red" style="margin:4px 4px 0 0;">${m.name} (${m.qty}/${m.minQty} ${m.unit})</span>`).join('') : '<span style="color:var(--cz-green-light);margin-left:6px;">Nenhuma compra urgente necessária.</span>'}
+          ${urgentMats.length ? urgentMats.map(m => `<span class="badge badge-red" style="margin:4px 4px 0 0;">${m.name} (${m.qty}/${m.minQty} ${m.unit})</span>`).join('') : '<span style="color:var(--text-muted);margin-left:6px;">Nenhum item abaixo do mínimo no momento.</span>'}
         </div>
       `;
     }
@@ -2786,7 +2937,7 @@
       const rows = [['Codigo', 'Data', 'Entrega', 'Cliente', 'Categoria', 'Item', 'Especificacoes', 'ValorTotal', 'ValorPago', 'CustoEstimado', 'Status']];
       state.orders.forEach(o => {
         const cli = state.clients.find(c => c.id === o.clientId);
-        rows.push([o.id, o.date, o.dueDate, cli ? cli.name : 'Avulso', o.category, o.item, o.specs, o.total, o.paid, o.costEst, o.status]);
+        rows.push([o.id, o.date, o.dueDate, cli ? cli.name : (o.clientName || 'Avulso'), o.category, o.item, o.specs, o.total, o.paid, o.costEst, o.status]);
       });
       downloadCSV(rows, 'relatorio_financeiro_cruzzata.csv');
     }
@@ -2810,7 +2961,7 @@
     }
 
     // =========================================================
-    // UTILITÁRIOS (MODAL, BACKUP JSON, GUIA PC & GITHUB)
+    // UTILITÁRIOS (MODAL, BACKUP JSON, ZERAR BANCO, GUIA GITHUB)
     // =========================================================
     function openModal() { document.getElementById('modal-backdrop').classList.add('open'); }
     function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
@@ -2839,7 +2990,7 @@
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          state = { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...parsed };
+          state = { ...JSON.parse(JSON.stringify(EMPTY_DATA)), ...parsed };
           saveState();
           renderCurrentTab();
           showToast('Backup restaurado com sucesso!');
@@ -2850,13 +3001,14 @@
       reader.readAsText(file);
     }
 
-    function resetToDemoData() {
-      if (!confirm('Isso vai restaurar os dados de exemplo iniciais da Cruzzata. Continuar?')) return;
-      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    function wipeAllData() {
+      if (!confirm('Tem certeza que deseja zerar TODOS os dados e deixar o Escritório Cruzzata completamente cru?')) return;
+      state = JSON.parse(JSON.stringify(EMPTY_DATA));
+      pricingMaterials = [];
       saveState();
       renderCurrentTab();
       closeModal();
-      showToast('Dados de exemplo restaurados!');
+      showToast('Banco zerado! Ambiente pronto para novos cadastros.');
     }
 
     function openHelpModal() {
@@ -2867,20 +3019,20 @@
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;font-size:13px;">
           <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);">
-            <strong style="color:var(--cz-green-light);">1. Uso Direto no PC da Oficina (100% Offline)</strong>
+            <strong style="color:var(--cz-green-light);">1. Este arquivo já se chama index.html</strong>
             <p style="margin-top:4px;color:var(--text-muted);">
-              Salve este arquivo <code>escritorio_cruzzata.html</code> em uma pasta fixa (ex: <code>Documentos/Cruzzata</code>) e crie um atalho na Área de Trabalho. Todo cadastro fica salvo automaticamente no navegador deste PC.
+              No repositório <code>anacarolinafrnds/EscritorioCruzzata</code> no GitHub, deixe este arquivo <code>index.html</code> como página principal. Nunca substitua o <code>index.html</code> pelo arquivo <code>.json</code> de backup.
             </p>
           </div>
           <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);">
-            <strong style="color:var(--cz-green-light);">2. Sincronizar entre você e o Bruno ou subir no GitHub</strong>
+            <strong style="color:var(--cz-green-light);">2. Como levar os dados entre o PC da Oficina e o Celular</strong>
             <p style="margin-top:4px;color:var(--text-muted);">
-              • Clique em <strong>⬇️ Backup JSON</strong> na barra lateral sempre que quiser salvar uma cópia dos dados na pasta do GitHub ou enviar pelo WhatsApp.<br/>
-              • Se quiser abrir pelo celular também, basta criar um repositório no GitHub, renomear este arquivo para <code>index.html</code> e ativar o <strong>GitHub Pages</strong> em <em>Settings → Pages</em>.
+              • Clique em <strong>⬇️ Backup JSON</strong> na barra lateral para baixar seus dados reais.<br/>
+              • No outro aparelho (ou após abrir o GitHub Pages), clique em <strong>⬆️ Restaurar</strong> e selecione o arquivo <code>.json</code> baixado.
             </p>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
-            <button class="btn btn-danger btn-sm" onclick="resetToDemoData()">Restaurar Dados de Exemplo</button>
+            <button class="btn btn-danger btn-sm" onclick="wipeAllData()">🗑️ Zerar Tudo (Deixar Cru)</button>
             <button class="btn btn-primary" onclick="closeModal()">Entendi!</button>
           </div>
         </div>
@@ -2889,8 +3041,7 @@
     }
 
     // Boot
-    renderDashboard();
-    updateSidebarBadges();
+    renderCurrentTab();
   </script>
 </body>
 </html>
