@@ -3934,15 +3934,14 @@
           localStorage.setItem(PUBLIC_INTAKE_KEY, JSON.stringify(list));
         } catch (e) {}
 
-        // Envia automaticamente para o Google Apps Script (se configurado)
+        // Envia automaticamente para o Google Apps Script (via GET para evitar bloqueio de redirect POST no navegador)
         const metaObj = getVaultMeta();
         if (metaObj && metaObj.cloudIntakeUrl) {
-          fetch(metaObj.cloudIntakeUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          }).catch(() => {});
+          const gasUrl = metaObj.cloudIntakeUrl.trim();
+          const sep = gasUrl.includes('?') ? '&' : '?';
+          const b64Payload = encodeUtf8B64Url(payload);
+          const pingImg = new Image();
+          pingImg.src = `${gasUrl}${sep}action=submit&data=${encodeURIComponent(b64Payload)}&t=${Date.now()}`;
         }
 
         // Resumo limpo sem nenhum link no final
@@ -4076,12 +4075,8 @@
           await saveState();
         }
         if (idsToAck.length > 0) {
-          fetch(gasUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'ack', ids: idsToAck })
-          }).catch(() => {});
+          const sep = gasUrl.includes('?') ? '&' : '?';
+          fetch(`${gasUrl}${sep}action=ack&ids=${encodeURIComponent(idsToAck.join(','))}&t=${Date.now()}`, { cache: 'no-store' }).catch(() => {});
         }
         if (!silent) {
           if (added > 0) {
@@ -4133,8 +4128,39 @@ function doPost(e) {
   }
 }
 
+function decodeB64Utf8(b64url) {
+  let b64 = String(b64url || '').replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const bytes = Utilities.base64Decode(b64);
+  return Utilities.newBlob(bytes).getDataAsString('UTF-8');
+}
+
 function doGet(e) {
+  const params = (e && e.parameter) || {};
   const sh = getSheet();
+
+  if (params.action === 'submit' && params.data) {
+    try {
+      const jsonStr = decodeB64Utf8(params.data);
+      const id = 'CAD_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      sh.appendRow([id, 'pendente', new Date().toISOString(), jsonStr]);
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, id })).setMimeType(ContentService.MimeType.JSON);
+    } catch (err) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+
+  if (params.action === 'ack' && params.ids) {
+    const targetIds = String(params.ids).split(',').map(s => s.trim()).filter(Boolean);
+    const rows = sh.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (targetIds.indexOf(String(rows[i][0])) >= 0) {
+        sh.getRange(i + 1, 2).setValue('importado');
+      }
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  }
+
   const rows = sh.getDataRange().getValues();
   const pending = [];
   for (let i = 1; i < rows.length; i++) {
