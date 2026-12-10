@@ -834,6 +834,22 @@
       margin-bottom: 12px;
       font-weight: 600;
     }
+    .cp-error-banner {
+      background: rgba(220, 76, 62, 0.18);
+      border: 1.5px solid var(--cz-red);
+      color: #ff9c92;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 13px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .cp-body input.input-invalid,
+    .cp-body select.input-invalid {
+      border-color: var(--cz-red) !important;
+      box-shadow: 0 0 0 2px rgba(220, 76, 62, 0.25);
+    }
 
   </style>
 </head>
@@ -1378,6 +1394,7 @@
           <button class="btn btn-primary btn-sm" onclick="copyClientPortalLink()">🔗 Copiar Link p/ Cliente</button>
           <button class="btn btn-sm" onclick="openClientPortalPreview()">👁️ Ver Formulário</button>
           <button class="btn btn-sm" onclick="openImportClientLinkModal()">📥 Importar Resposta</button>
+          <button class="btn btn-sm" onclick="openSecurityModal()">📱 WhatsApp Cruzzata</button>
         </div>
       </div>
 
@@ -3555,9 +3572,23 @@
       return count;
     }
 
+    function onCepInput(el, prefix) {
+      let digits = (el.value || '').replace(/\D/g, '').slice(0, 8);
+      if (digits.length > 5) {
+        el.value = digits.slice(0, 5) + '-' + digits.slice(5);
+      } else {
+        el.value = digits;
+      }
+      if (digits.length === 8) {
+        lookupViaCep(el.id, prefix);
+      }
+    }
+
     async function lookupViaCep(cepInputId, prefix) {
       const cepRaw = (document.getElementById(cepInputId)?.value || '').replace(/\D/g, '');
       if (cepRaw.length !== 8) return;
+      const statusEl = document.getElementById(prefix + '-cep-status');
+      if (statusEl) statusEl.textContent = 'Buscando endereço pelo CEP...';
       try {
         const res = await fetch(`https://viacep.com.br/ws/${cepRaw}/json/`);
         const data = await res.json();
@@ -3566,14 +3597,17 @@
           const neighEl = document.getElementById(prefix + '-neighborhood');
           const cityEl = document.getElementById(prefix + '-city');
           const ufEl = document.getElementById(prefix + '-uf');
-          if (streetEl && !streetEl.value) streetEl.value = data.logradouro || '';
-          if (neighEl && !neighEl.value) neighEl.value = data.bairro || '';
-          if (cityEl) cityEl.value = data.localidade || '';
-          if (ufEl) ufEl.value = data.uf || '';
-          showToast('Endereço localizado pelo CEP!');
+          if (streetEl && data.logradouro) streetEl.value = data.logradouro;
+          if (neighEl && data.bairro) neighEl.value = data.bairro;
+          if (cityEl && data.localidade) cityEl.value = data.localidade;
+          if (ufEl && data.uf) ufEl.value = data.uf;
+          if (statusEl) statusEl.textContent = '✓ Endereço preenchido pelo CEP!';
+          if (prefix === 'mc') showToast('Endereço localizado pelo CEP!');
+        } else {
+          if (statusEl) statusEl.textContent = 'CEP não encontrado, preencha a rua e cidade manualmente.';
         }
       } catch (e) {
-        // Offline ou erro de rede: usuário preenche manualmente sem travar
+        if (statusEl) statusEl.textContent = 'Preencha rua, bairro e cidade manualmente.';
       }
     }
 
@@ -3603,6 +3637,9 @@
       }
     }
 
+    let lastGeneratedWaUrl = '';
+    let lastGeneratedSummary = '';
+
     // RENDERIZAÇÃO DO FORMULÁRIO PÚBLICO DO CLIENTE
     function renderClientPortal(isPreview = false) {
       document.body.classList.remove('locked');
@@ -3617,7 +3654,7 @@
         ${isPreview ? `
           <div style="background:rgba(86,171,43,0.16);border:1px solid var(--cz-green);border-radius:10px;padding:10px 12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
             <span>👁️ <strong>Pré-visualização do link que o cliente recebe</strong></span>
-            <button class="btn btn-sm" onclick="exitClientPortalPreview()">← Voltar ao Escritório</button>
+            <button type="button" class="btn btn-sm" onclick="exitClientPortalPreview()">← Voltar ao Escritório</button>
           </div>
         ` : ''}
 
@@ -3628,31 +3665,33 @@
           </p>
         </div>
 
+        <div class="cp-error-banner" id="cp-error-top"></div>
+
         <!-- BLOCO 1: DADOS PESSOAIS -->
         <div class="cp-section">
           <div class="cp-section-title">1. Seus Dados &amp; Contato</div>
           <div style="margin-bottom:10px;">
             <label style="color:#d6cfc7;">Nome Completo (Para Etiqueta de Envio) *</label>
-            <input type="text" id="cp-name" placeholder="Seu nome e sobrenome completos" />
+            <input type="text" id="cp-name" name="full_name" autocomplete="name" placeholder="Seu nome e sobrenome completos" />
           </div>
           <div class="form-row">
             <div>
               <label style="color:#d6cfc7;">@Instagram *</label>
-              <input type="text" id="cp-insta" placeholder="@seuinstagram" />
+              <input type="text" id="cp-insta" name="rider_instagram" autocomplete="off" placeholder="@seuinstagram" />
             </div>
             <div>
               <label style="color:#d6cfc7;">WhatsApp (com DDD) *</label>
-              <input type="text" id="cp-phone" placeholder="(22) 99999-9999" />
+              <input type="tel" id="cp-phone" name="phone" autocomplete="tel" placeholder="(22) 99999-9999" />
             </div>
           </div>
           <div class="form-row" style="margin-bottom:0;">
             <div>
               <label style="color:#d6cfc7;">Data de Aniversário</label>
-              <input type="date" id="cp-bday" />
+              <input type="date" id="cp-bday" name="rider_birthday" autocomplete="off" />
             </div>
             <div>
               <label style="color:#d6cfc7;">CPF (Opcional - p/ Correios/Transportadora)</label>
-              <input type="text" id="cp-cpf" placeholder="000.000.000-00" />
+              <input type="text" id="cp-cpf" name="rider_cpf" autocomplete="off" placeholder="000.000.000-00" />
             </div>
           </div>
         </div>
@@ -3673,7 +3712,7 @@
             <div class="choice-grid" id="cp-size-grid">
               ${['29mm', '32mm', '33mm', '33.5mm', '34mm', '35mm+'].map(s => `<button type="button" class="choice-btn" onclick="selectCpChoice('deckSize','${s}',this)">${s}</button>`).join('')}
             </div>
-            <input type="text" id="cp-size-custom" style="margin-top:7px;" placeholder="Ou digite outra medida (ex: 33.8mm)" oninput="cpState.deckSize=this.value" />
+            <input type="text" id="cp-size-custom" name="fb_custom_width" autocomplete="off" autocorrect="off" spellcheck="false" style="margin-top:7px;" placeholder="Ou digite outra medida (ex: 33.8mm)" oninput="cpState.deckSize=this.value" />
           </div>
 
           <div style="margin-bottom:12px;">
@@ -3687,11 +3726,11 @@
           <div class="form-row" style="margin-bottom:0;">
             <div>
               <label style="color:#d6cfc7;">Cores Favoritas</label>
-              <input type="text" id="cp-colors" placeholder="Ex: Verde musgo, preto, roxo, madeira..." />
+              <input type="text" id="cp-colors" name="fb_fav_colors" autocomplete="off" placeholder="Ex: Verde musgo, preto, roxo, madeira..." />
             </div>
             <div>
               <label style="color:#d6cfc7;">Shape / Estilo de Role (Opcional)</label>
-              <input type="text" id="cp-shape" placeholder="Ex: Street, Boxy, corrimão, plaza..." />
+              <input type="text" id="cp-shape" name="fb_shape_style" autocomplete="off" autocorrect="off" placeholder="Ex: Street, Boxy, corrimão, plaza..." />
             </div>
           </div>
         </div>
@@ -3702,47 +3741,66 @@
           <div class="form-row">
             <div>
               <label style="color:#d6cfc7;">CEP *</label>
-              <input type="text" id="cp-cep" placeholder="00000-000" maxlength="9" onblur="lookupViaCep('cp-cep','cp')" oninput="if(this.value.replace(/\D/g,'').length===8) lookupViaCep('cp-cep','cp')" />
+              <input type="tel" id="cp-cep" name="postal-code" autocomplete="postal-code" placeholder="00000-000" maxlength="9" onblur="lookupViaCep('cp-cep','cp')" oninput="onCepInput(this,'cp')" />
+              <div id="cp-cep-status" style="font-size:11px;color:#9be074;margin-top:3px;"></div>
             </div>
             <div style="flex:2;">
               <label style="color:#d6cfc7;">Rua / Avenida / Logradouro *</label>
-              <input type="text" id="cp-street" placeholder="Ex: Rua Moisés Amélio" />
+              <input type="text" id="cp-street" name="street-address" autocomplete="street-address" placeholder="Ex: Rua Moisés Amélio" />
             </div>
           </div>
           <div class="form-row">
             <div>
               <label style="color:#d6cfc7;">Número *</label>
-              <input type="text" id="cp-number" placeholder="Ex: 120" />
+              <input type="text" id="cp-number" name="address-number" autocomplete="off" placeholder="Ex: 120" />
             </div>
             <div style="flex:2;">
               <label style="color:#d6cfc7;">Complemento (Apto, Bloco, Casa...)</label>
-              <input type="text" id="cp-complement" placeholder="Ex: Apto 202 / Casa dos fundos" />
+              <input type="text" id="cp-complement" name="address-line2" autocomplete="address-line2" placeholder="Ex: Apto 202 / Casa dos fundos" />
             </div>
           </div>
           <div class="form-row">
             <div>
               <label style="color:#d6cfc7;">Bairro *</label>
-              <input type="text" id="cp-neighborhood" placeholder="Seu bairro" />
+              <input type="text" id="cp-neighborhood" name="address-level3" autocomplete="address-level3" placeholder="Seu bairro" />
             </div>
             <div>
               <label style="color:#d6cfc7;">Cidade *</label>
-              <input type="text" id="cp-city" placeholder="Sua cidade" />
+              <input type="text" id="cp-city" name="address-level2" autocomplete="address-level2" placeholder="Sua cidade" />
             </div>
             <div style="max-width:90px;">
               <label style="color:#d6cfc7;">UF *</label>
-              <input type="text" id="cp-uf" maxlength="2" placeholder="RJ" style="text-transform:uppercase;" />
+              <input type="text" id="cp-uf" name="address-level1" autocomplete="address-level1" maxlength="2" placeholder="RJ" style="text-transform:uppercase;" />
             </div>
           </div>
           <div style="margin-bottom:0;">
             <label style="color:#d6cfc7;">Ponto de Referência (Opcional)</label>
-            <input type="text" id="cp-reference" placeholder="Ex: Próximo à praça / portão verde" />
+            <input type="text" id="cp-reference" name="address-reference" autocomplete="off" placeholder="Ex: Próximo à praça / portão verde" />
           </div>
         </div>
 
-        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;font-size:14px;" onclick="submitClientPortalForm(${isPreview})">
+        <div class="cp-error-banner" id="cp-error-bottom"></div>
+
+        <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:14.5px;" onclick="submitClientPortalForm(${isPreview})">
           ✅ Finalizar Cadastro &amp; Gerar Envio p/ Cruzzata
         </button>
       `;
+    }
+
+    function showCpValidationError(msg, focusInputId) {
+      document.querySelectorAll('.cp-body input').forEach(el => el.classList.remove('input-invalid'));
+      const topErr = document.getElementById('cp-error-top');
+      const botErr = document.getElementById('cp-error-bottom');
+      if (topErr) { topErr.textContent = '⚠️ ' + msg; topErr.style.display = 'block'; }
+      if (botErr) { botErr.textContent = '⚠️ ' + msg; botErr.style.display = 'block'; }
+      if (focusInputId) {
+        const target = document.getElementById(focusInputId);
+        if (target) {
+          target.classList.add('input-invalid');
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.focus();
+        }
+      }
     }
 
     function selectCpChoice(field, val, btnEl) {
@@ -3757,104 +3815,153 @@
     }
 
     function submitClientPortalForm(isPreview) {
-      const payload = {
-        name: document.getElementById('cp-name').value.trim(),
-        insta: document.getElementById('cp-insta').value.trim(),
-        phone: document.getElementById('cp-phone').value.trim(),
-        birthday: document.getElementById('cp-bday').value,
-        cpf: document.getElementById('cp-cpf').value.trim(),
-        deckHeight: cpState.deckHeight,
-        deckSize: (document.getElementById('cp-size-custom').value.trim() || cpState.deckSize),
-        handedness: cpState.handedness,
-        favColors: document.getElementById('cp-colors').value.trim(),
-        shape: document.getElementById('cp-shape').value.trim(),
-        cep: document.getElementById('cp-cep').value.trim(),
-        street: document.getElementById('cp-street').value.trim(),
-        number: document.getElementById('cp-number').value.trim(),
-        complement: document.getElementById('cp-complement').value.trim(),
-        neighborhood: document.getElementById('cp-neighborhood').value.trim(),
-        city: document.getElementById('cp-city').value.trim(),
-        uf: document.getElementById('cp-uf').value.trim().toUpperCase(),
-        reference: document.getElementById('cp-reference').value.trim(),
-        submittedAt: new Date().toISOString()
-      };
-
-      if (!payload.name) return alert('Por favor, preencha seu nome completo.');
-      if (!payload.street || !payload.city) return alert('Por favor, preencha pelo menos a Rua e a Cidade para o envio.');
-
-      // 1. Salva na fila local (se o escritório estiver neste mesmo navegador, absorve na hora)
       try {
-        const raw = localStorage.getItem(PUBLIC_INTAKE_KEY);
-        const list = raw ? JSON.parse(raw) : [];
-        list.push(payload);
-        localStorage.setItem(PUBLIC_INTAKE_KEY, JSON.stringify(list));
-      } catch (e) {}
+        const customSizeVal = (document.getElementById('cp-size-custom')?.value || '').trim();
+        const payload = {
+          name: (document.getElementById('cp-name')?.value || '').trim(),
+          insta: (document.getElementById('cp-insta')?.value || '').trim(),
+          phone: (document.getElementById('cp-phone')?.value || '').trim(),
+          birthday: document.getElementById('cp-bday')?.value || '',
+          cpf: (document.getElementById('cp-cpf')?.value || '').trim(),
+          deckHeight: cpState.deckHeight || '',
+          deckSize: customSizeVal || cpState.deckSize || '',
+          handedness: cpState.handedness || '',
+          favColors: (document.getElementById('cp-colors')?.value || '').trim(),
+          shape: (document.getElementById('cp-shape')?.value || '').trim(),
+          cep: (document.getElementById('cp-cep')?.value || '').trim(),
+          street: (document.getElementById('cp-street')?.value || '').trim(),
+          number: (document.getElementById('cp-number')?.value || '').trim(),
+          complement: (document.getElementById('cp-complement')?.value || '').trim(),
+          neighborhood: (document.getElementById('cp-neighborhood')?.value || '').trim(),
+          city: (document.getElementById('cp-city')?.value || '').trim(),
+          uf: (document.getElementById('cp-uf')?.value || '').trim().toUpperCase(),
+          reference: (document.getElementById('cp-reference')?.value || '').trim(),
+          submittedAt: new Date().toISOString()
+        };
 
-      // 2. Gera link inteligente de importação direta no Escritório Cruzzata
-      const token = encodeUtf8B64Url(payload);
-      const importUrl = `${getBaseAppUrl()}?importar=${token}`;
+        if (!payload.name) {
+          return showCpValidationError('Preencha seu Nome Completo para a etiqueta de envio.', 'cp-name');
+        }
+        if (!payload.street) {
+          return showCpValidationError('Preencha a Rua / Avenida do endereço de envio.', 'cp-street');
+        }
+        if (!payload.city) {
+          return showCpValidationError('Preencha a Cidade do endereço de envio.', 'cp-city');
+        }
 
-      const summaryLines = [
-        `*CADASTRO RIDER CRUZZATA* 🛹`,
-        `*Nome:* ${payload.name}`,
-        payload.insta ? `*Insta:* ${payload.insta}` : '',
-        payload.phone ? `*WhatsApp:* ${payload.phone}` : '',
-        payload.birthday ? `*Aniversário:* ${fmtDate(payload.birthday)}` : '',
-        payload.cpf ? `*CPF:* ${payload.cpf}` : '',
-        ``,
-        `*SETUP PREFERIDO:*`,
-        `• Deck: ${[payload.deckSize, payload.deckHeight].filter(Boolean).join(' · ') || 'Não informado'}`,
-        `• Base: ${payload.handedness || 'Não informado'}`,
-        payload.favColors ? `• Cores: ${payload.favColors}` : '',
-        payload.shape ? `• Shape/Role: ${payload.shape}` : '',
-        ``,
-        `*ENDEREÇO DE ENVIO:*`,
-        `${payload.street}, ${payload.number || 'S/N'}${payload.complement ? ' - ' + payload.complement : ''}`,
-        `${payload.neighborhood} - ${payload.city}/${payload.uf} - CEP ${payload.cep}`,
-        payload.reference ? `Ref: ${payload.reference}` : '',
-        ``,
-        `📥 *Salvar direto no Escritório Cruzzata:*`,
-        importUrl
-      ].filter(Boolean).join('\n');
+        // 1. Salva na fila local (se o escritório estiver neste mesmo navegador, absorve na hora)
+        try {
+          const raw = localStorage.getItem(PUBLIC_INTAKE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          list.push(payload);
+          localStorage.setItem(PUBLIC_INTAKE_KEY, JSON.stringify(list));
+        } catch (e) {}
 
-      const meta = getVaultMeta();
-      const wppNum = meta && meta.cruzzataWhatsapp ? meta.cruzzataWhatsapp : '';
-      const waUrl = wppNum
-        ? `https://wa.me/${wppNum}?text=${encodeURIComponent(summaryLines)}`
-        : `https://wa.me/?text=${encodeURIComponent(summaryLines)}`;
+        // 2. Gera link inteligente de importação direta no Escritório Cruzzata
+        const token = encodeUtf8B64Url(payload);
+        const importUrl = `${getBaseAppUrl()}?importar=${token}`;
 
-      document.getElementById('client-portal-body').innerHTML = `
-        <div style="text-align:center;padding:10px 0 16px;">
-          <div style="font-size:42px;margin-bottom:8px;">🛹✅</div>
-          <h2 style="font-size:20px;font-weight:800;color:#ffffff;">Cadastro Pronto, ${payload.name.split(' ')[0]}!</h2>
-          <p style="font-size:13px;color:#a69c92;margin-top:4px;">
-            Agora clique no botão verde abaixo para enviar seus dados e o link de importação direto no WhatsApp da Cruzzata.
-          </p>
-        </div>
+        const summaryLines = [
+          `*CADASTRO RIDER CRUZZATA* 🛹`,
+          `*Nome:* ${payload.name}`,
+          payload.insta ? `*Insta:* ${payload.insta}` : '',
+          payload.phone ? `*WhatsApp:* ${payload.phone}` : '',
+          payload.birthday ? `*Aniversário:* ${fmtDate(payload.birthday)}` : '',
+          payload.cpf ? `*CPF:* ${payload.cpf}` : '',
+          ``,
+          `*SETUP PREFERIDO:*`,
+          `• Deck: ${[payload.deckSize, payload.deckHeight].filter(Boolean).join(' · ') || 'Não informado'}`,
+          `• Base: ${payload.handedness || 'Não informado'}`,
+          payload.favColors ? `• Cores: ${payload.favColors}` : '',
+          payload.shape ? `• Shape/Role: ${payload.shape}` : '',
+          ``,
+          `*ENDEREÇO DE ENVIO:*`,
+          `${payload.street}, ${payload.number || 'S/N'}${payload.complement ? ' - ' + payload.complement : ''}`,
+          `${payload.neighborhood ? payload.neighborhood + ' - ' : ''}${payload.city}${payload.uf ? '/' + payload.uf : ''}${payload.cep ? ' - CEP ' + payload.cep : ''}`,
+          payload.reference ? `Ref: ${payload.reference}` : '',
+          ``,
+          `📥 *Salvar direto no Escritório Cruzzata:*`,
+          importUrl
+        ].filter(Boolean).join('\n');
 
-        <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;font-size:14px;text-decoration:none;margin-bottom:10px;">
-          📲 Enviar no WhatsApp da Cruzzata
-        </a>
+        const meta = getVaultMeta();
+        const wppNum = meta && meta.cruzzataWhatsapp ? meta.cruzzataWhatsapp : '';
+        const waUrl = wppNum
+          ? `https://wa.me/${wppNum}?text=${encodeURIComponent(summaryLines)}`
+          : `https://wa.me/?text=${encodeURIComponent(summaryLines)}`;
 
-        <button class="btn" style="width:100%;justify-content:center;background:#15120f;color:#d6cfc7;border-color:#3a3028;margin-bottom:14px;" onclick="copyGeneratedSummary()">
-          📋 Copiar Resumo &amp; Link
-        </button>
+        lastGeneratedWaUrl = waUrl;
+        lastGeneratedSummary = summaryLines;
 
-        <div style="background:#15120f;border:1px solid #2e261f;border-radius:10px;padding:12px;font-size:12px;color:#a69c92;white-space:pre-wrap;max-height:210px;overflow-y:auto;" id="cp-summary-preview">${summaryLines}</div>
+        document.getElementById('client-portal-body').innerHTML = `
+          <div style="text-align:center;padding:10px 0 16px;">
+            <div style="font-size:44px;margin-bottom:8px;">🛹✅</div>
+            <h2 style="font-size:20px;font-weight:800;color:#ffffff;">Cadastro Pronto, ${payload.name.split(' ')[0]}!</h2>
+            <p style="font-size:13px;color:#a69c92;margin-top:5px;">
+              Toque no botão verde abaixo para enviar seus dados e o link de importação direto no WhatsApp da Cruzzata.
+            </p>
+          </div>
 
-        ${isPreview ? `
-          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px;" onclick="exitClientPortalPreview()">
-            ← Voltar ao Escritório Cruzzata
+          <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:14.5px;margin-bottom:10px;" onclick="openWhatsAppWithSummary()">
+            📲 Enviar no WhatsApp da Cruzzata
           </button>
-        ` : ''}
-      `;
+
+          <button type="button" id="cp-copy-btn" class="btn" style="width:100%;justify-content:center;background:#15120f;color:#d6cfc7;border-color:#3a3028;margin-bottom:14px;padding:11px;" onclick="copyGeneratedSummary()">
+            📋 Copiar Resumo &amp; Link
+          </button>
+
+          <div style="background:#15120f;border:1px solid #2e261f;border-radius:10px;padding:12px;font-size:12px;color:#a69c92;white-space:pre-wrap;max-height:220px;overflow-y:auto;user-select:all;" id="cp-summary-preview">${summaryLines}</div>
+
+          ${isPreview ? `
+            <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px;" onclick="exitClientPortalPreview()">
+              ← Voltar ao Escritório Cruzzata
+            </button>
+          ` : `
+            <button type="button" class="btn btn-sm" style="width:100%;justify-content:center;margin-top:12px;background:transparent;color:#8b7e73;border-color:#2e261f;" onclick="renderClientPortal(false)">
+              Editar / Preencher Novamente
+            </button>
+          `}
+        `;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showCpValidationError('Ocorreu um erro ao gerar o cadastro: ' + (err && err.message ? err.message : 'tente novamente'));
+      }
     }
 
-    function copyGeneratedSummary() {
-      const txt = document.getElementById('cp-summary-preview')?.textContent || '';
+    function openWhatsAppWithSummary() {
+      if (!lastGeneratedWaUrl) return;
+      copyGeneratedSummary(true);
+      window.location.href = lastGeneratedWaUrl;
+    }
+
+    function copyGeneratedSummary(silent = false) {
+      const txt = lastGeneratedSummary || document.getElementById('cp-summary-preview')?.textContent || '';
+      const btn = document.getElementById('cp-copy-btn');
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => showToast('Resumo e link copiados!'));
+        navigator.clipboard.writeText(txt).then(() => {
+          if (btn) btn.textContent = '✅ Resumo & Link Copiados!';
+          if (!silent) showToast('Resumo e link copiados!');
+        }).catch(() => {
+          fallbackCopyText(txt, btn, silent);
+        });
+      } else {
+        fallbackCopyText(txt, btn, silent);
       }
+    }
+
+    function fallbackCopyText(txt, btn, silent) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        if (btn) btn.textContent = '✅ Resumo & Link Copiados!';
+        if (!silent) showToast('Resumo e link copiados!');
+      } catch (e) {}
+      document.body.removeChild(ta);
     }
 
     function openImportClientLinkModal() {
@@ -4097,7 +4204,7 @@
           <div class="form-row">
             <div>
               <label>CEP</label>
-              <input type="text" id="mc-cep" value="${c ? (c.cep || '') : ''}" placeholder="00000-000" onblur="lookupViaCep('mc-cep','mc')" oninput="if(this.value.replace(/\D/g,'').length===8) lookupViaCep('mc-cep','mc')" />
+              <input type="text" id="mc-cep" value="${c ? (c.cep || '') : ''}" placeholder="00000-000" onblur="lookupViaCep('mc-cep','mc')" oninput="onCepInput(this,'mc')" />
             </div>
             <div style="flex:2;">
               <label>Rua / Avenida / Logradouro</label>
