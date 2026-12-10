@@ -2639,7 +2639,7 @@
       const c = state.clients.find(x => x.id === sel.value);
       if (!c) { box.innerHTML = ''; return; }
       const addr = formatClientAddressOneLine(c);
-      const setup = [c.deckSize, c.deckHeight ? 'Deck ' + c.deckHeight : '', c.handedness, c.favColors].filter(Boolean).join(' · ');
+      const setup = [c.deckSize, c.deckHeight ? 'Deck ' + c.deckHeight : '', c.deckType, c.obstacleType, c.handedness, c.favColors].filter(Boolean).join(' · ');
       box.innerHTML = `<div class="addr-box" style="margin-top:0;"><div class="addr-box-head"><strong style="color:var(--cz-green-light);">📦 Endereço &amp; Setup de ${c.name}</strong>${addr ? `<button type="button" class="btn btn-sm" onclick="copyShippingLabel('${c.id}')">📋 Copiar Endereço</button>` : ''}</div><div>${addr || 'Endereço ainda não preenchido neste cadastro.'}</div>${setup ? `<div style="margin-top:4px;color:var(--text-main);"><strong>Preferências:</strong> ${setup}</div>` : ''}</div>`;
     }
 
@@ -3433,6 +3433,8 @@
     let cpState = {
       deckHeight: '',
       deckSize: '',
+      deckType: '',
+      obstacles: [],
       handedness: ''
     };
 
@@ -3544,6 +3546,8 @@
         birthday: incoming.birthday || '',
         deckHeight: incoming.deckHeight || '',
         deckSize: (incoming.deckSize || '').trim(),
+        deckType: (incoming.deckType || '').trim(),
+        obstacleType: (incoming.obstacleType || '').trim(),
         handedness: incoming.handedness || '',
         favColors: (incoming.favColors || '').trim(),
         shape: (incoming.shape || '').trim(),
@@ -3670,7 +3674,7 @@
       const portalEl = document.getElementById('client-portal');
       portalEl.classList.remove('hidden');
 
-      cpState = { deckHeight: '', deckSize: '', handedness: '' };
+      cpState = { deckHeight: '', deckSize: '', deckType: '', obstacles: [], handedness: '' };
 
       document.getElementById('client-portal-body').innerHTML = `
         ${isPreview ? `
@@ -3720,7 +3724,7 @@
 
         <!-- BLOCO 2: PREFERÊNCIAS DE SETUP -->
         <div class="cp-section">
-          <div class="cp-section-title">2. Seu Setup Ideal (Decks, Cores &amp; Base)</div>
+          <div class="cp-section-title">2. Seu Setup Ideal (Decks, Obstáculos &amp; Cores)</div>
 
           <div style="margin-bottom:12px;">
             <label style="color:#d6cfc7;">Altura / Perfil de Deck que você mais curte</label>
@@ -3738,6 +3742,22 @@
           </div>
 
           <div style="margin-bottom:12px;">
+            <label style="color:#d6cfc7;">Tipo de Deck que mais curte</label>
+            <div class="choice-grid" style="grid-template-columns:repeat(2,1fr);" id="cp-decktype-grid">
+              ${['Street / Popsicle', 'Boxy', 'Cruiser / Old School', 'Egg / Shaped'].map(dt => `<button type="button" class="choice-btn" onclick="selectCpChoice('deckType','${dt}',this)">${dt}</button>`).join('')}
+            </div>
+            <input type="text" id="cp-decktype-custom" name="fb_deck_type" autocomplete="off" autocorrect="off" style="margin-top:7px;" placeholder="Ou digite outro formato de deck..." oninput="cpState.deckType=this.value" />
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label style="color:#d6cfc7;">Tipo de Obstáculo que mais curte (pode marcar mais de um)</label>
+            <div class="choice-grid" style="grid-template-columns:repeat(2,1fr);" id="cp-obstacle-grid">
+              ${['Corrimão', 'Borda / Ledge', 'Curb', 'Rampa / Bank', 'Quarter / Transição', 'Escada / Gap'].map(ob => `<button type="button" class="choice-btn" onclick="toggleCpObstacle('${ob}',this)">${ob}</button>`).join('')}
+            </div>
+            <input type="text" id="cp-obstacle-custom" name="fb_obstacle_type" autocomplete="off" autocorrect="off" style="margin-top:7px;" placeholder="Outro obstáculo favorito (ex: Plaza, Hidrante...)" />
+          </div>
+
+          <div style="margin-bottom:12px;">
             <label style="color:#d6cfc7;">Você anda com qual mão? *</label>
             <div class="choice-grid" style="grid-template-columns:1fr 1fr;" id="cp-hand-grid">
               <button type="button" class="choice-btn" onclick="selectCpChoice('handedness','Destro(a)',this)">✋ Destro(a)</button>
@@ -3745,15 +3765,9 @@
             </div>
           </div>
 
-          <div class="form-row" style="margin-bottom:0;">
-            <div>
-              <label style="color:#d6cfc7;">Cores Favoritas</label>
-              <input type="text" id="cp-colors" name="fb_fav_colors" autocomplete="off" placeholder="Ex: Verde musgo, preto, roxo, madeira..." />
-            </div>
-            <div>
-              <label style="color:#d6cfc7;">Shape / Estilo de Role (Opcional)</label>
-              <input type="text" id="cp-shape" name="fb_shape_style" autocomplete="off" autocorrect="off" placeholder="Ex: Street, Boxy, corrimão, plaza..." />
-            </div>
+          <div style="margin-bottom:0;">
+            <label style="color:#d6cfc7;">Cores Favoritas</label>
+            <input type="text" id="cp-colors" name="fb_fav_colors" autocomplete="off" placeholder="Ex: Verde musgo, preto, roxo, madeira..." />
           </div>
         </div>
 
@@ -3834,11 +3848,30 @@
         const customInput = document.getElementById('cp-size-custom');
         if (customInput) customInput.value = '';
       }
+      if (field === 'deckType') {
+        const customInput = document.getElementById('cp-decktype-custom');
+        if (customInput) customInput.value = '';
+      }
+    }
+
+    function toggleCpObstacle(val, btnEl) {
+      const idx = cpState.obstacles.indexOf(val);
+      if (idx >= 0) {
+        cpState.obstacles.splice(idx, 1);
+        btnEl.classList.remove('active');
+      } else {
+        cpState.obstacles.push(val);
+        btnEl.classList.add('active');
+      }
     }
 
     function submitClientPortalForm(isPreview) {
       try {
         const customSizeVal = (document.getElementById('cp-size-custom')?.value || '').trim();
+        const customDeckTypeVal = (document.getElementById('cp-decktype-custom')?.value || '').trim();
+        const customObstacleVal = (document.getElementById('cp-obstacle-custom')?.value || '').trim();
+        const allObstacles = [...cpState.obstacles, ...(customObstacleVal ? [customObstacleVal] : [])].join(', ');
+
         const payload = {
           name: (document.getElementById('cp-name')?.value || '').trim(),
           insta: (document.getElementById('cp-insta')?.value || '').trim(),
@@ -3847,9 +3880,10 @@
           cpf: (document.getElementById('cp-cpf')?.value || '').trim(),
           deckHeight: cpState.deckHeight || '',
           deckSize: customSizeVal || cpState.deckSize || '',
+          deckType: customDeckTypeVal || cpState.deckType || '',
+          obstacleType: allObstacles,
           handedness: cpState.handedness || '',
           favColors: (document.getElementById('cp-colors')?.value || '').trim(),
-          shape: (document.getElementById('cp-shape')?.value || '').trim(),
           cep: (document.getElementById('cp-cep')?.value || '').trim(),
           street: (document.getElementById('cp-street')?.value || '').trim(),
           number: (document.getElementById('cp-number')?.value || '').trim(),
@@ -3890,9 +3924,10 @@
           ``,
           `*SETUP PREFERIDO:*`,
           `• Deck: ${[payload.deckSize, payload.deckHeight].filter(Boolean).join(' · ') || 'Não informado'}`,
+          payload.deckType ? `• Tipo de Deck: ${payload.deckType}` : '',
+          payload.obstacleType ? `• Obstáculo Favorito: ${payload.obstacleType}` : '',
           `• Base: ${payload.handedness || 'Não informado'}`,
           payload.favColors ? `• Cores: ${payload.favColors}` : '',
-          payload.shape ? `• Shape/Role: ${payload.shape}` : '',
           ``,
           `*ENDEREÇO DE ENVIO:*`,
           `${payload.street}, ${payload.number || 'S/N'}${payload.complement ? ' - ' + payload.complement : ''}`,
@@ -3990,7 +4025,7 @@
           <button class="btn btn-sm" onclick="closeModal()">✕</button>
         </div>
         <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
-          Cole abaixo o resumo copiado pelo cliente (ou qualquer link antigo de importação). O sistema extrai nome, setup e endereço e salva automaticamente na ficha do cliente.
+          Cole abaixo o resumo copiado pelo cliente. O sistema extrai nome, setup (tipo de deck e obstáculo) e endereço e salva automaticamente na ficha do cliente.
         </p>
         <div style="margin-bottom:14px;">
           <label>Texto com os Dados do Cliente</label>
@@ -4033,6 +4068,8 @@
         });
       }
 
+      const deckType = getVal(/^[•\-*]?\s*Tipo de Deck:\s*/i);
+      const obstacleType = getVal(/^[•\-*]?\s*Obst[aá]culo Favorito:\s*/i);
       const baseLine = getVal(/^[•\-*]?\s*Base:\s*/i);
       const handedness = baseLine && baseLine !== 'Não informado' ? baseLine : '';
       const favColors = getVal(/^[•\-*]?\s*Cores:\s*/i);
@@ -4073,7 +4110,7 @@
 
       return {
         name, insta, phone, birthday, cpf,
-        deckHeight, deckSize, handedness, favColors, shape,
+        deckHeight, deckSize, deckType, obstacleType, handedness, favColors, shape,
         cep, street, number, complement, neighborhood, city, uf, reference
       };
     }
@@ -4082,7 +4119,6 @@
       const raw = document.getElementById('imp-client-raw').value.trim();
       if (!raw) return;
 
-      // Suporta tanto o resumo limpo quanto eventuais links antigos com ?importar=
       const match = raw.match(/importar=([A-Za-z0-9\-_=%]+)/);
       let decoded = null;
       if (match) {
@@ -4150,7 +4186,7 @@
         list.sort((a, b) => b.metrics.totalSpent - a.metrics.totalSpent);
       }
 
-      list = list.filter(c => `${c.name} ${c.insta} ${c.city} ${c.street} ${c.deckSize} ${c.deckHeight} ${c.handedness} ${c.favColors} ${c.shape}`.toLowerCase().includes(q));
+      list = list.filter(c => `${c.name} ${c.insta} ${c.city} ${c.street} ${c.deckSize} ${c.deckHeight} ${c.deckType} ${c.obstacleType} ${c.handedness} ${c.favColors} ${c.shape}`.toLowerCase().includes(q));
 
       document.getElementById('clients-grid').innerHTML = list.map(c => {
         const isBdayMonth = c.birthday && Number(c.birthday.split('-')[1]) === curMonth;
@@ -4188,9 +4224,11 @@
             <div class="pref-tags">
               ${c.deckSize ? `<span class="badge badge-neutral">🛹 ${c.deckSize}</span>` : ''}
               ${c.deckHeight ? `<span class="badge badge-neutral">📐 Deck ${c.deckHeight}</span>` : ''}
+              ${c.deckType ? `<span class="badge badge-neutral">🪵 Tipo: ${c.deckType}</span>` : ''}
+              ${c.obstacleType ? `<span class="badge badge-green">🧱 Obstáculo: ${c.obstacleType}</span>` : ''}
               ${c.handedness ? `<span class="badge badge-amber">✋ ${c.handedness}</span>` : ''}
               ${c.favColors ? `<span class="badge badge-blue">🎨 ${c.favColors}</span>` : ''}
-              ${c.shape ? `<span class="badge badge-neutral">${c.shape}</span>` : ''}
+              ${(!c.deckType && !c.obstacleType && c.shape) ? `<span class="badge badge-neutral">${c.shape}</span>` : ''}
             </div>
 
             <div class="addr-box">
@@ -4256,6 +4294,7 @@
 
     function openClientModal(editId) {
       const c = editId ? state.clients.find(x => x.id === editId) : null;
+      const legacyNote = (c && !c.deckType && !c.obstacleType && c.shape) ? c.shape : '';
       document.getElementById('modal-content').innerHTML = `
         <div class="modal-head">
           <h3>${c ? 'Editar Ficha do Cliente' : 'Novo Cliente Cruzzata'}</h3>
@@ -4272,7 +4311,7 @@
         </div>
 
         <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:12px;">
-          <strong style="font-size:12px;color:var(--cz-green-light);display:block;margin-bottom:8px;">🛹 Preferências de Setup &amp; Estilo</strong>
+          <strong style="font-size:12px;color:var(--cz-green-light);display:block;margin-bottom:8px;">🛹 Preferências de Setup &amp; Obstáculos</strong>
           <div class="form-row">
             <div>
               <label>Altura do Deck</label>
@@ -4293,10 +4332,36 @@
               </select>
             </div>
           </div>
-          <div class="form-row" style="margin-bottom:0;">
-            <div><label>Cores Favoritas</label><input type="text" id="mc-colors" value="${c ? c.favColors : ''}" placeholder="Verde, preto, madeira..." /></div>
-            <div><label>Shape / Estilo de Role</label><input type="text" id="mc-shape" value="${c ? c.shape : ''}" placeholder="Street, Boxy, corrimão, plaza..." /></div>
+          <div class="form-row">
+            <div>
+              <label>Tipo de Deck que Mais Curte</label>
+              <input type="text" list="mc-decktype-dl" id="mc-decktype" value="${c ? (c.deckType || '') : ''}" placeholder="Street, Boxy, Cruiser, Egg..." />
+              <datalist id="mc-decktype-dl">
+                <option value="Street / Popsicle">
+                <option value="Boxy">
+                <option value="Cruiser / Old School">
+                <option value="Egg / Shaped">
+              </datalist>
+            </div>
+            <div>
+              <label>Tipo de Obstáculo que Mais Curte</label>
+              <input type="text" list="mc-obstacle-dl" id="mc-obstacle" value="${c ? (c.obstacleType || '') : ''}" placeholder="Corrimão, Borda / Ledge, Curb, Rampa..." />
+              <datalist id="mc-obstacle-dl">
+                <option value="Corrimão">
+                <option value="Borda / Ledge">
+                <option value="Corrimão e Borda">
+                <option value="Curb">
+                <option value="Rampa / Bank">
+                <option value="Quarter / Transição">
+                <option value="Escada / Gap">
+              </datalist>
+            </div>
           </div>
+          <div style="margin-bottom:0;">
+            <label>Cores Favoritas</label>
+            <input type="text" id="mc-colors" value="${c ? c.favColors : ''}" placeholder="Verde, preto, madeira..." />
+          </div>
+          ${legacyNote ? `<div style="font-size:11px;color:var(--cz-amber);margin-top:6px;">Registro anterior: "${legacyNote}" (separe nos dois campos acima e salve)</div>` : ''}
         </div>
 
         <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:12px;">
@@ -4352,6 +4417,8 @@
     async function saveClient(editId) {
       const name = document.getElementById('mc-name').value.trim();
       if (!name) return alert('Informe o nome do cliente.');
+      const deckType = document.getElementById('mc-decktype').value.trim();
+      const obstacleType = document.getElementById('mc-obstacle').value.trim();
       const obj = {
         id: editId || uid('c'),
         name,
@@ -4361,9 +4428,11 @@
         cpf: document.getElementById('mc-cpf').value.trim(),
         deckHeight: document.getElementById('mc-height').value,
         deckSize: document.getElementById('mc-size').value.trim(),
+        deckType,
+        obstacleType,
         handedness: document.getElementById('mc-hand').value,
         favColors: document.getElementById('mc-colors').value.trim(),
-        shape: document.getElementById('mc-shape').value.trim(),
+        shape: (deckType || obstacleType) ? '' : (editId ? (state.clients.find(x => x.id === editId)?.shape || '') : ''),
         cep: document.getElementById('mc-cep').value.trim(),
         street: document.getElementById('mc-street').value.trim(),
         number: document.getElementById('mc-number').value.trim(),
