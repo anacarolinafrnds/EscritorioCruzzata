@@ -1585,6 +1585,35 @@
     let pricingMaterials = [];
 
     // =========================================================
+    // UTILITÁRIOS GERAIS (TOAST, MOEDA, DATA, ID)
+    // =========================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function fmtBRL(v) {
+      return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return 'Não informado';
+      const parts = String(iso).split('-');
+      if (parts.length === 3) {
+        const [y, m, d] = parts;
+        return d && m && y ? `${d}/${m}/${y}` : iso;
+      }
+      return iso;
+    }
+
+    function uid(prefix) {
+      return prefix + '_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    // =========================================================
     // MOTOR CRIPTOGRÁFICO (WEB CRYPTO API: PBKDF2 + AES-256-GCM)
     // =========================================================
     function bufToB64(buf) {
