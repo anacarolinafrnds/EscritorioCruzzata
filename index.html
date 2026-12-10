@@ -2010,7 +2010,7 @@
             <strong style="color:var(--cz-green-light);">☁️ Caixa de Entrada Automática (Google Apps Script)</strong>
             <div style="margin-top:8px;">
               <label>URL do Web App do Google Apps Script</label>
-              <input type="url" id="sec-gas-url" value="${meta.cloudIntakeUrl || ''}" placeholder="https://script.google.com/macros/s/.../exec" />
+              <input type="url" id="sec-gas-url" value="${getCloudIntakeUrl()}" placeholder="https://script.google.com/macros/s/.../exec" />
               <div style="font-size:11px;color:var(--text-soft);margin-top:4px;">
                 Quando configurado, todo cliente que preencher o link envia o cadastro direto para o seu Apps Script, e o escritório puxa e salva na ficha do cliente.
               </div>
@@ -3450,6 +3450,13 @@
     // 6. CLIENTES, ENDEREÇO COMPLETO & PORTAL DO CLIENTE
     // =========================================================
     const PUBLIC_INTAKE_KEY = 'cruzzata_public_intake_v1';
+    const DEFAULT_CLOUD_INTAKE_URL = 'https://script.google.com/macros/s/AKfycbxnvDlqDN8LF7ouLDktC5WCnPDyBfHmD9wtQqTpFPEaakOWb-ll_bOfClUv16xy1VIG/exec';
+
+    function getCloudIntakeUrl() {
+      const meta = getVaultMeta();
+      const custom = meta && meta.cloudIntakeUrl ? meta.cloudIntakeUrl.trim() : '';
+      return custom || DEFAULT_CLOUD_INTAKE_URL;
+    }
     let pendingUrlClientPayload = null;
     let cpState = {
       deckHeight: '',
@@ -3934,14 +3941,21 @@
           localStorage.setItem(PUBLIC_INTAKE_KEY, JSON.stringify(list));
         } catch (e) {}
 
-        // Envia automaticamente para o Google Apps Script (via GET para evitar bloqueio de redirect POST no navegador)
-        const metaObj = getVaultMeta();
-        if (metaObj && metaObj.cloudIntakeUrl) {
-          const gasUrl = metaObj.cloudIntakeUrl.trim();
+        // Envia automaticamente para o Google Apps Script (funciona em qualquer dispositivo sem precisar de login do cofre)
+        const gasUrl = getCloudIntakeUrl();
+        let cloudSent = false;
+        if (gasUrl) {
           const sep = gasUrl.includes('?') ? '&' : '?';
           const b64Payload = encodeUtf8B64Url(payload);
-          const pingImg = new Image();
-          pingImg.src = `${gasUrl}${sep}action=submit&data=${encodeURIComponent(b64Payload)}&t=${Date.now()}`;
+          const submitUrl = `${gasUrl}${sep}action=submit&data=${encodeURIComponent(b64Payload)}&t=${Date.now()}`;
+          try {
+            const pingImg = new Image();
+            pingImg.src = submitUrl;
+          } catch (e) {}
+          try {
+            fetch(submitUrl, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+          } catch (e) {}
+          cloudSent = true;
         }
 
         // Resumo limpo sem nenhum link no final
@@ -3975,7 +3989,7 @@
             <div style="font-size:44px;margin-bottom:8px;">🛹✅</div>
             <h2 style="font-size:20px;font-weight:800;color:#ffffff;">Cadastro Pronto, ${firstName}!</h2>
             <p style="font-size:13px;color:#a69c92;margin-top:5px;">
-              Confira seus dados abaixo e clique em <strong>Finalizar</strong> para concluir.
+              ${cloudSent ? 'Seus dados já foram enviados para a central da Cruzzata! ' : ''}Confira abaixo e clique em <strong>Finalizar</strong> para concluir.
             </p>
           </div>
 
@@ -4051,8 +4065,7 @@
 
     async function syncClientsFromCloudIntake(silent = false) {
       if (!activeDek) return 0;
-      const meta = getVaultMeta();
-      const gasUrl = meta && meta.cloudIntakeUrl ? meta.cloudIntakeUrl.trim() : '';
+      const gasUrl = getCloudIntakeUrl();
       if (!gasUrl) {
         if (!silent) showToast('Configure a URL do Google Apps Script para receber respostas pelo link.');
         return 0;
@@ -4060,7 +4073,16 @@
       try {
         const sep = gasUrl.includes('?') ? '&' : '?';
         const res = await fetch(`${gasUrl}${sep}action=list&t=${Date.now()}`, { cache: 'no-store' });
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          if (!silent) {
+            alert('A URL do Apps Script respondeu em formato não-JSON. Verifique se o código do Apps Script foi salvo e publicado como "App da Web" (Acesso: Qualquer pessoa).');
+          }
+          return 0;
+        }
         const items = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
         let added = 0;
         const idsToAck = [];
@@ -4075,20 +4097,20 @@
           await saveState();
         }
         if (idsToAck.length > 0) {
-          const sep = gasUrl.includes('?') ? '&' : '?';
-          fetch(`${gasUrl}${sep}action=ack&ids=${encodeURIComponent(idsToAck.join(','))}&t=${Date.now()}`, { cache: 'no-store' }).catch(() => {});
+          const ackSep = gasUrl.includes('?') ? '&' : '?';
+          fetch(`${gasUrl}${ackSep}action=ack&ids=${encodeURIComponent(idsToAck.join(','))}&t=${Date.now()}`, { cache: 'no-store' }).catch(() => {});
         }
         if (!silent) {
           if (added > 0) {
             renderCurrentTab();
             showToast(`☁️ ${added} novo(s) cadastro(s) puxado(s) e salvo(s) no escritório!`);
           } else {
-            showToast('Nenhum cadastro novo pendente no link.');
+            showToast('Nenhum cadastro novo pendente na planilha.');
           }
         }
         return added;
       } catch (e) {
-        if (!silent) alert('Não foi possível consultar a URL do Google Apps Script. Verifique se o Web App está publicado como "Qualquer pessoa".');
+        if (!silent) alert('Não foi possível consultar o Google Apps Script. Confira se o Web App está publicado como "Qualquer pessoa" e se a URL termina em /exec.');
         return 0;
       }
     }
@@ -4187,7 +4209,7 @@ function doGet(e) {
         </ol>
         <div style="margin-bottom:12px;">
           <label>URL do App da Web (Google Apps Script)</label>
-          <input type="url" id="gas-modal-url" value="${meta.cloudIntakeUrl || ''}" placeholder="https://script.google.com/macros/s/.../exec" />
+          <input type="url" id="gas-modal-url" value="${getCloudIntakeUrl()}" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px;">
           <button class="btn" onclick="copyGasScriptCode()">📋 Copiar Código do Apps Script</button>
