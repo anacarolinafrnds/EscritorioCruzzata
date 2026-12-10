@@ -353,7 +353,7 @@
     /* ONBOARDING ROADMAP & EMPTY GUIDES */
     .wizard-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 12px;
       margin-top: 12px;
     }
@@ -658,6 +658,10 @@
         <span class="nav-left">🪵 Matéria-Prima</span>
         <span class="nav-badge" id="badge-materials">0</span>
       </button>
+      <button class="nav-btn" data-tab="tools" onclick="switchTab('tools')">
+        <span class="nav-left">🔧 Ferramentas &amp; Equip.</span>
+        <span class="nav-badge" id="badge-tools">0</span>
+      </button>
       <button class="nav-btn" data-tab="suppliers" onclick="switchTab('suppliers')">
         <span class="nav-left">🏭 Fornecedores</span>
         <span class="nav-badge" id="badge-suppliers">0</span>
@@ -714,14 +718,15 @@
       <div style="display:flex;align-items:center;gap:12px;">
         <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
         <div class="page-title-wrap">
-          <h1 id="page-title">Visão Geral da Oficina</h1>
-          <p id="page-subtitle">Ambiente limpo pronto para receber os dados reais da Cruzzata</p>
+          <h1 id="page-title">Visão Geral &amp; Guia da Oficina</h1>
+          <p id="page-subtitle">Acompanhe o preenchimento inicial e o resumo diário da Cruzzata</p>
         </div>
       </div>
       <div class="topbar-actions">
         <button class="btn btn-primary" onclick="openOrderModal()">+ Novo Pedido</button>
-        <button class="btn" onclick="openClientModal()">+ Novo Cliente</button>
-        <button class="btn" onclick="switchTab('pricing')">🧮 Calcular Preço</button>
+        <button class="btn" onclick="openToolModal()">+ Ferramenta</button>
+        <button class="btn" onclick="openClientModal()">+ Cliente</button>
+        <button class="btn" onclick="switchTab('pricing')">🧮 Precificar</button>
       </div>
     </div>
 
@@ -732,14 +737,13 @@
     <!-- 1. DASHBOARD / VISÃO GERAL & GUIA          -->
     <!-- ========================================== -->
     <section id="sec-dashboard" class="section active">
-      <!-- ROTEIRO DE ALIMENTAÇÃO DO SISTEMA -->
       <div class="card" id="onboarding-card" style="margin-bottom:20px;border-color:var(--cz-green);">
         <div class="card-header">
           <div class="card-title">🧭 Guia de Alimentação do Escritório Cruzzata</div>
-          <span class="badge badge-green" id="onboarding-progress-badge">0 de 6 etapas concluídas</span>
+          <span class="badge badge-green" id="onboarding-progress-badge">0 de 7 etapas concluídas</span>
         </div>
         <p style="font-size:13px;color:var(--text-muted);">
-          O ambiente está 100% zerado (sem dados fictícios). Siga a ordem abaixo para alimentar o sistema aos poucos e liberar automaticamente a precificação real, o controle de estoque e os relatórios:
+          O ambiente está limpo (sem dados fictícios). Siga a ordem abaixo para alimentar o sistema aos poucos e liberar automaticamente a precificação real, o controle de estoque, ferramentas e relatórios:
         </p>
         <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" id="onboarding-progress-fill" style="width:0%"></div></div>
         <div class="wizard-grid" id="onboarding-steps-grid"></div>
@@ -768,8 +772,11 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
-            <div class="card-title">⚠️ Alertas de Estoque &amp; Matéria-Prima</div>
-            <button class="btn btn-sm" onclick="switchTab('materials')">Insumos</button>
+            <div class="card-title">⚠️ Alertas de Estoque, Insumos &amp; Ferramentas</div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-sm" onclick="switchTab('materials')">Insumos</button>
+              <button class="btn btn-sm" onclick="switchTab('tools')">Ferramentas</button>
+            </div>
           </div>
           <div id="dash-alerts"></div>
         </div>
@@ -826,7 +833,7 @@
           <div>
             <strong style="color:var(--cz-green-light);font-size:14px;">📐 Como funciona a Precificação Cruzzata (Passo a Passo)</strong>
             <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
-              1) Defina os custos fixos e horas da oficina no quadro 1 para descobrir o valor da sua hora técnica. 2) Puxe os insumos reais da matéria-prima no quadro 2. 3) Informe os minutos de produção e arte no quadro 3 para obter o preço com lucro.
+              1) Configure custos fixos, desgaste mensal das ferramentas e horas da oficina no quadro 1. 2) Puxe os insumos reais da matéria-prima no quadro 2. 3) Informe os minutos de bancada e arte no quadro 3 para obter o preço com lucro real.
             </div>
           </div>
           <button class="btn btn-sm" onclick="resetPricingForm()">Limpar Peça Atual</button>
@@ -844,8 +851,8 @@
             </div>
             <div class="form-row">
               <div>
-                <label>Custos Fixos Oficina / Mês (R$)</label>
-                <input type="number" step="1" id="pr-fixed-month" placeholder="Ex: 350" oninput="calcPricing()" />
+                <label>Custos Fixos Base / Mês (R$)</label>
+                <input type="number" step="1" id="pr-fixed-month" placeholder="Energia, internet..." oninput="calcPricing()" />
               </div>
               <div>
                 <label>Meta Pró-Labore Mensal (R$)</label>
@@ -856,9 +863,19 @@
                 <input type="number" step="1" id="pr-hours-month" placeholder="Ex: 100" oninput="calcPricing()" />
               </div>
             </div>
+
+            <!-- INTEGRAÇÃO COM GASTOS DE FERRAMENTAS -->
+            <div style="background:var(--bg-card-alt);padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+              <label style="display:flex;align-items:center;gap:8px;text-transform:none;font-weight:600;font-size:12px;color:var(--text-main);cursor:pointer;margin:0;">
+                <input type="checkbox" id="pr-include-tools" style="width:auto;" onchange="calcPricing()" />
+                <span>Somar desgaste/depreciação das ferramentas cadastradas (<strong style="color:var(--cz-green-light);" id="pr-tools-monthly-label">R$ 0,00/mês</strong>)</span>
+              </label>
+              <button class="btn btn-sm" onclick="switchTab('tools')">🔧 Ver Ferramentas</button>
+            </div>
+
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
               <span style="font-size:11px;color:var(--text-soft);">
-                * Some energia, internet, desgaste de moldes/ferramentas + o salário mensal desejado dividido pelas horas na bancada.
+                * Assim o valor da sua hora já paga luz, internet, reposição de lâminas/lixas/brocas e o pró-labore de vocês.
               </span>
               <button class="btn btn-primary btn-sm" onclick="confirmPricingConfig()">✓ Salvar Parâmetros da Oficina</button>
             </div>
@@ -1019,6 +1036,44 @@
     </section>
 
     <!-- ========================================== -->
+    <!-- 5B. FERRAMENTAS & EQUIPAMENTOS             -->
+    <!-- ========================================== -->
+    <section id="sec-tools" class="section">
+      <div id="tools-empty-guide"></div>
+      <div id="tools-content" style="display:none;">
+        <div class="kpi-grid" id="tools-kpis"></div>
+
+        <div class="filter-bar">
+          <button class="chip active" id="tool-filter-all" onclick="setToolFilter('all')">Todas</button>
+          <button class="chip" id="tool-filter-active" onclick="setToolFilter('Ativa na Bancada')">✓ Ativas</button>
+          <button class="chip" id="tool-filter-buy" onclick="setToolFilter('Precisa Comprar / Repor')">🛒 Comprar / Repor</button>
+          <button class="chip" id="tool-filter-maint" onclick="setToolFilter('Em Manutenção')">🛠️ Em Manutenção</button>
+          <div style="flex:1;min-width:200px;max-width:320px;margin-left:auto;">
+            <input type="text" id="tool-search" placeholder="Buscar serra, prensa, broca, lixa, molde..." oninput="renderTools()" />
+          </div>
+          <button class="btn btn-primary" onclick="openToolModal()">+ Nova Ferramenta / Gasto</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ferramenta / Equipamento</th>
+                <th>Tipo &amp; Categoria</th>
+                <th>Compra / Loja</th>
+                <th>Valor Pago + Manutenção</th>
+                <th>Depreciação / Desgaste Mensal</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tools-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
     <!-- 6. CLIENTES & VÍNCULO COMUNITÁRIO          -->
     <!-- ========================================== -->
     <section id="sec-clients" class="section">
@@ -1096,8 +1151,9 @@
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <button class="btn" onclick="exportFinanceCSV()">📊 Exportar CSV Financeiro</button>
-            <button class="btn" onclick="exportProjectsCSV()">📋 Exportar CSV Projetos</button>
+            <button class="btn" onclick="exportFinanceCSV()">📊 CSV Financeiro</button>
+            <button class="btn" onclick="exportToolsCSV()">🔧 CSV Ferramentas</button>
+            <button class="btn" onclick="exportProjectsCSV()">📋 CSV Projetos</button>
             <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
           </div>
         </div>
@@ -1137,6 +1193,13 @@
         </div>
       </div>
 
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div class="card-title">🔧 Relatório de Investimento &amp; Gastos com Ferramentas</div>
+        </div>
+        <div id="rep-tools-summary"></div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <div class="card-title">📦 Balanço Patrimonial de Estoque &amp; Reposição Urgente</div>
@@ -1165,6 +1228,7 @@
         fixedMonth: 0,
         prolabore: 0,
         hoursMonth: 0,
+        includeTools: true,
         wastePct: 5,
         taxPct: 6,
         profitPct: 35
@@ -1174,6 +1238,7 @@
       orders: [],
       products: [],
       materials: [],
+      tools: [],
       suppliers: [],
       projects: []
     };
@@ -1183,6 +1248,7 @@
     let orderStatusFilter = 'Todos';
     let prodCatFilter = 'Todos';
     let matFilter = 'all';
+    let toolFilter = 'all';
     let clientFilter = 'all';
     let projStatusFilter = 'Todos';
     let pricingMaterials = [];
@@ -1230,6 +1296,49 @@
     }
 
     // =========================================================
+    // CÁLCULO DE MÉTRICAS DE FERRAMENTAS & EQUIPAMENTOS
+    // =========================================================
+    function getToolsMetrics() {
+      let totalPermanentInvested = 0;
+      let totalConsumablesSpent = 0;
+      let totalMaintenanceSpent = 0;
+      let monthlyDepreciation = 0;
+      let monthlyMaintenanceAvg = 0;
+
+      state.tools.forEach(t => {
+        const price = Number(t.price || 0);
+        const maint = Number(t.maintenanceCost || 0);
+        const months = Math.max(1, Number(t.lifespanMonths || 24));
+        totalMaintenanceSpent += maint;
+
+        if (t.kind === 'Consumível / Desgaste Rápido') {
+          totalConsumablesSpent += price;
+          monthlyDepreciation += price / Math.max(1, Number(t.lifespanMonths || 3));
+        } else {
+          totalPermanentInvested += price;
+          monthlyDepreciation += price / months;
+        }
+        // Rateia manutenção acumulada ao longo de 12 meses para compor reserva mensal
+        monthlyMaintenanceAvg += maint / 12;
+      });
+
+      const totalSpentAllTime = totalPermanentInvested + totalConsumablesSpent + totalMaintenanceSpent;
+      const monthlyToolCost = monthlyDepreciation + monthlyMaintenanceAvg;
+      const alertTools = state.tools.filter(t => t.status === 'Precisa Comprar / Repor' || t.status === 'Em Manutenção');
+
+      return {
+        totalPermanentInvested,
+        totalConsumablesSpent,
+        totalMaintenanceSpent,
+        totalSpentAllTime,
+        monthlyDepreciation,
+        monthlyMaintenanceAvg,
+        monthlyToolCost,
+        alertTools
+      };
+    }
+
+    // =========================================================
     // SISTEMA DE GUIA / ONBOARDING PROGRESSIVO
     // =========================================================
     function getSetupSteps() {
@@ -1238,7 +1347,7 @@
           id: 'step-office',
           num: 'Passo 1',
           title: 'Configurar Oficina & Hora Técnica',
-          desc: 'Informe os gastos fixos mensais, meta de pró-labore e horas trabalhadas para o sistema calcular o valor real da sua hora na bancada.',
+          desc: 'Informe os gastos fixos mensais, meta de pró-labore e horas trabalhadas para calcular o valor real da hora na bancada.',
           done: Boolean(state.pricingConfig.configured && Number(state.pricingConfig.hoursMonth) > 0),
           btnLabel: 'Configurar Hora Técnica',
           action: "switchTab('pricing')"
@@ -1247,14 +1356,23 @@
           id: 'step-suppliers',
           num: 'Passo 2',
           title: 'Cadastrar Fornecedores',
-          desc: 'Registre onde vocês compram lâminas de madeira, cimento, azulejos, vinis adesivos, BOPP e vernizes.',
+          desc: 'Registre onde vocês compram lâminas de madeira, cimento, azulejos, vinis adesivos, BOPP, ferramentas e vernizes.',
           done: state.suppliers.length > 0,
           btnLabel: '+ Cadastrar Fornecedor',
           action: 'openSupplierModal()'
         },
         {
-          id: 'step-materials',
+          id: 'step-tools',
           num: 'Passo 3',
+          title: 'Registrar Ferramentas & Equipamentos',
+          desc: 'Cadastre serra tico-tico, prensa, lixadeira, brocas, moldes e laminadora para controlar gastos e ratear o desgaste no preço.',
+          done: state.tools.length > 0,
+          btnLabel: '+ Cadastrar Ferramenta',
+          action: 'openToolModal()'
+        },
+        {
+          id: 'step-materials',
+          num: 'Passo 4',
           title: 'Alimentar Matéria-Prima',
           desc: 'Cadastre os insumos da oficina com custo unitário e quantidade mínima. Eles abastecem automaticamente a calculadora de preços.',
           done: state.materials.length > 0,
@@ -1263,7 +1381,7 @@
         },
         {
           id: 'step-pricing',
-          num: 'Passo 4',
+          num: 'Passo 5',
           title: 'Precificar 1º Produto Real',
           desc: 'Monte a ficha de custos de um deck, obstáculo ou prop 1:8, salve na Tabela Cruzzata ou envie para Pronta Entrega.',
           done: state.savedPrices.length > 0 || state.products.length > 0,
@@ -1272,7 +1390,7 @@
         },
         {
           id: 'step-clients',
-          num: 'Passo 5',
+          num: 'Passo 6',
           title: 'Cadastrar Clientes & Preferências',
           desc: 'Salve largura de deck preferida, shape, cores favoritas, aniversário e brindes enviados para criar vínculo com cada cliente.',
           done: state.clients.length > 0,
@@ -1281,7 +1399,7 @@
         },
         {
           id: 'step-orders',
-          num: 'Passo 6',
+          num: 'Passo 7',
           title: 'Lançar 1º Pedido ou Projeto',
           desc: 'Registre uma encomenda ativa na bancada ou cadastre uma ideia/ação futura da Cruzzata no laboratório.',
           done: state.orders.length > 0 || state.projects.length > 0,
@@ -1333,13 +1451,14 @@
     const TAB_META = {
       dashboard: ['Visão Geral & Guia da Oficina', 'Acompanhe o preenchimento inicial e o resumo diário da Cruzzata'],
       orders: ['Pedidos & Encomendas', 'Controle completo de produção custom, sinais pagos e prazos de entrega'],
-      pricing: ['Precificação Inteligente Cruzzata', 'Formação de preço baseada em insumos, hora técnica da oficina, taxas e lucro real'],
+      pricing: ['Precificação Inteligente Cruzzata', 'Formação de preço baseada em insumos, ferramentas, hora técnica e lucro real'],
       products: ['Estoque Pronta Entrega', 'Produtos finalizados disponíveis para venda imediata e eventos'],
       materials: ['Estoque de Matéria-Prima', 'Lâminas, cimento, azulejos, vinis, vernizes e insumos da oficina'],
+      tools: ['Ferramentas & Equipamentos', 'Controle de gastos com máquinas, moldes, lâminas, brocas, manutenções e depreciação'],
       clients: ['Clientes & Vínculo Comunitário', 'Preferências de setup, aniversários, brindes enviados e total já investido na marca'],
       suppliers: ['Fornecedores & Parceiros', 'Contatos, prazos de entrega e fornecedores homologados da Cruzzata'],
       projects: ['Ideias & Projetos Futuros', 'Laboratório criativo de novos molds, obstáculos e ações comunitárias'],
-      reports: ['Central de Relatórios Cruzzata', 'Relatórios completos financeiros, de clientes, estoque e ações comunitárias']
+      reports: ['Central de Relatórios Cruzzata', 'Relatórios completos financeiros, de ferramentas, clientes, estoque e projetos']
     };
 
     function switchTab(tab) {
@@ -1361,6 +1480,7 @@
       if (currentTab === 'pricing') initPricingTab();
       if (currentTab === 'products') renderProducts();
       if (currentTab === 'materials') renderMaterials();
+      if (currentTab === 'tools') renderTools();
       if (currentTab === 'clients') renderClients();
       if (currentTab === 'suppliers') renderSuppliers();
       if (currentTab === 'projects') renderProjects();
@@ -1379,6 +1499,7 @@
       document.getElementById('badge-orders').textContent = activeOrders;
       document.getElementById('badge-products').textContent = state.products.reduce((a, b) => a + Number(b.qty || 0), 0);
       document.getElementById('badge-materials').textContent = state.materials.length;
+      document.getElementById('badge-tools').textContent = state.tools.length;
       document.getElementById('badge-suppliers').textContent = state.suppliers.length;
       document.getElementById('badge-clients').textContent = state.clients.length;
       document.getElementById('badge-projects').textContent = state.projects.length;
@@ -1449,9 +1570,10 @@
       const activeOrders = state.orders.filter(o => o.status !== 'Entregue' && o.status !== 'Cancelado');
       const totalRevenue = state.orders.filter(o => o.status !== 'Cancelado').reduce((s, o) => s + Number(o.total || 0), 0);
       const totalPaid = state.orders.filter(o => o.status !== 'Cancelado').reduce((s, o) => s + Number(o.paid || 0), 0);
-      const toReceive = Math.max(0, totalRevenue - totalPaid);
       const lowMaterials = state.materials.filter(m => Number(m.qty) <= Number(m.minQty));
       const lowProducts = state.products.filter(p => Number(p.qty) <= Number(p.minQty));
+      const toolMetrics = getToolsMetrics();
+      const totalAlerts = lowMaterials.length + lowProducts.length + toolMetrics.alertTools.length;
 
       document.getElementById('dash-kpis').innerHTML = `
         <div class="kpi-card">
@@ -1465,14 +1587,14 @@
           <div class="kpi-sub">Já recebido: ${fmtBRL(totalPaid)}</div>
         </div>
         <div class="kpi-card amber">
-          <div class="kpi-label">Saldo a Receber (Entregas)</div>
-          <div class="kpi-val">${fmtBRL(toReceive)}</div>
-          <div class="kpi-sub">Restante de sinais em aberto</div>
+          <div class="kpi-label">Investido em Ferramentas</div>
+          <div class="kpi-val">${fmtBRL(toolMetrics.totalSpentAllTime)}</div>
+          <div class="kpi-sub">Desgaste/mês: ${fmtBRL(toolMetrics.monthlyToolCost)}</div>
         </div>
-        <div class="kpi-card ${lowMaterials.length + lowProducts.length > 0 ? 'red' : 'blue'}">
-          <div class="kpi-label">Alertas de Estoque</div>
-          <div class="kpi-val">${lowMaterials.length + lowProducts.length}</div>
-          <div class="kpi-sub">${lowMaterials.length} insumos · ${lowProducts.length} pronta entrega</div>
+        <div class="kpi-card ${totalAlerts > 0 ? 'red' : 'blue'}">
+          <div class="kpi-label">Alertas Oficina &amp; Estoque</div>
+          <div class="kpi-val">${totalAlerts}</div>
+          <div class="kpi-sub">${lowMaterials.length} insumos · ${lowProducts.length} pronto · ${toolMetrics.alertTools.length} ferram.</div>
         </div>
       `;
 
@@ -1522,16 +1644,17 @@
         }).join('');
       }
 
-      // Alertas de Estoque
+      // Alertas de Estoque & Ferramentas
       const alertsEl = document.getElementById('dash-alerts');
-      if (!state.materials.length && !state.products.length) {
-        alertsEl.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Seu estoque ainda está vazio. <a href="#" style="color:var(--cz-green-light);" onclick="event.preventDefault();openMaterialModal()">+ Adicionar matéria-prima</a></p>`;
+      if (!state.materials.length && !state.products.length && !state.tools.length) {
+        alertsEl.innerHTML = `<p style="color:var(--text-muted);font-size:13px;">Nenhum insumo ou ferramenta cadastrado ainda. <a href="#" style="color:var(--cz-green-light);" onclick="event.preventDefault();openToolModal()">+ Registrar ferramenta</a></p>`;
       } else {
         const allAlerts = [
           ...lowMaterials.map(m => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>🪵 <strong>${m.name}</strong> (Matéria-prima)</span><span class="badge badge-red">${m.qty} / mín ${m.minQty} ${m.unit}</span></div>`),
-          ...lowProducts.map(p => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>🛹 <strong>${p.name}</strong> (Pronta entrega)</span><span class="badge badge-amber">${p.qty} / mín ${p.minQty} un</span></div>`)
+          ...lowProducts.map(p => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>🛹 <strong>${p.name}</strong> (Pronta entrega)</span><span class="badge badge-amber">${p.qty} / mín ${p.minQty} un</span></div>`),
+          ...toolMetrics.alertTools.map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><span>🔧 <strong>${t.name}</strong> (Ferramenta)</span><span class="badge badge-amber">${t.status}</span></div>`)
         ];
-        alertsEl.innerHTML = allAlerts.length ? allAlerts.join('') : '<p style="color:var(--cz-green-light);font-size:13px;">✅ Todos os insumos e produtos cadastrados estão acima do mínimo!</p>';
+        alertsEl.innerHTML = allAlerts.length ? allAlerts.join('') : '<p style="color:var(--cz-green-light);font-size:13px;">✅ Estoque e ferramentas da oficina estão em dia!</p>';
       }
 
       // Projetos
@@ -1791,15 +1914,19 @@
     }
 
     // =========================================================
-    // 3. PRECIFICAÇÃO INTELIGENTE
+    // 3. PRECIFICAÇÃO INTELIGENTE (COM RATEIO DE FERRAMENTAS)
     // =========================================================
     function initPricingTab() {
       document.getElementById('pr-fixed-month').value = state.pricingConfig.fixedMonth || '';
       document.getElementById('pr-prolabore').value = state.pricingConfig.prolabore || '';
       document.getElementById('pr-hours-month').value = state.pricingConfig.hoursMonth || '';
+      document.getElementById('pr-include-tools').checked = state.pricingConfig.includeTools !== false;
       document.getElementById('pr-waste-pct').value = state.pricingConfig.wastePct;
       document.getElementById('pr-tax-pct').value = state.pricingConfig.taxPct;
       document.getElementById('pr-profit-pct').value = state.pricingConfig.profitPct;
+
+      const tm = getToolsMetrics();
+      document.getElementById('pr-tools-monthly-label').textContent = `${fmtBRL(tm.monthlyToolCost)}/mês`;
 
       const pickerBox = document.getElementById('pr-stock-picker-box');
       if (!state.materials.length) {
@@ -1888,12 +2015,17 @@
       const fixedMonth = Number(document.getElementById('pr-fixed-month').value || 0);
       const prolabore = Number(document.getElementById('pr-prolabore').value || 0);
       const hoursMonth = Number(document.getElementById('pr-hours-month').value || 0);
+      const includeTools = document.getElementById('pr-include-tools').checked;
+
+      const tm = getToolsMetrics();
+      const toolsMonthAddon = includeTools ? tm.monthlyToolCost : 0;
 
       state.pricingConfig.fixedMonth = fixedMonth;
       state.pricingConfig.prolabore = prolabore;
       state.pricingConfig.hoursMonth = hoursMonth;
+      state.pricingConfig.includeTools = includeTools;
 
-      const hourlyRate = hoursMonth > 0 ? (fixedMonth + prolabore) / hoursMonth : 0;
+      const hourlyRate = hoursMonth > 0 ? (fixedMonth + toolsMonthAddon + prolabore) / hoursMonth : 0;
       document.getElementById('hourly-rate-badge').textContent = `${fmtBRL(hourlyRate)}/h`;
 
       const rawMatTotal = pricingMaterials.reduce((s, m) => s + (Number(m.qty || 0) * Number(m.unitCost || 0)), 0);
@@ -1948,7 +2080,7 @@
 
       document.getElementById('res-breakdown').innerHTML = `
         <div style="display:flex;justify-content:space-between;"><span>🔵 Matéria-Prima + Perda (${wastePct}%):</span><strong>${fmtBRL(matWithWaste)} (${pMat.toFixed(1)}%)</strong></div>
-        <div style="display:flex;justify-content:space-between;"><span>🟠 Mão de Obra (${minProd + minArt} min) + Oficina:</span><strong>${fmtBRL(laborAndFixedCost)} (${pLab.toFixed(1)}%)</strong></div>
+        <div style="display:flex;justify-content:space-between;"><span>🟠 Mão de Obra (${minProd + minArt} min) + Oficina/Ferram.:</span><strong>${fmtBRL(laborAndFixedCost)} (${pLab.toFixed(1)}%)</strong></div>
         <div style="display:flex;justify-content:space-between;"><span>🔴 Taxas Venda / Cartão / MEI (${taxPct}%):</span><strong>${fmtBRL(taxAmount)} (${pTax.toFixed(1)}%)</strong></div>
         <div style="display:flex;justify-content:space-between;color:var(--cz-green-light);"><span>🟢 Lucro Líquido da Marca Cruzzata:</span><strong>${fmtBRL(netProfit)} (${realMarginPct.toFixed(1)}%)</strong></div>
       `;
@@ -2165,7 +2297,7 @@
         emptyEl.innerHTML = renderEmptyGuideHTML({
           tag: 'Base da Oficina & Precificação',
           title: 'Nenhuma matéria-prima cadastrada ainda',
-          desc: 'Este é um dos cadastros mais importantes: tudo o que você registrar aqui fica disponível na Calculadora de Precificação para montar o custo exato de cada produto.',
+          desc: 'Tudo o que você registrar aqui fica disponível na Calculadora de Precificação para montar o custo exato de cada produto.',
           items: [
             'Lâminas de madeira (custo por folha), cola, verniz PU e lixas',
             'Cimento, argamassa polimérica, azulejos e cantoneiras',
@@ -2264,6 +2396,267 @@
       closeModal();
       renderCurrentTab();
       showToast('Matéria-prima salva!');
+    }
+
+    // =========================================================
+    // 5B. FERRAMENTAS & EQUIPAMENTOS
+    // =========================================================
+    function setToolFilter(f) {
+      toolFilter = f;
+      document.getElementById('tool-filter-all').classList.toggle('active', f === 'all');
+      document.getElementById('tool-filter-active').classList.toggle('active', f === 'Ativa na Bancada');
+      document.getElementById('tool-filter-buy').classList.toggle('active', f === 'Precisa Comprar / Repor');
+      document.getElementById('tool-filter-maint').classList.toggle('active', f === 'Em Manutenção');
+      renderTools();
+    }
+
+    function renderTools() {
+      const emptyEl = document.getElementById('tools-empty-guide');
+      const contentEl = document.getElementById('tools-content');
+
+      if (!state.tools.length) {
+        emptyEl.style.display = 'block';
+        contentEl.style.display = 'none';
+        emptyEl.innerHTML = renderEmptyGuideHTML({
+          tag: 'Patrimônio & Desgaste da Oficina',
+          title: 'Nenhuma ferramenta ou equipamento cadastrado ainda',
+          desc: 'Controle todo o investimento em máquinas, moldes e consumíveis de bancada (serra tico-tico, prensa, lixadeira, brocas finas, lâminas, laminadora). O sistema calcula o desgaste mensal e envia automaticamente para a Precificação e para o Relatório Patrimonial.',
+          items: [
+            'Equipamentos permanentes (serras, furadeiras, prensa, moldes, impressora) e sua vida útil em meses',
+            'Consumíveis de ferramenta (lâminas de serra, discos de lixa, brocas, pontas de estilete)',
+            'Registro rápido de gastos extras com manutenção, afiação ou troca de peças',
+            'Alerta visual quando alguma ferramenta precisar ser comprada, reposta ou reparada'
+          ],
+          btnLabel: '+ Cadastrar Primeira Ferramenta',
+          action: 'openToolModal()'
+        });
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+      contentEl.style.display = 'block';
+
+      const tm = getToolsMetrics();
+      document.getElementById('tools-kpis').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Investido em Equipamentos</div>
+          <div class="kpi-val">${fmtBRL(tm.totalPermanentInvested)}</div>
+          <div class="kpi-sub">Patrimônio permanente na bancada</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Consumíveis &amp; Manutenção</div>
+          <div class="kpi-val">${fmtBRL(tm.totalConsumablesSpent + tm.totalMaintenanceSpent)}</div>
+          <div class="kpi-sub">Lâminas, lixas, brocas e reparos</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Desgaste Mensal (Rateio)</div>
+          <div class="kpi-val">${fmtBRL(tm.monthlyToolCost)}/mês</div>
+          <div class="kpi-sub">Integrado na Hora Técnica da Precificação</div>
+        </div>
+        <div class="kpi-card ${tm.alertTools.length > 0 ? 'red' : 'blue'}">
+          <div class="kpi-label">Reposição / Manutenção</div>
+          <div class="kpi-val">${tm.alertTools.length}</div>
+          <div class="kpi-sub">Ferramenta(s) com alerta ativo</div>
+        </div>
+      `;
+
+      const q = (document.getElementById('tool-search').value || '').toLowerCase();
+      const filtered = state.tools.filter(t => {
+        if (toolFilter !== 'all' && t.status !== toolFilter) return false;
+        return `${t.name} ${t.category} ${t.kind} ${t.supplier} ${t.notes}`.toLowerCase().includes(q);
+      });
+
+      document.getElementById('tools-tbody').innerHTML = filtered.map(t => {
+        const price = Number(t.price || 0);
+        const maint = Number(t.maintenanceCost || 0);
+        const months = Math.max(1, Number(t.lifespanMonths || (t.kind === 'Consumível / Desgaste Rápido' ? 3 : 24)));
+        const monthlyRate = (price / months) + (maint / 12);
+        const stBadge = t.status === 'Ativa na Bancada'
+          ? '<span class="badge badge-green">✓ Ativa</span>'
+          : (t.status === 'Precisa Comprar / Repor' ? '<span class="badge badge-red">🛒 Comprar/Repor</span>' : '<span class="badge badge-amber">🛠️ Manutenção</span>');
+
+        return `
+          <tr>
+            <td>
+              <strong>${t.name}</strong>
+              ${t.notes ? `<div style="font-size:11px;color:var(--text-soft);margin-top:2px;">${t.notes}</div>` : ''}
+            </td>
+            <td>
+              <span class="badge badge-neutral">${t.category}</span>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${t.kind || 'Equipamento Permanente'}</div>
+            </td>
+            <td>
+              <div>${t.supplier || 'Não informado'}</div>
+              <div style="font-size:11px;color:var(--text-soft);">${fmtDate(t.purchaseDate)}</div>
+            </td>
+            <td style="font-family:var(--font-mono);">
+              <strong>${fmtBRL(price + maint)}</strong>
+              <div style="font-size:11px;color:var(--text-muted);">Compra: ${fmtBRL(price)} · Manut: ${fmtBRL(maint)}</div>
+            </td>
+            <td style="font-family:var(--font-mono);">
+              <strong style="color:var(--cz-green-light);">${fmtBRL(monthlyRate)}/mês</strong>
+              <div style="font-size:11px;color:var(--text-soft);">Vida útil: ${months} meses</div>
+            </td>
+            <td>${stBadge}</td>
+            <td>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                <button class="btn btn-sm" title="Registrar gasto extra de manutenção ou troca de lâmina" onclick="openToolMaintModal('${t.id}')">+ Manut.</button>
+                <button class="btn btn-sm" onclick="openToolModal('${t.id}')">Editar</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteItem('tools','${t.id}')">✕</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openToolModal(editId) {
+      const t = editId ? state.tools.find(x => x.id === editId) : null;
+      const supDatalist = state.suppliers.map(s => `<option value="${s.name}">`).join('');
+      document.getElementById('modal-content').innerHTML = `
+        <div class="modal-head">
+          <h3>${t ? 'Editar Ferramenta / Equipamento' : 'Nova Ferramenta ou Gasto de Bancada'}</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label>Nome da Ferramenta / Equipamento / Consumível</label>
+          <input type="text" id="mt-name" value="${t ? t.name : ''}" placeholder="Ex: Serra Tico-Tico, Prensa Deck, Kit Brocas 1.5mm, Lixas..." />
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Tipo de Gasto</label>
+            <select id="mt-kind">
+              ${['Equipamento Permanente', 'Consumível / Desgaste Rápido'].map(k => `<option value="${k}" ${t && t.kind === k ? 'selected' : ''}>${k}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label>Categoria</label>
+            <select id="mt-cat">
+              ${['Corte & Lixamento', 'Prensagem & Moldes', 'Furação & Hardware', 'Impressão & Acabamento', 'Manuais & Medição', 'Consumíveis & Acessórios'].map(c => `<option value="${c}" ${t && t.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label>Situação</label>
+            <select id="mt-status">
+              ${['Ativa na Bancada', 'Precisa Comprar / Repor', 'Em Manutenção'].map(s => `<option value="${s}" ${t && t.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Valor Pago na Compra (R$)</label>
+            <input type="number" step="0.01" id="mt-price" value="${t ? t.price : ''}" placeholder="Ex: 289.90" />
+          </div>
+          <div>
+            <label>Gastos Extras Manutenção / Troca (R$)</label>
+            <input type="number" step="0.01" id="mt-maint" value="${t ? (t.maintenanceCost || 0) : 0}" />
+          </div>
+          <div>
+            <label>Vida Útil Estimada (Meses)</label>
+            <input type="number" step="1" id="mt-months" value="${t ? (t.lifespanMonths || 24) : 24}" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Data da Compra</label>
+            <input type="date" id="mt-date" value="${t ? t.purchaseDate : new Date().toISOString().slice(0,10)}" />
+          </div>
+          <div>
+            <label>Loja / Fornecedor</label>
+            <input type="text" list="tool-sup-dl" id="mt-sup" value="${t ? t.supplier : ''}" placeholder="Ex: Amazon, Rezende, Mercado Livre..." />
+            <datalist id="tool-sup-dl">${supDatalist}</datalist>
+          </div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label>Detalhes Técnicos (Modelo, Voltagem, Garantia, Lâmina compatível...)</label>
+          <textarea rows="2" id="mt-notes">${t ? t.notes : ''}</textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveTool('${t ? t.id : ''}')">Salvar Ferramenta</button>
+        </div>
+      `;
+      openModal();
+    }
+
+    function saveTool(editId) {
+      const name = document.getElementById('mt-name').value.trim();
+      if (!name) return alert('Informe o nome da ferramenta ou equipamento.');
+      const obj = {
+        id: editId || uid('tl'),
+        name,
+        kind: document.getElementById('mt-kind').value,
+        category: document.getElementById('mt-cat').value,
+        status: document.getElementById('mt-status').value,
+        price: Number(document.getElementById('mt-price').value || 0),
+        maintenanceCost: Number(document.getElementById('mt-maint').value || 0),
+        lifespanMonths: Math.max(1, Number(document.getElementById('mt-months').value || 24)),
+        purchaseDate: document.getElementById('mt-date').value,
+        supplier: document.getElementById('mt-sup').value.trim(),
+        notes: document.getElementById('mt-notes').value.trim()
+      };
+      if (editId) {
+        const idx = state.tools.findIndex(x => x.id === editId);
+        if (idx >= 0) state.tools[idx] = obj;
+      } else {
+        state.tools.unshift(obj);
+      }
+      saveState();
+      closeModal();
+      renderCurrentTab();
+      showToast('Ferramenta salva e integrada ao rateio da oficina!');
+    }
+
+    function openToolMaintModal(toolId) {
+      const t = state.tools.find(x => x.id === toolId);
+      if (!t) return;
+      document.getElementById('modal-content').innerHTML = `
+        <div class="modal-head">
+          <h3>+ Registrar Manutenção ou Troca · ${t.name}</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+          Use este lançamento rápido quando comprar lâminas novas, discos de lixa, brocas de reposição ou pagar algum conserto para esta ferramenta.
+        </p>
+        <div class="form-row">
+          <div>
+            <label>Valor Gasto Agora (R$)</label>
+            <input type="number" step="0.01" id="mtm-val" placeholder="Ex: 24.90" />
+          </div>
+          <div>
+            <label>Atualizar Status</label>
+            <select id="mtm-status">
+              ${['Ativa na Bancada', 'Precisa Comprar / Repor', 'Em Manutenção'].map(s => `<option value="${s}" ${t.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <label>Descrição do Gasto (Opcional)</label>
+          <input type="text" id="mtm-desc" placeholder="Ex: Jogo com 5 lâminas de serra fina" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="saveToolMaint('${t.id}')">Somar Gasto</button>
+        </div>
+      `;
+      openModal();
+    }
+
+    function saveToolMaint(toolId) {
+      const t = state.tools.find(x => x.id === toolId);
+      if (!t) return;
+      const val = Number(document.getElementById('mtm-val').value || 0);
+      const desc = document.getElementById('mtm-desc').value.trim();
+      t.maintenanceCost = Number(t.maintenanceCost || 0) + val;
+      t.status = document.getElementById('mtm-status').value;
+      if (desc) {
+        const stamp = new Date().toLocaleDateString('pt-BR');
+        t.notes = `${t.notes ? t.notes + ' | ' : ''}[${stamp}: ${desc} (${fmtBRL(val)})]`;
+      }
+      saveState();
+      closeModal();
+      renderCurrentTab();
+      showToast(`Gasto de ${fmtBRL(val)} somado em ${t.name}!`);
     }
 
     // =========================================================
@@ -2505,9 +2898,9 @@
         emptyEl.innerHTML = renderEmptyGuideHTML({
           tag: 'Rede de Suprimentos Cruzzata',
           title: 'Nenhum fornecedor cadastrado ainda',
-          desc: 'Centralize aqui os contatos e prazos de entrega de quem fornece matéria-prima e embalagens para a Cruzzata, facilitando na hora de repor estoque.',
+          desc: 'Centralize aqui os contatos e prazos de entrega de quem fornece matéria-prima, ferramentas e embalagens para a Cruzzata.',
           items: [
-            'Nome do fornecedor e categoria (Madeiras, Concreto/Obra, Papelaria/Vinil, Hardware)',
+            'Nome do fornecedor e categoria (Madeiras, Concreto/Obra, Ferramentas, Papelaria/Vinil)',
             'WhatsApp, site ou endereço da loja física',
             'Prazo médio de entrega, pedido mínimo e observações de qualidade'
           ],
@@ -2796,10 +3189,10 @@
     function renderReports() {
       document.getElementById('print-date-stamp').textContent = 'Emitido em: ' + new Date().toLocaleDateString('pt-BR');
       const orders = getFilteredReportOrders();
+      const tm = getToolsMetrics();
 
       const grossRev = orders.reduce((s, o) => s + Number(o.total || 0), 0);
       const received = orders.reduce((s, o) => s + Number(o.paid || 0), 0);
-      const receivable = Math.max(0, grossRev - received);
       const estCost = orders.reduce((s, o) => s + Number(o.costEst || 0), 0);
       const estProfit = grossRev - estCost;
       const marginPct = grossRev > 0 ? (estProfit / grossRev) * 100 : 0;
@@ -2808,22 +3201,26 @@
         <div class="kpi-card">
           <div class="kpi-label">Receita Bruta do Período</div>
           <div class="kpi-val">${fmtBRL(grossRev)}</div>
-          <div class="kpi-sub">${orders.length} pedido(s) válidos</div>
+          <div class="kpi-sub">${orders.length} pedido(s) · Recebido: ${fmtBRL(received)}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Caixa Recebido / Sinal</div>
-          <div class="kpi-val">${fmtBRL(received)}</div>
-          <div class="kpi-sub">A receber: ${fmtBRL(receivable)}</div>
-        </div>
-        <div class="kpi-card amber">
-          <div class="kpi-label">Custo Direto Estimado</div>
-          <div class="kpi-val">${fmtBRL(estCost)}</div>
-          <div class="kpi-sub">Insumos &amp; produção direta</div>
-        </div>
-        <div class="kpi-card blue">
-          <div class="kpi-label">Lucro Operacional Estimado</div>
+          <div class="kpi-label">Lucro Operacional Pedidos</div>
           <div class="kpi-val">${fmtBRL(estProfit)}</div>
           <div class="kpi-sub">Margem média: ${marginPct.toFixed(1)}%</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Gasto Total em Ferramentas</div>
+          <div class="kpi-val">${fmtBRL(tm.totalSpentAllTime)}</div>
+          <div class="kpi-sub">Depreciação/desgaste: ${fmtBRL(tm.monthlyToolCost)}/mês</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label">Patrimônio Total Oficina</div>
+          <div class="kpi-val">${fmtBRL(
+            state.products.reduce((s, p) => s + (Number(p.cost || 0) * Number(p.qty || 0)), 0) +
+            state.materials.reduce((s, m) => s + (Number(m.unitCost || 0) * Number(m.qty || 0)), 0) +
+            tm.totalPermanentInvested
+          )}</div>
+          <div class="kpi-sub">Pronta entrega + insumos + equip.</div>
         </div>
       `;
 
@@ -2902,6 +3299,33 @@
         </div>
       `;
 
+      // Relatório de Ferramentas
+      document.getElementById('rep-tools-summary').innerHTML = !state.tools.length
+        ? '<p style="color:var(--text-muted);font-size:13px;">Cadastre os gastos com ferramentas e equipamentos na aba Ferramentas & Equip. para acompanhar o investimento e o rateio mensal aqui.</p>'
+        : `
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);">
+              <div style="font-size:11px;color:var(--text-soft);font-weight:700;">EQUIPAMENTOS PERMANENTES</div>
+              <strong style="font-family:var(--font-mono);font-size:17px;">${fmtBRL(tm.totalPermanentInvested)}</strong>
+              <div style="font-size:11px;color:var(--text-muted);">Depreciação: ${fmtBRL(tm.monthlyDepreciation)}/mês</div>
+            </div>
+            <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);">
+              <div style="font-size:11px;color:var(--text-soft);font-weight:700;">CONSUMÍVEIS &amp; MANUTENÇÃO</div>
+              <strong style="font-family:var(--font-mono);font-size:17px;">${fmtBRL(tm.totalConsumablesSpent + tm.totalMaintenanceSpent)}</strong>
+              <div style="font-size:11px;color:var(--text-muted);">Lâminas, lixas, brocas e reparos</div>
+            </div>
+            <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);">
+              <div style="font-size:11px;color:var(--text-soft);font-weight:700;">CUSTO MENSAL EM FERRAMENTAS</div>
+              <strong style="font-family:var(--font-mono);font-size:17px;color:var(--cz-green-light);">${fmtBRL(tm.monthlyToolCost)}/mês</strong>
+              <div style="font-size:11px;color:var(--text-muted);">Repassado na hora técnica</div>
+            </div>
+          </div>
+          <div style="font-size:13px;">
+            <strong>Ferramentas que precisam de compra ou manutenção:</strong>
+            ${tm.alertTools.length ? tm.alertTools.map(t => `<span class="badge badge-amber" style="margin:4px 4px 0 0;">${t.name} (${t.status})</span>`).join('') : '<span style="color:var(--cz-green-light);margin-left:6px;">Todas as ferramentas estão operacionais na bancada.</span>'}
+          </div>
+        `;
+
       // Balanço de Estoque
       const prodStockVal = state.products.reduce((s, p) => s + (Number(p.cost || 0) * Number(p.qty || 0)), 0);
       const prodRetailVal = state.products.reduce((s, p) => s + (Number(p.price || 0) * Number(p.qty || 0)), 0);
@@ -2921,13 +3345,13 @@
             <div style="font-size:11px;color:var(--text-muted);">${state.materials.length} insumos cadastrados</div>
           </div>
           <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);">
-            <div style="font-size:11px;color:var(--text-soft);font-weight:700;">PATRIMÔNIO TOTAL DA OFICINA</div>
-            <strong style="font-family:var(--font-mono);font-size:17px;color:var(--cz-green-light);">${fmtBRL(prodStockVal + matStockVal)}</strong>
-            <div style="font-size:11px;color:var(--text-muted);">Produtos + Insumos em bancada</div>
+            <div style="font-size:11px;color:var(--text-soft);font-weight:700;">PATRIMÔNIO TOTAL (ESTOQUE + FERRAM.)</div>
+            <strong style="font-family:var(--font-mono);font-size:17px;color:var(--cz-green-light);">${fmtBRL(prodStockVal + matStockVal + tm.totalPermanentInvested)}</strong>
+            <div style="font-size:11px;color:var(--text-muted);">Produtos + Insumos + Equipamentos</div>
           </div>
         </div>
         <div style="font-size:13px;">
-          <strong>Lista de Compras Prioritária (Abaixo do Mínimo):</strong>
+          <strong>Lista de Compras Prioritária (Insumos Abaixo do Mínimo):</strong>
           ${urgentMats.length ? urgentMats.map(m => `<span class="badge badge-red" style="margin:4px 4px 0 0;">${m.name} (${m.qty}/${m.minQty} ${m.unit})</span>`).join('') : '<span style="color:var(--text-muted);margin-left:6px;">Nenhum item abaixo do mínimo no momento.</span>'}
         </div>
       `;
@@ -2940,6 +3364,14 @@
         rows.push([o.id, o.date, o.dueDate, cli ? cli.name : (o.clientName || 'Avulso'), o.category, o.item, o.specs, o.total, o.paid, o.costEst, o.status]);
       });
       downloadCSV(rows, 'relatorio_financeiro_cruzzata.csv');
+    }
+
+    function exportToolsCSV() {
+      const rows = [['Ferramenta', 'Tipo', 'Categoria', 'DataCompra', 'Fornecedor', 'ValorCompra', 'ManutencaoAcumulada', 'VidaUtilMeses', 'Status', 'Observacoes']];
+      state.tools.forEach(t => {
+        rows.push([t.name, t.kind, t.category, t.purchaseDate, t.supplier, t.price, t.maintenanceCost || 0, t.lifespanMonths, t.status, t.notes]);
+      });
+      downloadCSV(rows, 'relatorio_ferramentas_cruzzata.csv');
     }
 
     function exportProjectsCSV() {
