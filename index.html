@@ -721,6 +721,120 @@
       margin-bottom: 4px;
     }
 
+
+    /* ========================================================= */
+    /* PORTAL PÚBLICO DE CADASTRO DO CLIENTE (?cadastro)         */
+    /* ========================================================= */
+    body.client-portal-mode {
+      display: block;
+      background: radial-gradient(circle at top, #1d2916 0%, #110f0d 75%);
+      color: #f4f1ed;
+      padding: 20px 14px 60px;
+    }
+    body.client-portal-mode .sidebar,
+    body.client-portal-mode .main,
+    body.client-portal-mode .auth-gate {
+      display: none !important;
+    }
+    .client-portal {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .client-portal.hidden { display: none; }
+    .cp-card {
+      background: #1d1915;
+      border: 1px solid #362d25;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .cp-header {
+      background: var(--cz-green);
+      padding: 24px 20px 18px;
+      text-align: center;
+      border-bottom: 3px solid var(--cz-ink);
+    }
+    .cp-body {
+      padding: 22px 22px 26px;
+    }
+    .cp-section {
+      background: #15120f;
+      border: 1px solid #2e261f;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    .cp-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cz-green-light);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cp-body input, .cp-body select, .cp-body textarea {
+      background: #1f1a16;
+      color: #f4f1ed;
+      border-color: #3a3028;
+    }
+    .cp-body input:focus, .cp-body select:focus, .cp-body textarea:focus {
+      border-color: var(--cz-green);
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .choice-btn {
+      padding: 9px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #3a3028;
+      background: #1f1a16;
+      color: #d6cfc7;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .choice-btn:hover { border-color: var(--cz-green); color: #ffffff; }
+    .choice-btn.active {
+      background: rgba(86, 171, 43, 0.22);
+      border-color: var(--cz-green);
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(86, 171, 43, 0.18);
+    }
+    .addr-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+      margin-top: 8px;
+      color: var(--text-muted);
+    }
+    .addr-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .import-notice {
+      background: rgba(86, 171, 43, 0.18);
+      border: 1px solid var(--cz-green);
+      color: #b4f090;
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
   </style>
 </head>
 <body class="locked">
@@ -749,6 +863,38 @@
   </div>
   <input type="file" id="auth-import-file" accept=".json" style="display:none" onchange="handleLoginScreenBackupFile(event)" />
 
+
+
+  <!-- ========================================================= -->
+  <!-- PORTAL PÚBLICO DE CADASTRO DO CLIENTE (?cadastro)         -->
+  <!-- ========================================================= -->
+  <div class="client-portal hidden" id="client-portal">
+    <div class="cp-card">
+      <div class="cp-header">
+        <svg width="64" height="72" viewBox="240 85 600 765" style="margin:0 auto;display:block;" aria-label="Monograma Cruzzata">
+          <path fill="#ffffff" d="M317.59,156.29h513.31c1.67,0,3.02-1.36,3.02-3.02v-59.71c0-1.67-1.35-3.02-3.02-3.02H249.1c-1.67,0-3.02,1.35-3.02,3.02v747.95c0,1.67,1.35,3.03,3.02,3.03h581.8c1.67,0,3.02-1.36,3.02-3.03v-59.71c0-1.66-1.35-3.02-3.02-3.02H317.59c-1.66,0-3.02-1.35-3.02-3.02V159.31C314.57,157.64,315.93,156.29,317.59,156.29Z"/>
+          <path fill="#ffffff" d="M824.35,171.66h-489.11c-1.62,0-2.94,1.31-2.94,2.94v58.15c0,1.62,1.32,2.94,2.94,2.94h176.29c1.63,0,2.94,1.32,2.94,2.94v136.41c0,1.62-1.31,2.94-2.94,2.94h-18.3c-1.62,0-2.94,1.32-2.94,2.94v66.16c0,1.62,1.32,2.94,2.94,2.94h18.3c1.63,0,2.94,1.31,2.94,2.94v4.74c0,.79-.31,1.55-.88,2.1l-24.48,24.06c-.55.54-1.29.84-2.06.84h-105.88c-1.62,0-2.94,1.32-2.94,2.94v66.16c0,1.62,1.32,2.94,2.94,2.94h26.56c2.63,0,3.94,3.2,2.06,5.04l-76.61,75.26c-.56.56-.88,1.31-.88,2.1v121.33c0,1.63,1.32,2.94,2.94,2.94h489.11c1.62,0,2.94-1.31,2.94-2.94v-58.15c0-1.62-1.32-2.94-2.94-2.94h-450.56c-2.62,0-3.94-3.17-2.08-5.03l137.39-136.75c.55-.55,1.3-.86,2.07-.86h.36c1.63,0,2.94,1.32,2.94,2.94v128.28c0,1.62,1.32,2.94,2.95,2.94h66.15c1.63,0,2.94-1.32,2.94-2.94v-128.28c0-1.62,1.32-2.94,2.94-2.94h20.63c1.63,0,2.94-1.32,2.94-2.94v-66.16c0-1.62-1.31-2.94-2.94-2.94h-20.63c-1.62,0-2.94-1.31-2.94-2.94h0c0-.78.31-1.53.87-2.08l28.93-28.81c.56-.54,1.3-.85,2.08-.85h103.75c1.63,0,2.94-1.32,2.94-2.94v-66.16c0-1.62-1.31-2.94-2.94-2.94h-25.47c-2.62,0-3.94-3.18-2.08-5.03l131.83-131.22c.56-.55.87-1.3.87-2.09v-65.04C827.29,172.97,825.97,171.66,824.35,171.66ZM595.68,377.98h-6.23c-1.62,0-2.94-1.32-2.94-2.94v-136.41c0-1.62,1.32-2.94,2.94-2.94h145.08c2.63,0,3.94,3.19,2.06,5.04l-138.85,136.41C597.19,377.68,596.45,377.98,595.68,377.98Z"/>
+          <circle fill="#ffffff" cx="422.61" cy="321.23" r="65.28"/>
+          <circle fill="#ffffff" cx="679.19" cy="607.11" r="65.28"/>
+        </svg>
+        <svg width="160" height="24" viewBox="140 875 800 120" style="margin:6px auto 0;display:block;" aria-label="CRUZZATA">
+          <path fill="#1f140f" d="M245.53,962.43l-4.08,19.95q-16.7,6.96-36.28,6.96-24.15,0-40.97-12.61-18.62-13.81-18.62-37.12,0-23.07,19.47-37.37,17.65-12.85,41.92-12.85,16.94,0,36.28,6.96.95,9.86,1.68,19.95h-3.48q-6.01-22.23-33.28-22.23-19.11,0-32.08,11.41-13.58,11.9-13.58,30.64,0,19.7,13.34,33.88,13.58,14.66,33.41,14.66,12.13,0,20.66-5.77,9.37-6.25,11.53-17.66L245.53,962.43Z"/>
+          <path fill="#1f140f" d="M347.17,987.42q-12.71-1.2-10.91-1.2c-.32,0-1.76.12-4.32.36q-5.16.48-9.59.84-11.88-10.09-35.87-45.17-2.64,0-7.38-.3c-3.15-.2-5.5-.3-7.02-.3v26.07q0,9.13,2.16,12.25,2.78,3.97,11.78,3.97v3.48q-3.24,0-9.94-.6t-9.81-.6q-3.86,0-11.7.6-7.83.6-11.56.6v-3.48q7.21,0,9.97-1.69,3.97-2.28,3.97-9.25v-68.36q0-6.24-4.2-8.16-2.18-1.08-9.74-1.69v-3.48q6.01,1.44,23.78.6,12.75-.6,11.54-.6,45.17,0,45.17,24.27,0,16.7-21.98,23.79,8.04,11.05,19.7,26.07,15.97,18.5,25.95,18.5V987.42ZM307.89,916.78q0-20.78-28.26-20.78-4.68,0-7.55.48v40q4.67,1.21,8.03,1.21,11.37,0,18.92-4.81Q307.89,927.24,307.89,916.78Z"/>
+          <path fill="#1f140f" d="M457.33,894.31q-8.52,0-11.29,3.97-2.04,3-2.05,11.77v40.37q0,39.05-40.83,39.04-41.46,0-41.46-39.04v-40.37q0-8.89-1.8-11.77-2.52-3.97-11.06-3.97v-2.88q3.49,0,10.22.3t10.21.3,10.22-.3,10.2-.3v2.88q-8.28,0-11.05,5.05-1.8,3.48-1.8,12.49v32.68q0,39.65,26.37,39.65,25.65,0,25.65-39.65v-32.68q0-9.37-1.46-12.49-2.55-5.05-10.91-5.05v-2.88q3.24,0,10.09.3,6.85.3,10.33.3,3.6,0,10.27-.3,6.67-.29,10.15-.3V894.31Z"/>
+          <path fill="#1f140f" d="M554.89,891.19l-78.21,90.95h37.96q14.42,0,21.14-3.01,9.02-3.96,13.83-15.62l3.48,1.2-6.97,22.71h-93.33l79.28-91.07h-44.94q-11.17,0-16.34,2.65-6.61,3.36-9.85,13.09h-3.48l4.56-22.7h4.08c.57.96,2.25,1.56,5.05,1.8H554.89Z"/>
+          <path fill="#1f140f" d="M658.57,891.19l-78.21,90.95h37.97q14.42,0,21.14-3.01,9.02-3.96,13.82-15.62l3.48,1.2-6.97,22.71h-93.32l79.27-91.07h-44.93q-11.18,0-16.34,2.65-6.62,3.36-9.86,13.09h-3.48l4.57-22.7h4.08c.56.96,2.24,1.56,5.05,1.8H658.57Z"/>
+          <path fill="#1f140f" d="M768.26,987.42q-12.74-1.2-20.19-1.2-6.36,0-20.3,1.2v-3.48q10.56-.6,10.57-5.77c0-1.6-.64-3.72-1.91-6.37l-7.44-21.38h-36.46l-6.46,16.69q-2.15,5.65-2.16,9.01,0,7.82,14.31,7.82v3.48q-16.22-1.2-20.19-1.2-4.68,0-17.42,1.2v-3.48q7.21,0,11.3-4.33,2.99-3.24,6.12-11.29l25.48-67.16q-1.94-5.52-12.74-6.37v-3.48q8.65,1.2,23.67,1.2,17.41,0,23.18-1.2v3.48q-11.41,0-13.34,7.57l28.36,71.12q2.28,5.65,6.01,7.93,3.24,2.05,9.61,2.53V987.42ZM726.09,944.53l-16.9-41.76-14.94,41.76H726.09Z"/>
+          <path fill="#1f140f" d="M849.84,916.78h-3.36q-1.81-11.77-6.73-16.04t-17.06-4.26h-17.9v70.16q0,10.33,2.28,13.45,3,3.85,13.33,3.85l-.6,3.48-23.78-1.2q-3.73-.12-10.7.48-7.68.72-10.7.72v-3.48q8.06,0,10.82-1.32,4.21-2.28,4.2-9.62v-76.52h-16.21q-12.14,0-17.06,4.26-4.93,4.27-6.61,16.04h-4.08l3.48-28.96h3.49q2.64,3.49,16.22,3.49h20.77v-7.57q0-5.77-4.07-7.69-2.18-.96-9.74-1.56v-3.48l21.39,1.2q-.85,0,21.38-1.2v3.48q-8.17,0-11,3.06-2.81,3.07-2.81,11.47v2.29h22.58q13.57,0,16.1-3.49h3.01L849.84,916.78Z"/>
+          <path fill="#1f140f" d="M934.42,987.42q-12.74-1.2-20.19-1.2-6.36,0-20.3,1.2v-3.48q10.56-.6,10.57-5.77c0-1.6-.64-3.72-1.91-6.37l-7.44-21.38h-36.46l-6.45,16.69q-2.16,5.65-2.17,9.01,0,7.82,14.31,7.82v3.48q-16.22-1.2-20.19-1.2-4.68,0-17.41,1.2v-3.48q7.2,0,11.29-4.33,2.99-3.24,6.12-11.29l25.48-67.16q-1.94-5.52-12.74-6.37v-3.48q8.65,1.2,23.67,1.2,17.41,0,23.18-1.2v3.48q-11.41,0-13.34,7.57l28.36,71.12q2.29,5.65,6.01,7.93,3.24,2.05,9.61,2.53V987.42ZM892.25,944.53l-16.9-41.76-14.94,41.76H892.25Z"/>
+        </svg>
+        <div style="font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#1f140f;margin-top:8px;">
+          Cadastro de Rider &amp; Dados de Envio · @cruzzata.fb
+        </div>
+      </div>
+
+      <div class="cp-body" id="client-portal-body"></div>
+    </div>
+  </div>
 
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
@@ -807,6 +953,9 @@
       <button class="nav-btn" data-tab="clients" onclick="switchTab('clients')">
         <span class="nav-left">🤝 Clientes &amp; Vínculo</span>
         <span class="nav-badge" id="badge-clients">0</span>
+      </button>
+      <button class="nav-btn" onclick="copyClientPortalLink()">
+        <span class="nav-left">📲 Link Cadastro Cliente</span>
       </button>
       <button class="nav-btn" data-tab="projects" onclick="switchTab('projects')">
         <span class="nav-left">💡 Ideias &amp; Projetos</span>
@@ -1218,6 +1367,20 @@
     <!-- 6. CLIENTES & VÍNCULO COMUNITÁRIO          -->
     <!-- ========================================== -->
     <section id="sec-clients" class="section">
+      <div class="card no-print" style="margin-bottom:16px;background:var(--bg-card-alt);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;">
+        <div>
+          <strong style="font-size:13.5px;color:var(--cz-green-light);">📲 Autoatendimento do Cliente (Link para WhatsApp)</strong>
+          <div style="font-size:12px;color:var(--text-muted);">
+            Envie o link para o cliente preencher setup (Low/Mid/High, largura, destro/canhoto, cores) e endereço completo de envio.
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          <button class="btn btn-primary btn-sm" onclick="copyClientPortalLink()">🔗 Copiar Link p/ Cliente</button>
+          <button class="btn btn-sm" onclick="openClientPortalPreview()">👁️ Ver Formulário</button>
+          <button class="btn btn-sm" onclick="openImportClientLinkModal()">📥 Importar Resposta</button>
+        </div>
+      </div>
+
       <div id="clients-empty-guide"></div>
       <div id="clients-content" style="display:none;">
         <div class="filter-bar">
@@ -1225,7 +1388,7 @@
           <button class="chip" id="cli-filter-bday" onclick="setClientFilter('bday')">🎂 Aniversariantes do Mês</button>
           <button class="chip" id="cli-filter-vip" onclick="setClientFilter('vip')">⭐ Maiores Compradores</button>
           <div style="flex:1;min-width:220px;max-width:340px;margin-left:auto;">
-            <input type="text" id="client-search" placeholder="Buscar nome, @insta, deck preferido, cor..." oninput="renderClients()" />
+            <input type="text" id="client-search" placeholder="Buscar nome, @insta, deck, destro/canhoto, cidade..." oninput="renderClients()" />
           </div>
           <button class="btn btn-primary" onclick="openClientModal()">+ Novo Cliente</button>
         </div>
@@ -1513,9 +1676,14 @@
       const displayUser = userKey === 'bruno' ? 'Bruno' : 'Carol';
       document.getElementById('active-user-label').textContent = `👤 Sessão: ${displayUser}`;
 
+      const importedCount = absorbPendingClientIntakes();
       await saveState();
       renderCurrentTab();
       resetInactivityTimer();
+      if (importedCount > 0) {
+        switchTab('clients');
+        showToast(`🎉 ${importedCount} cadastro(s) de cliente salvo(s) automaticamente no escritório!`);
+      }
     }
 
     function lockOffice() {
@@ -1593,6 +1761,7 @@
       if (selectedLoginUser === 'bruno' && !hasBruno) selectedLoginUser = 'carol';
 
       body.innerHTML = `
+        ${hasPendingClientIntake() ? '<div class="import-notice">📥 Novo cadastro de cliente recebido pelo link! Faça login para salvar automaticamente na ficha do cliente.</div>' : ''}
         <div class="auth-title">${pendingExternalBackup ? 'Desbloquear Backup Importado' : 'Desbloquear Escritório'}</div>
         <p class="auth-desc">
           ${pendingExternalBackup
@@ -1786,11 +1955,15 @@
 
           <div class="form-row">
             <div>
-              <label>Dica de Lembrete</label>
+              <label>WhatsApp da Cruzzata (p/ Link do Cliente)</label>
+              <input type="text" id="sec-wpp" value="${meta.cruzzataWhatsapp || ''}" placeholder="Ex: 5522999999999 (com DDD)" />
+            </div>
+            <div>
+              <label>Dica de Lembrete de Senha</label>
               <input type="text" id="sec-hint" value="${meta.hint || ''}" />
             </div>
             <div>
-              <label>Bloqueio Automático por Inatividade</label>
+              <label>Bloqueio por Inatividade</label>
               <select id="sec-autolock">
                 <option value="0" ${Number(meta.autoLockMinutes) === 0 ? 'selected' : ''}>Desativado</option>
                 <option value="5" ${Number(meta.autoLockMinutes) === 5 ? 'selected' : ''}>Após 5 minutos</option>
@@ -1815,6 +1988,7 @@
       const newCarol = document.getElementById('sec-pass-carol').value;
       const newBruno = document.getElementById('sec-pass-bruno').value;
       const hint = document.getElementById('sec-hint').value.trim();
+      const cruzzataWhatsapp = document.getElementById('sec-wpp').value.replace(/\D/g, '');
       const autoLockMinutes = Number(document.getElementById('sec-autolock').value || 0);
 
       if (newCarol && newCarol.length < 4) return alert('A senha da Carol precisa ter pelo menos 4 caracteres.');
@@ -1827,6 +2001,7 @@
         meta.users.bruno = await wrapDEKForUser(activeDek, newBruno);
       }
       meta.hint = hint;
+      meta.cruzzataWhatsapp = cruzzataWhatsapp;
       meta.autoLockMinutes = autoLockMinutes;
       localStorage.setItem(VAULT_META_KEY, JSON.stringify(meta));
       resetInactivityTimer();
@@ -2346,13 +2521,14 @@
         <div class="form-row">
           <div>
             <label>Cliente Cadastrado</label>
-            <select id="m-ord-client">${clientOptions}</select>
+            <select id="m-ord-client" onchange="updateOrderClientPreview()">${clientOptions}</select>
           </div>
           <div>
             <label>Ou Nome Rápido (se ainda não cadastrou)</label>
             <input type="text" id="m-ord-client-name" value="${ord && !ord.clientId ? (ord.clientName || '') : ''}" placeholder="Ex: João Silva (@joao.fb)" />
           </div>
         </div>
+        <div id="m-ord-client-preview" style="margin-bottom:12px;"></div>
         <div class="form-row">
           <div style="flex:2;">
             <label>Item / Descrição do Pedido</label>
@@ -2414,6 +2590,18 @@
         </div>
       `;
       openModal();
+      updateOrderClientPreview();
+    }
+
+    function updateOrderClientPreview() {
+      const box = document.getElementById('m-ord-client-preview');
+      const sel = document.getElementById('m-ord-client');
+      if (!box || !sel) return;
+      const c = state.clients.find(x => x.id === sel.value);
+      if (!c) { box.innerHTML = ''; return; }
+      const addr = formatClientAddressOneLine(c);
+      const setup = [c.deckSize, c.deckHeight ? 'Deck ' + c.deckHeight : '', c.handedness, c.favColors].filter(Boolean).join(' · ');
+      box.innerHTML = `<div class="addr-box" style="margin-top:0;"><div class="addr-box-head"><strong style="color:var(--cz-green-light);">📦 Endereço &amp; Setup de ${c.name}</strong>${addr ? `<button type="button" class="btn btn-sm" onclick="copyShippingLabel('${c.id}')">📋 Copiar Endereço</button>` : ''}</div><div>${addr || 'Endereço ainda não preenchido neste cadastro.'}</div>${setup ? `<div style="margin-top:4px;color:var(--text-main);"><strong>Preferências:</strong> ${setup}</div>` : ''}</div>`;
     }
 
     function saveOrder(editId) {
@@ -3199,8 +3387,518 @@
     }
 
     // =========================================================
-    // 6. CLIENTES & VÍNCULO COMUNITÁRIO
+    // 6. CLIENTES, ENDEREÇO COMPLETO & PORTAL DO CLIENTE
     // =========================================================
+    const PUBLIC_INTAKE_KEY = 'cruzzata_public_intake_v1';
+    let pendingUrlClientPayload = null;
+    let cpState = {
+      deckHeight: '',
+      deckSize: '',
+      handedness: ''
+    };
+
+    function encodeUtf8B64Url(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeUtf8B64Url(b64url) {
+      let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function getBaseAppUrl() {
+      return window.location.href.split('#')[0].split('?')[0];
+    }
+
+    function getClientPortalUrl() {
+      const base = getBaseAppUrl();
+      if (window.location.protocol === 'file:') {
+        return base + '#cadastro';
+      }
+      return base + '?cadastro=1';
+    }
+
+    function copyClientPortalLink() {
+      const url = getClientPortalUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('Link de cadastro copiado! Cole no WhatsApp do cliente.');
+        }).catch(() => {
+          prompt('Copie o link abaixo para enviar ao cliente:', url);
+        });
+      } else {
+        prompt('Copie o link abaixo para enviar ao cliente:', url);
+      }
+    }
+
+    function openClientPortalPreview() {
+      renderClientPortal(true);
+    }
+
+    function exitClientPortalPreview() {
+      document.body.classList.remove('client-portal-mode');
+      document.getElementById('client-portal').classList.add('hidden');
+      if (!activeDek) {
+        document.body.classList.add('locked');
+        document.getElementById('auth-gate').classList.remove('hidden');
+      } else {
+        renderCurrentTab();
+      }
+    }
+
+    function checkUrlForClientIntake() {
+      try {
+        const searchParams = new URLSearchParams(window.location.search);
+        const hash = window.location.hash || '';
+        let token = searchParams.get('importar');
+        if (!token && hash.includes('importar=')) {
+          token = hash.split('importar=')[1].split('&')[0];
+        }
+        if (token) {
+          const decoded = decodeUtf8B64Url(decodeURIComponent(token));
+          if (decoded && decoded.name) {
+            pendingUrlClientPayload = decoded;
+            // Limpa a URL para não reimportar ao recarregar
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState({}, document.title, getBaseAppUrl());
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Erro ao ler link de importação:', e);
+      }
+    }
+
+    function hasPendingClientIntake() {
+      if (pendingUrlClientPayload) return true;
+      try {
+        const raw = localStorage.getItem(PUBLIC_INTAKE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) && list.length > 0;
+      } catch (e) { return false; }
+    }
+
+    function upsertClientFromIntake(incoming) {
+      if (!incoming || !incoming.name) return false;
+      const normInsta = (incoming.insta || '').toLowerCase().replace(/^@/, '').trim();
+      const normName = incoming.name.toLowerCase().trim();
+
+      let existing = state.clients.find(c => {
+        const cInsta = (c.insta || '').toLowerCase().replace(/^@/, '').trim();
+        if (normInsta && cInsta && normInsta === cInsta) return true;
+        return c.name.toLowerCase().trim() === normName;
+      });
+
+      const cleanData = {
+        name: incoming.name.trim(),
+        cpf: (incoming.cpf || '').trim(),
+        insta: incoming.insta ? (incoming.insta.trim().startsWith('@') ? incoming.insta.trim() : '@' + incoming.insta.trim()) : '',
+        phone: (incoming.phone || '').trim(),
+        birthday: incoming.birthday || '',
+        deckHeight: incoming.deckHeight || '',
+        deckSize: (incoming.deckSize || '').trim(),
+        handedness: incoming.handedness || '',
+        favColors: (incoming.favColors || '').trim(),
+        shape: (incoming.shape || '').trim(),
+        cep: (incoming.cep || '').trim(),
+        street: (incoming.street || '').trim(),
+        number: (incoming.number || '').trim(),
+        complement: (incoming.complement || '').trim(),
+        neighborhood: (incoming.neighborhood || '').trim(),
+        city: (incoming.city || '').trim(),
+        uf: (incoming.uf || '').trim().toUpperCase(),
+        reference: (incoming.reference || '').trim()
+      };
+
+      if (existing) {
+        Object.keys(cleanData).forEach(k => {
+          if (cleanData[k]) existing[k] = cleanData[k];
+        });
+      } else {
+        state.clients.unshift({
+          id: uid('c'),
+          ...cleanData,
+          giftHistory: '',
+          nextGiftIdea: '',
+          legacyOrders: 0,
+          legacySpent: 0,
+          notes: 'Cadastro preenchido pelo próprio cliente via link.'
+        });
+      }
+      return true;
+    }
+
+    function absorbPendingClientIntakes() {
+      let count = 0;
+      if (pendingUrlClientPayload) {
+        if (upsertClientFromIntake(pendingUrlClientPayload)) count++;
+        pendingUrlClientPayload = null;
+      }
+      try {
+        const raw = localStorage.getItem(PUBLIC_INTAKE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(list) && list.length > 0) {
+          list.forEach(item => {
+            if (upsertClientFromIntake(item)) count++;
+          });
+          localStorage.removeItem(PUBLIC_INTAKE_KEY);
+        }
+      } catch (e) {}
+      return count;
+    }
+
+    async function lookupViaCep(cepInputId, prefix) {
+      const cepRaw = (document.getElementById(cepInputId)?.value || '').replace(/\D/g, '');
+      if (cepRaw.length !== 8) return;
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${cepRaw}/json/`);
+        const data = await res.json();
+        if (!data.erro) {
+          const streetEl = document.getElementById(prefix + '-street');
+          const neighEl = document.getElementById(prefix + '-neighborhood');
+          const cityEl = document.getElementById(prefix + '-city');
+          const ufEl = document.getElementById(prefix + '-uf');
+          if (streetEl && !streetEl.value) streetEl.value = data.logradouro || '';
+          if (neighEl && !neighEl.value) neighEl.value = data.bairro || '';
+          if (cityEl) cityEl.value = data.localidade || '';
+          if (ufEl) ufEl.value = data.uf || '';
+          showToast('Endereço localizado pelo CEP!');
+        }
+      } catch (e) {
+        // Offline ou erro de rede: usuário preenche manualmente sem travar
+      }
+    }
+
+    function formatClientAddressOneLine(c) {
+      if (!c) return '';
+      const line1 = [c.street, c.number ? 'nº ' + c.number : '', c.complement].filter(Boolean).join(', ');
+      const line2 = [c.neighborhood, c.city && c.uf ? `${c.city}/${c.uf}` : (c.city || c.uf), c.cep ? `CEP ${c.cep}` : ''].filter(Boolean).join(' - ');
+      const full = [line1, line2].filter(Boolean).join(' · ');
+      return full;
+    }
+
+    function copyShippingLabel(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const lines = [
+        `DESTINATÁRIO: ${c.name}${c.cpf ? ' | CPF: ' + c.cpf : ''}`,
+        `${c.street || ''}${c.number ? ', ' + c.number : ''}${c.complement ? ' - ' + c.complement : ''}`,
+        `Bairro: ${c.neighborhood || ''} - ${c.city || ''}/${c.uf || ''}`,
+        `CEP: ${c.cep || ''}${c.reference ? ' | Ref: ' + c.reference : ''}`,
+        c.phone ? `Tel/WhatsApp: ${c.phone}` : ''
+      ].filter(Boolean).join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lines).then(() => showToast('Etiqueta de endereço copiada!'));
+      } else {
+        prompt('Copie o endereço de envio:', lines);
+      }
+    }
+
+    // RENDERIZAÇÃO DO FORMULÁRIO PÚBLICO DO CLIENTE
+    function renderClientPortal(isPreview = false) {
+      document.body.classList.remove('locked');
+      document.body.classList.add('client-portal-mode');
+      document.getElementById('auth-gate').classList.add('hidden');
+      const portalEl = document.getElementById('client-portal');
+      portalEl.classList.remove('hidden');
+
+      cpState = { deckHeight: '', deckSize: '', handedness: '' };
+
+      document.getElementById('client-portal-body').innerHTML = `
+        ${isPreview ? `
+          <div style="background:rgba(86,171,43,0.16);border:1px solid var(--cz-green);border-radius:10px;padding:10px 12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
+            <span>👁️ <strong>Pré-visualização do link que o cliente recebe</strong></span>
+            <button class="btn btn-sm" onclick="exitClientPortalPreview()">← Voltar ao Escritório</button>
+          </div>
+        ` : ''}
+
+        <div style="margin-bottom:16px;">
+          <h2 style="font-size:18px;font-weight:800;color:#ffffff;">Fala, rider! Complete seu cadastro</h2>
+          <p style="font-size:12.5px;color:#a69c92;margin-top:3px;">
+            Preencha seus dados de envio e suas preferências de setup para a equipe Cruzzata preparar sua encomenda e seus brindes do jeito certo.
+          </p>
+        </div>
+
+        <!-- BLOCO 1: DADOS PESSOAIS -->
+        <div class="cp-section">
+          <div class="cp-section-title">1. Seus Dados &amp; Contato</div>
+          <div style="margin-bottom:10px;">
+            <label style="color:#d6cfc7;">Nome Completo (Para Etiqueta de Envio) *</label>
+            <input type="text" id="cp-name" placeholder="Seu nome e sobrenome completos" />
+          </div>
+          <div class="form-row">
+            <div>
+              <label style="color:#d6cfc7;">@Instagram *</label>
+              <input type="text" id="cp-insta" placeholder="@seuinstagram" />
+            </div>
+            <div>
+              <label style="color:#d6cfc7;">WhatsApp (com DDD) *</label>
+              <input type="text" id="cp-phone" placeholder="(22) 99999-9999" />
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:0;">
+            <div>
+              <label style="color:#d6cfc7;">Data de Aniversário</label>
+              <input type="date" id="cp-bday" />
+            </div>
+            <div>
+              <label style="color:#d6cfc7;">CPF (Opcional - p/ Correios/Transportadora)</label>
+              <input type="text" id="cp-cpf" placeholder="000.000.000-00" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCO 2: PREFERÊNCIAS DE SETUP -->
+        <div class="cp-section">
+          <div class="cp-section-title">2. Seu Setup Ideal (Decks, Cores &amp; Base)</div>
+
+          <div style="margin-bottom:12px;">
+            <label style="color:#d6cfc7;">Altura / Perfil de Deck que você mais curte</label>
+            <div class="choice-grid" id="cp-height-grid">
+              ${['Low', 'Mid', 'High'].map(h => `<button type="button" class="choice-btn" onclick="selectCpChoice('deckHeight','${h}',this)">${h}</button>`).join('')}
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label style="color:#d6cfc7;">Largura do Deck Preferida</label>
+            <div class="choice-grid" id="cp-size-grid">
+              ${['29mm', '32mm', '33mm', '33.5mm', '34mm', '35mm+'].map(s => `<button type="button" class="choice-btn" onclick="selectCpChoice('deckSize','${s}',this)">${s}</button>`).join('')}
+            </div>
+            <input type="text" id="cp-size-custom" style="margin-top:7px;" placeholder="Ou digite outra medida (ex: 33.8mm)" oninput="cpState.deckSize=this.value" />
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label style="color:#d6cfc7;">Você anda com qual mão? *</label>
+            <div class="choice-grid" style="grid-template-columns:1fr 1fr;" id="cp-hand-grid">
+              <button type="button" class="choice-btn" onclick="selectCpChoice('handedness','Destro(a)',this)">✋ Destro(a)</button>
+              <button type="button" class="choice-btn" onclick="selectCpChoice('handedness','Canhoto(a)',this)">🤚 Canhoto(a)</button>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:0;">
+            <div>
+              <label style="color:#d6cfc7;">Cores Favoritas</label>
+              <input type="text" id="cp-colors" placeholder="Ex: Verde musgo, preto, roxo, madeira..." />
+            </div>
+            <div>
+              <label style="color:#d6cfc7;">Shape / Estilo de Role (Opcional)</label>
+              <input type="text" id="cp-shape" placeholder="Ex: Street, Boxy, corrimão, plaza..." />
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCO 3: ENDEREÇO COMPLETO -->
+        <div class="cp-section">
+          <div class="cp-section-title">3. Endereço Completo para Envio</div>
+          <div class="form-row">
+            <div>
+              <label style="color:#d6cfc7;">CEP *</label>
+              <input type="text" id="cp-cep" placeholder="00000-000" maxlength="9" onblur="lookupViaCep('cp-cep','cp')" oninput="if(this.value.replace(/\D/g,'').length===8) lookupViaCep('cp-cep','cp')" />
+            </div>
+            <div style="flex:2;">
+              <label style="color:#d6cfc7;">Rua / Avenida / Logradouro *</label>
+              <input type="text" id="cp-street" placeholder="Ex: Rua Moisés Amélio" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label style="color:#d6cfc7;">Número *</label>
+              <input type="text" id="cp-number" placeholder="Ex: 120" />
+            </div>
+            <div style="flex:2;">
+              <label style="color:#d6cfc7;">Complemento (Apto, Bloco, Casa...)</label>
+              <input type="text" id="cp-complement" placeholder="Ex: Apto 202 / Casa dos fundos" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label style="color:#d6cfc7;">Bairro *</label>
+              <input type="text" id="cp-neighborhood" placeholder="Seu bairro" />
+            </div>
+            <div>
+              <label style="color:#d6cfc7;">Cidade *</label>
+              <input type="text" id="cp-city" placeholder="Sua cidade" />
+            </div>
+            <div style="max-width:90px;">
+              <label style="color:#d6cfc7;">UF *</label>
+              <input type="text" id="cp-uf" maxlength="2" placeholder="RJ" style="text-transform:uppercase;" />
+            </div>
+          </div>
+          <div style="margin-bottom:0;">
+            <label style="color:#d6cfc7;">Ponto de Referência (Opcional)</label>
+            <input type="text" id="cp-reference" placeholder="Ex: Próximo à praça / portão verde" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;font-size:14px;" onclick="submitClientPortalForm(${isPreview})">
+          ✅ Finalizar Cadastro &amp; Gerar Envio p/ Cruzzata
+        </button>
+      `;
+    }
+
+    function selectCpChoice(field, val, btnEl) {
+      cpState[field] = val;
+      const parent = btnEl.parentElement;
+      parent.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      if (field === 'deckSize') {
+        const customInput = document.getElementById('cp-size-custom');
+        if (customInput) customInput.value = '';
+      }
+    }
+
+    function submitClientPortalForm(isPreview) {
+      const payload = {
+        name: document.getElementById('cp-name').value.trim(),
+        insta: document.getElementById('cp-insta').value.trim(),
+        phone: document.getElementById('cp-phone').value.trim(),
+        birthday: document.getElementById('cp-bday').value,
+        cpf: document.getElementById('cp-cpf').value.trim(),
+        deckHeight: cpState.deckHeight,
+        deckSize: (document.getElementById('cp-size-custom').value.trim() || cpState.deckSize),
+        handedness: cpState.handedness,
+        favColors: document.getElementById('cp-colors').value.trim(),
+        shape: document.getElementById('cp-shape').value.trim(),
+        cep: document.getElementById('cp-cep').value.trim(),
+        street: document.getElementById('cp-street').value.trim(),
+        number: document.getElementById('cp-number').value.trim(),
+        complement: document.getElementById('cp-complement').value.trim(),
+        neighborhood: document.getElementById('cp-neighborhood').value.trim(),
+        city: document.getElementById('cp-city').value.trim(),
+        uf: document.getElementById('cp-uf').value.trim().toUpperCase(),
+        reference: document.getElementById('cp-reference').value.trim(),
+        submittedAt: new Date().toISOString()
+      };
+
+      if (!payload.name) return alert('Por favor, preencha seu nome completo.');
+      if (!payload.street || !payload.city) return alert('Por favor, preencha pelo menos a Rua e a Cidade para o envio.');
+
+      // 1. Salva na fila local (se o escritório estiver neste mesmo navegador, absorve na hora)
+      try {
+        const raw = localStorage.getItem(PUBLIC_INTAKE_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        list.push(payload);
+        localStorage.setItem(PUBLIC_INTAKE_KEY, JSON.stringify(list));
+      } catch (e) {}
+
+      // 2. Gera link inteligente de importação direta no Escritório Cruzzata
+      const token = encodeUtf8B64Url(payload);
+      const importUrl = `${getBaseAppUrl()}?importar=${token}`;
+
+      const summaryLines = [
+        `*CADASTRO RIDER CRUZZATA* 🛹`,
+        `*Nome:* ${payload.name}`,
+        payload.insta ? `*Insta:* ${payload.insta}` : '',
+        payload.phone ? `*WhatsApp:* ${payload.phone}` : '',
+        payload.birthday ? `*Aniversário:* ${fmtDate(payload.birthday)}` : '',
+        payload.cpf ? `*CPF:* ${payload.cpf}` : '',
+        ``,
+        `*SETUP PREFERIDO:*`,
+        `• Deck: ${[payload.deckSize, payload.deckHeight].filter(Boolean).join(' · ') || 'Não informado'}`,
+        `• Base: ${payload.handedness || 'Não informado'}`,
+        payload.favColors ? `• Cores: ${payload.favColors}` : '',
+        payload.shape ? `• Shape/Role: ${payload.shape}` : '',
+        ``,
+        `*ENDEREÇO DE ENVIO:*`,
+        `${payload.street}, ${payload.number || 'S/N'}${payload.complement ? ' - ' + payload.complement : ''}`,
+        `${payload.neighborhood} - ${payload.city}/${payload.uf} - CEP ${payload.cep}`,
+        payload.reference ? `Ref: ${payload.reference}` : '',
+        ``,
+        `📥 *Salvar direto no Escritório Cruzzata:*`,
+        importUrl
+      ].filter(Boolean).join('\n');
+
+      const meta = getVaultMeta();
+      const wppNum = meta && meta.cruzzataWhatsapp ? meta.cruzzataWhatsapp : '';
+      const waUrl = wppNum
+        ? `https://wa.me/${wppNum}?text=${encodeURIComponent(summaryLines)}`
+        : `https://wa.me/?text=${encodeURIComponent(summaryLines)}`;
+
+      document.getElementById('client-portal-body').innerHTML = `
+        <div style="text-align:center;padding:10px 0 16px;">
+          <div style="font-size:42px;margin-bottom:8px;">🛹✅</div>
+          <h2 style="font-size:20px;font-weight:800;color:#ffffff;">Cadastro Pronto, ${payload.name.split(' ')[0]}!</h2>
+          <p style="font-size:13px;color:#a69c92;margin-top:4px;">
+            Agora clique no botão verde abaixo para enviar seus dados e o link de importação direto no WhatsApp da Cruzzata.
+          </p>
+        </div>
+
+        <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;font-size:14px;text-decoration:none;margin-bottom:10px;">
+          📲 Enviar no WhatsApp da Cruzzata
+        </a>
+
+        <button class="btn" style="width:100%;justify-content:center;background:#15120f;color:#d6cfc7;border-color:#3a3028;margin-bottom:14px;" onclick="copyGeneratedSummary()">
+          📋 Copiar Resumo &amp; Link
+        </button>
+
+        <div style="background:#15120f;border:1px solid #2e261f;border-radius:10px;padding:12px;font-size:12px;color:#a69c92;white-space:pre-wrap;max-height:210px;overflow-y:auto;" id="cp-summary-preview">${summaryLines}</div>
+
+        ${isPreview ? `
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px;" onclick="exitClientPortalPreview()">
+            ← Voltar ao Escritório Cruzzata
+          </button>
+        ` : ''}
+      `;
+    }
+
+    function copyGeneratedSummary() {
+      const txt = document.getElementById('cp-summary-preview')?.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Resumo e link copiados!'));
+      }
+    }
+
+    function openImportClientLinkModal() {
+      document.getElementById('modal-content').innerHTML = `
+        <div class="modal-head">
+          <h3>📥 Importar Cadastro Enviado pelo Cliente</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
+          Cole abaixo a mensagem inteira que o cliente mandou no WhatsApp ou apenas o link com <code>importar=...</code>. O sistema extrai os dados e salva na ficha do cliente automaticamente.
+        </p>
+        <div style="margin-bottom:14px;">
+          <label>Mensagem ou Link do Cliente</label>
+          <textarea rows="5" id="imp-client-raw" placeholder="Cole aqui o texto ou link recebido no WhatsApp..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn" onclick="closeModal()">Cancelar</button>
+          <button class="btn btn-primary" onclick="processManualClientImport()">Salvar no Perfil do Cliente</button>
+        </div>
+      `;
+      openModal();
+    }
+
+    async function processManualClientImport() {
+      const raw = document.getElementById('imp-client-raw').value.trim();
+      if (!raw) return;
+      const match = raw.match(/importar=([A-Za-z0-9\-_=%]+)/);
+      if (!match) {
+        return alert('Não encontrei o código de importação (importar=...) no texto colado.');
+      }
+      try {
+        const decoded = decodeUtf8B64Url(decodeURIComponent(match[1]));
+        if (upsertClientFromIntake(decoded)) {
+          await saveState();
+          closeModal();
+          renderCurrentTab();
+          showToast(`Cadastro de ${decoded.name} salvo com sucesso!`);
+        }
+      } catch (e) {
+        alert('Não foi possível ler os dados deste link.');
+      }
+    }
+
+    // LISTAGEM E FICHA DE CLIENTES NO ESCRITÓRIO
     function setClientFilter(f) {
       clientFilter = f;
       document.getElementById('cli-filter-all').classList.toggle('active', f === 'all');
@@ -3219,12 +3917,12 @@
         emptyEl.innerHTML = renderEmptyGuideHTML({
           tag: 'Comunidade & Relacionamento Cruzzata',
           title: 'Nenhum cliente cadastrado ainda',
-          desc: 'Cadastre os riders e clientes da Cruzzata para acompanhar quanto cada pessoa já investiu na marca, quantos pedidos fez e guardar detalhes que criam conexão real.',
+          desc: 'Cadastre manualmente ou envie o Link de Cadastro para o próprio cliente preencher no celular e já trazer tudo pronto para o seu escritório.',
           items: [
-            'Nome, @Instagram, WhatsApp, cidade e data de aniversário (o sistema avisa no mês do aniversário)',
-            'Preferências técnicas: largura do deck (32mm, 33.5mm, 34mm), shape, concave, cores e estilo de role',
-            'Controle de brindes já enviados (para nunca repetir adesivo ou miniatura) e ideia de próximo mimo',
-            'Histórico automático de valor total gasto, quantidade de pedidos e ticket médio'
+            'Nome completo, @Instagram, WhatsApp, CPF (opcional) e data de aniversário',
+            'Preferências técnicas: largura do deck (32mm, 33.5mm, 34mm...), altura (Low, Mid ou High), cores e se é destro(a) ou canhoto(a)',
+            'Endereço completo de envio (CEP, Rua, Número, Complemento, Bairro, Cidade/UF e Referência) com botão para copiar etiqueta',
+            'Controle de brindes já enviados e histórico automático de valor total gasto e pedidos feitos'
           ],
           btnLabel: '+ Cadastrar Primeiro Cliente',
           action: 'openClientModal()'
@@ -3245,17 +3943,19 @@
         list.sort((a, b) => b.metrics.totalSpent - a.metrics.totalSpent);
       }
 
-      list = list.filter(c => `${c.name} ${c.insta} ${c.city} ${c.deckSize} ${c.favColors} ${c.style}`.toLowerCase().includes(q));
+      list = list.filter(c => `${c.name} ${c.insta} ${c.city} ${c.street} ${c.deckSize} ${c.deckHeight} ${c.handedness} ${c.favColors} ${c.shape}`.toLowerCase().includes(q));
 
       document.getElementById('clients-grid').innerHTML = list.map(c => {
         const isBdayMonth = c.birthday && Number(c.birthday.split('-')[1]) === curMonth;
         const m = c.metrics;
+        const oneLineAddr = formatClientAddressOneLine(c);
+
         return `
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
               <div>
                 <h3 style="font-size:16px;">${c.name}</h3>
-                <div style="font-size:12px;color:var(--cz-green-light);font-weight:600;">${c.insta || 'Sem @'} · ${c.city || ''}</div>
+                <div style="font-size:12px;color:var(--cz-green-light);font-weight:600;">${c.insta || 'Sem @'} ${c.phone ? '· ' + c.phone : ''}</div>
               </div>
               <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
                 ${isBdayMonth ? '<span class="badge badge-green">🎂 Aniversariante!</span>' : ''}
@@ -3280,12 +3980,21 @@
 
             <div class="pref-tags">
               ${c.deckSize ? `<span class="badge badge-neutral">🛹 ${c.deckSize}</span>` : ''}
-              ${c.shape ? `<span class="badge badge-neutral">Shape: ${c.shape}</span>` : ''}
-              ${c.concave ? `<span class="badge badge-neutral">Concave: ${c.concave}</span>` : ''}
+              ${c.deckHeight ? `<span class="badge badge-neutral">📐 Deck ${c.deckHeight}</span>` : ''}
+              ${c.handedness ? `<span class="badge badge-amber">✋ ${c.handedness}</span>` : ''}
               ${c.favColors ? `<span class="badge badge-blue">🎨 ${c.favColors}</span>` : ''}
+              ${c.shape ? `<span class="badge badge-neutral">${c.shape}</span>` : ''}
             </div>
 
-            ${c.style ? `<div style="font-size:12px;color:var(--text-muted);margin-top:4px;"><strong>Role:</strong> ${c.style}</div>` : ''}
+            <div class="addr-box">
+              <div class="addr-box-head">
+                <strong style="color:var(--text-main);">📦 Endereço de Envio</strong>
+                ${oneLineAddr ? `<button class="btn btn-sm" style="padding:2px 7px;font-size:11px;" onclick="copyShippingLabel('${c.id}')">📋 Copiar Etiqueta</button>` : ''}
+              </div>
+              ${oneLineAddr
+                ? `<div>${oneLineAddr}${c.reference ? ` · Ref: ${c.reference}` : ''}${c.cpf ? ` · CPF: ${c.cpf}` : ''}</div>`
+                : `<div style="color:var(--text-soft);">Endereço ainda não cadastrado.</div>`}
+            </div>
 
             <div class="gift-box">
               <div><strong>🎁 Brindes já enviados:</strong> ${c.giftHistory || 'Nenhum registrado ainda'}</div>
@@ -3346,25 +4055,67 @@
           <button class="btn btn-sm" onclick="closeModal()">✕</button>
         </div>
         <div class="form-row">
-          <div style="flex:2;"><label>Nome Completo / Apelido</label><input type="text" id="mc-name" value="${c ? c.name : ''}" /></div>
+          <div style="flex:2;"><label>Nome Completo (Destinatário)</label><input type="text" id="mc-name" value="${c ? c.name : ''}" /></div>
           <div><label>@Instagram</label><input type="text" id="mc-insta" value="${c ? c.insta : ''}" placeholder="@..." /></div>
         </div>
         <div class="form-row">
           <div><label>WhatsApp / Contato</label><input type="text" id="mc-phone" value="${c ? c.phone : ''}" /></div>
-          <div><label>Cidade / Bairro</label><input type="text" id="mc-city" value="${c ? c.city : 'Nova Friburgo - RJ'}" /></div>
           <div><label>Data de Aniversário</label><input type="date" id="mc-bday" value="${c ? c.birthday : ''}" /></div>
+          <div><label>CPF (Opcional p/ Envio)</label><input type="text" id="mc-cpf" value="${c ? (c.cpf || '') : ''}" placeholder="000.000.000-00" /></div>
         </div>
 
         <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:12px;">
-          <strong style="font-size:12px;color:var(--cz-green-light);display:block;margin-bottom:8px;">🛹 Preferências de Setup &amp; Estilo (Para Personalizar Atendimento)</strong>
+          <strong style="font-size:12px;color:var(--cz-green-light);display:block;margin-bottom:8px;">🛹 Preferências de Setup &amp; Estilo</strong>
           <div class="form-row">
-            <div><label>Largura Deck Preferida</label><input type="text" id="mc-size" value="${c ? c.deckSize : ''}" placeholder="Ex: 32mm, 33.5mm, 34mm" /></div>
-            <div><label>Shape / Mold Favorito</label><input type="text" id="mc-shape" value="${c ? c.shape : ''}" placeholder="Street, Boxy, Cruiser..." /></div>
-            <div><label>Concave</label><input type="text" id="mc-concave" value="${c ? c.concave : ''}" placeholder="Baixo, Médio, Alto" /></div>
+            <div>
+              <label>Altura do Deck</label>
+              <select id="mc-height">
+                <option value="">-- Selecione --</option>
+                ${['Low', 'Mid', 'High'].map(h => `<option value="${h}" ${c && c.deckHeight === h ? 'selected' : ''}>${h}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label>Largura Deck Preferida</label>
+              <input type="text" id="mc-size" value="${c ? c.deckSize : ''}" placeholder="Ex: 32mm, 33.5mm, 34mm" />
+            </div>
+            <div>
+              <label>Destro ou Canhoto</label>
+              <select id="mc-hand">
+                <option value="">-- Selecione --</option>
+                ${['Destro(a)', 'Canhoto(a)'].map(hd => `<option value="${hd}" ${c && c.handedness === hd ? 'selected' : ''}>${hd}</option>`).join('')}
+              </select>
+            </div>
           </div>
           <div class="form-row" style="margin-bottom:0;">
             <div><label>Cores Favoritas</label><input type="text" id="mc-colors" value="${c ? c.favColors : ''}" placeholder="Verde, preto, madeira..." /></div>
-            <div><label>Estilo de Role / Obstáculos</label><input type="text" id="mc-style" value="${c ? c.style : ''}" placeholder="Corrimão, plaza, transição..." /></div>
+            <div><label>Shape / Estilo de Role</label><input type="text" id="mc-shape" value="${c ? c.shape : ''}" placeholder="Street, Boxy, corrimão, plaza..." /></div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:12px;">
+          <strong style="font-size:12px;color:var(--cz-green-light);display:block;margin-bottom:8px;">📦 Endereço Completo para Envio</strong>
+          <div class="form-row">
+            <div>
+              <label>CEP</label>
+              <input type="text" id="mc-cep" value="${c ? (c.cep || '') : ''}" placeholder="00000-000" onblur="lookupViaCep('mc-cep','mc')" oninput="if(this.value.replace(/\D/g,'').length===8) lookupViaCep('mc-cep','mc')" />
+            </div>
+            <div style="flex:2;">
+              <label>Rua / Avenida / Logradouro</label>
+              <input type="text" id="mc-street" value="${c ? (c.street || '') : ''}" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div><label>Número</label><input type="text" id="mc-number" value="${c ? (c.number || '') : ''}" /></div>
+            <div style="flex:2;"><label>Complemento (Apto, Bloco, Casa)</label><input type="text" id="mc-complement" value="${c ? (c.complement || '') : ''}" /></div>
+          </div>
+          <div class="form-row">
+            <div><label>Bairro</label><input type="text" id="mc-neighborhood" value="${c ? (c.neighborhood || '') : ''}" /></div>
+            <div><label>Cidade</label><input type="text" id="mc-city" value="${c ? (c.city || '') : ''}" /></div>
+            <div style="max-width:85px;"><label>UF</label><input type="text" id="mc-uf" maxlength="2" value="${c ? (c.uf || '') : ''}" style="text-transform:uppercase;" /></div>
+          </div>
+          <div style="margin-bottom:0;">
+            <label>Ponto de Referência</label>
+            <input type="text" id="mc-reference" value="${c ? (c.reference || '') : ''}" />
           </div>
         </div>
 
@@ -3391,7 +4142,7 @@
       openModal();
     }
 
-    function saveClient(editId) {
+    async function saveClient(editId) {
       const name = document.getElementById('mc-name').value.trim();
       if (!name) return alert('Informe o nome do cliente.');
       const obj = {
@@ -3399,13 +4150,21 @@
         name,
         insta: document.getElementById('mc-insta').value.trim(),
         phone: document.getElementById('mc-phone').value.trim(),
-        city: document.getElementById('mc-city').value.trim(),
         birthday: document.getElementById('mc-bday').value,
+        cpf: document.getElementById('mc-cpf').value.trim(),
+        deckHeight: document.getElementById('mc-height').value,
         deckSize: document.getElementById('mc-size').value.trim(),
-        shape: document.getElementById('mc-shape').value.trim(),
-        concave: document.getElementById('mc-concave').value.trim(),
+        handedness: document.getElementById('mc-hand').value,
         favColors: document.getElementById('mc-colors').value.trim(),
-        style: document.getElementById('mc-style').value.trim(),
+        shape: document.getElementById('mc-shape').value.trim(),
+        cep: document.getElementById('mc-cep').value.trim(),
+        street: document.getElementById('mc-street').value.trim(),
+        number: document.getElementById('mc-number').value.trim(),
+        complement: document.getElementById('mc-complement').value.trim(),
+        neighborhood: document.getElementById('mc-neighborhood').value.trim(),
+        city: document.getElementById('mc-city').value.trim(),
+        uf: document.getElementById('mc-uf').value.trim().toUpperCase(),
+        reference: document.getElementById('mc-reference').value.trim(),
         giftHistory: document.getElementById('mc-gifts').value.trim(),
         nextGiftIdea: document.getElementById('mc-nextgift').value.trim(),
         legacyOrders: Number(document.getElementById('mc-leg-ord').value || 0),
@@ -3418,7 +4177,7 @@
       } else {
         state.clients.unshift(obj);
       }
-      saveState();
+      await saveState();
       closeModal();
       renderCurrentTab();
       showToast('Ficha do cliente salva!');
@@ -4042,8 +4801,18 @@
       openModal();
     }
 
-    // Boot com verificação de sessão e tela de login
-    tryRestoreActiveTabSession();
+    // Boot: verifica se é link público do cliente (?cadastro) ou importação (?importar)
+    (function bootOffice() {
+      const searchParams = new URLSearchParams(window.location.search);
+      const hash = window.location.hash || '';
+      const isClientPortal = searchParams.has('cadastro') || searchParams.has('cliente') || hash === '#cadastro' || hash === '#cliente';
+      if (isClientPortal) {
+        renderClientPortal(false);
+        return;
+      }
+      checkUrlForClientIntake();
+      tryRestoreActiveTabSession();
+    })();
   </script>
 </body>
 </html>
