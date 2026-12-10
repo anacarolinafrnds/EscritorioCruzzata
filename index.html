@@ -1385,7 +1385,7 @@
     <section id="sec-clients" class="section">
       <div class="card no-print" style="margin-bottom:16px;background:var(--bg-card-alt);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;">
         <div>
-          <strong style="font-size:13.5px;color:var(--cz-green-light);">📲 Autoatendimento do Cliente (Link para WhatsApp)</strong>
+          <strong style="font-size:13.5px;color:var(--cz-green-light);">📲 Link de Cadastro do Cliente</strong>
           <div style="font-size:12px;color:var(--text-muted);">
             Envie o link para o cliente preencher setup (Low/Mid/High, largura, destro/canhoto, cores) e endereço completo de envio.
           </div>
@@ -1393,8 +1393,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:7px;">
           <button class="btn btn-primary btn-sm" onclick="copyClientPortalLink()">🔗 Copiar Link p/ Cliente</button>
           <button class="btn btn-sm" onclick="openClientPortalPreview()">👁️ Ver Formulário</button>
-          <button class="btn btn-sm" onclick="openImportClientLinkModal()">📥 Importar Resposta</button>
-          <button class="btn btn-sm" onclick="openSecurityModal()">📱 WhatsApp Cruzzata</button>
+          <button class="btn btn-sm" onclick="openImportClientLinkModal()">📥 Colar Dados do Cliente</button>
         </div>
       </div>
 
@@ -2001,10 +2000,6 @@
 
           <div class="form-row">
             <div>
-              <label>WhatsApp da Cruzzata (p/ Link do Cliente)</label>
-              <input type="text" id="sec-wpp" value="${meta.cruzzataWhatsapp || ''}" placeholder="Ex: 5522999999999 (com DDD)" />
-            </div>
-            <div>
               <label>Dica de Lembrete de Senha</label>
               <input type="text" id="sec-hint" value="${meta.hint || ''}" />
             </div>
@@ -2034,7 +2029,6 @@
       const newCarol = document.getElementById('sec-pass-carol').value;
       const newBruno = document.getElementById('sec-pass-bruno').value;
       const hint = document.getElementById('sec-hint').value.trim();
-      const cruzzataWhatsapp = document.getElementById('sec-wpp').value.replace(/\D/g, '');
       const autoLockMinutes = Number(document.getElementById('sec-autolock').value || 0);
 
       if (newCarol && newCarol.length < 4) return alert('A senha da Carol precisa ter pelo menos 4 caracteres.');
@@ -2047,7 +2041,6 @@
         meta.users.bruno = await wrapDEKForUser(activeDek, newBruno);
       }
       meta.hint = hint;
-      meta.cruzzataWhatsapp = cruzzataWhatsapp;
       meta.autoLockMinutes = autoLockMinutes;
       localStorage.setItem(VAULT_META_KEY, JSON.stringify(meta));
       resetInactivityTimer();
@@ -3811,7 +3804,7 @@
         <div class="cp-error-banner" id="cp-error-bottom"></div>
 
         <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:14.5px;" onclick="submitClientPortalForm(${isPreview})">
-          ✅ Finalizar Cadastro &amp; Gerar Envio p/ Cruzzata
+          ✅ Finalizar Cadastro
         </button>
       `;
     }
@@ -3878,7 +3871,7 @@
           return showCpValidationError('Preencha a Cidade do endereço de envio.', 'cp-city');
         }
 
-        // 1. Salva na fila local (se o escritório estiver neste mesmo navegador, absorve na hora)
+        // Salva no armazenamento local (quando aberto no navegador do escritório, entra direto no perfil do cliente)
         try {
           const raw = localStorage.getItem(PUBLIC_INTAKE_KEY);
           const list = raw ? JSON.parse(raw) : [];
@@ -3886,10 +3879,7 @@
           localStorage.setItem(PUBLIC_INTAKE_KEY, JSON.stringify(list));
         } catch (e) {}
 
-        // 2. Gera link inteligente de importação direta no Escritório Cruzzata
-        const token = encodeUtf8B64Url(payload);
-        const importUrl = `${getBaseAppUrl()}?importar=${token}`;
-
+        // Resumo limpo sem nenhum link no final
         const summaryLines = [
           `*CADASTRO RIDER CRUZZATA* 🛹`,
           `*Nome:* ${payload.name}`,
@@ -3907,49 +3897,35 @@
           `*ENDEREÇO DE ENVIO:*`,
           `${payload.street}, ${payload.number || 'S/N'}${payload.complement ? ' - ' + payload.complement : ''}`,
           `${payload.neighborhood ? payload.neighborhood + ' - ' : ''}${payload.city}${payload.uf ? '/' + payload.uf : ''}${payload.cep ? ' - CEP ' + payload.cep : ''}`,
-          payload.reference ? `Ref: ${payload.reference}` : '',
-          ``,
-          `📥 *Salvar direto no Escritório Cruzzata:*`,
-          importUrl
+          payload.reference ? `Ref: ${payload.reference}` : ''
         ].filter(Boolean).join('\n');
 
-        const meta = getVaultMeta();
-        const wppNum = meta && meta.cruzzataWhatsapp ? meta.cruzzataWhatsapp : '';
-        const waUrl = wppNum
-          ? `https://wa.me/${wppNum}?text=${encodeURIComponent(summaryLines)}`
-          : `https://wa.me/?text=${encodeURIComponent(summaryLines)}`;
-
-        lastGeneratedWaUrl = waUrl;
         lastGeneratedSummary = summaryLines;
+        const firstName = payload.name.split(' ')[0];
+        const safeFirstName = firstName.replace(/'/g, "\\'");
 
         document.getElementById('client-portal-body').innerHTML = `
           <div style="text-align:center;padding:10px 0 16px;">
             <div style="font-size:44px;margin-bottom:8px;">🛹✅</div>
-            <h2 style="font-size:20px;font-weight:800;color:#ffffff;">Cadastro Pronto, ${payload.name.split(' ')[0]}!</h2>
+            <h2 style="font-size:20px;font-weight:800;color:#ffffff;">Cadastro Pronto, ${firstName}!</h2>
             <p style="font-size:13px;color:#a69c92;margin-top:5px;">
-              Toque no botão verde abaixo para enviar seus dados e o link de importação direto no WhatsApp da Cruzzata.
+              Confira seus dados abaixo e clique em <strong>Finalizar</strong> para concluir.
             </p>
           </div>
 
-          <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:14.5px;margin-bottom:10px;" onclick="openWhatsAppWithSummary()">
-            📲 Enviar no WhatsApp da Cruzzata
+          <div style="background:#15120f;border:1px solid #2e261f;border-radius:10px;padding:13px;font-size:12.5px;color:#d6cfc7;white-space:pre-wrap;margin-bottom:14px;user-select:all;" id="cp-summary-preview">${summaryLines}</div>
+
+          <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;font-size:14.5px;margin-bottom:10px;" onclick="finishClientPortal(${isPreview}, '${safeFirstName}')">
+            ✅ Finalizar
           </button>
 
-          <button type="button" id="cp-copy-btn" class="btn" style="width:100%;justify-content:center;background:#15120f;color:#d6cfc7;border-color:#3a3028;margin-bottom:14px;padding:11px;" onclick="copyGeneratedSummary()">
-            📋 Copiar Resumo &amp; Link
+          <button type="button" id="cp-copy-btn" class="btn" style="width:100%;justify-content:center;background:#15120f;color:#d6cfc7;border-color:#3a3028;margin-bottom:10px;padding:11px;" onclick="copyGeneratedSummary()">
+            📋 Copiar Meus Dados
           </button>
 
-          <div style="background:#15120f;border:1px solid #2e261f;border-radius:10px;padding:12px;font-size:12px;color:#a69c92;white-space:pre-wrap;max-height:220px;overflow-y:auto;user-select:all;" id="cp-summary-preview">${summaryLines}</div>
-
-          ${isPreview ? `
-            <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px;" onclick="exitClientPortalPreview()">
-              ← Voltar ao Escritório Cruzzata
-            </button>
-          ` : `
-            <button type="button" class="btn btn-sm" style="width:100%;justify-content:center;margin-top:12px;background:transparent;color:#8b7e73;border-color:#2e261f;" onclick="renderClientPortal(false)">
-              Editar / Preencher Novamente
-            </button>
-          `}
+          <button type="button" class="btn btn-sm" style="width:100%;justify-content:center;background:transparent;color:#8b7e73;border-color:#2e261f;" onclick="renderClientPortal(${isPreview})">
+            ✏️ Editar Dados
+          </button>
         `;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } catch (err) {
@@ -3957,10 +3933,24 @@
       }
     }
 
-    function openWhatsAppWithSummary() {
-      if (!lastGeneratedWaUrl) return;
-      copyGeneratedSummary(true);
-      window.location.href = lastGeneratedWaUrl;
+    function finishClientPortal(isPreview, firstName) {
+      if (isPreview) {
+        exitClientPortalPreview();
+        return;
+      }
+      document.getElementById('client-portal-body').innerHTML = `
+        <div style="text-align:center;padding:24px 10px;">
+          <div style="font-size:48px;margin-bottom:10px;">🎉🛹</div>
+          <h2 style="font-size:21px;font-weight:800;color:#ffffff;">Cadastro Finalizado!</h2>
+          <p style="font-size:13.5px;color:#a69c92;margin-top:6px;line-height:1.5;">
+            Valeu, <strong style="color:#ffffff;">${firstName || 'rider'}</strong>! Seus dados de setup e envio foram registrados com sucesso. Já pode fechar esta página.
+          </p>
+          <button type="button" id="cp-copy-btn" class="btn" style="width:100%;justify-content:center;background:#15120f;color:#d6cfc7;border-color:#3a3028;margin-top:18px;padding:11px;" onclick="copyGeneratedSummary()">
+            📋 Copiar Meus Dados
+          </button>
+        </div>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function copyGeneratedSummary(silent = false) {
@@ -3968,8 +3958,8 @@
       const btn = document.getElementById('cp-copy-btn');
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(() => {
-          if (btn) btn.textContent = '✅ Resumo & Link Copiados!';
-          if (!silent) showToast('Resumo e link copiados!');
+          if (btn) btn.textContent = '✅ Dados Copiados!';
+          if (!silent) showToast('Dados copiados!');
         }).catch(() => {
           fallbackCopyText(txt, btn, silent);
         });
@@ -3987,8 +3977,8 @@
       ta.select();
       try {
         document.execCommand('copy');
-        if (btn) btn.textContent = '✅ Resumo & Link Copiados!';
-        if (!silent) showToast('Resumo e link copiados!');
+        if (btn) btn.textContent = '✅ Dados Copiados!';
+        if (!silent) showToast('Dados copiados!');
       } catch (e) {}
       document.body.removeChild(ta);
     }
@@ -3996,15 +3986,15 @@
     function openImportClientLinkModal() {
       document.getElementById('modal-content').innerHTML = `
         <div class="modal-head">
-          <h3>📥 Importar Cadastro Enviado pelo Cliente</h3>
+          <h3>📥 Colar Dados Enviados pelo Cliente</h3>
           <button class="btn btn-sm" onclick="closeModal()">✕</button>
         </div>
         <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">
-          Cole abaixo a mensagem inteira que o cliente mandou no WhatsApp ou apenas o link com <code>importar=...</code>. O sistema extrai os dados e salva na ficha do cliente automaticamente.
+          Cole abaixo o resumo copiado pelo cliente (ou qualquer link antigo de importação). O sistema extrai nome, setup e endereço e salva automaticamente na ficha do cliente.
         </p>
         <div style="margin-bottom:14px;">
-          <label>Mensagem ou Link do Cliente</label>
-          <textarea rows="5" id="imp-client-raw" placeholder="Cole aqui o texto ou link recebido no WhatsApp..."></textarea>
+          <label>Texto com os Dados do Cliente</label>
+          <textarea rows="6" id="imp-client-raw" placeholder="Cole aqui os dados do cliente..."></textarea>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
           <button class="btn" onclick="closeModal()">Cancelar</button>
@@ -4014,23 +4004,104 @@
       openModal();
     }
 
+    function parseClientSummaryText(raw) {
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const getVal = (prefixRegex) => {
+        const line = lines.find(l => prefixRegex.test(l));
+        return line ? line.replace(prefixRegex, '').trim() : '';
+      };
+
+      const name = getVal(/^\*?Nome:\*?\s*/i);
+      if (!name) return null;
+
+      const insta = getVal(/^\*?Insta:\*?\s*/i);
+      const phone = getVal(/^\*?WhatsApp:\*?\s*/i);
+      const cpf = getVal(/^\*?CPF:\*?\s*/i);
+      const bdayRaw = getVal(/^\*?Anivers[aá]rio:\*?\s*/i);
+      let birthday = '';
+      const bdayMatch = bdayRaw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (bdayMatch) birthday = `${bdayMatch[3]}-${bdayMatch[2]}-${bdayMatch[1]}`;
+
+      const deckLine = getVal(/^[•\-*]?\s*Deck:\s*/i);
+      let deckSize = '';
+      let deckHeight = '';
+      if (deckLine && deckLine !== 'Não informado') {
+        const parts = deckLine.split('·').map(p => p.trim());
+        parts.forEach(p => {
+          if (/^(Low|Mid|High)$/i.test(p)) deckHeight = p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
+          else deckSize = p;
+        });
+      }
+
+      const baseLine = getVal(/^[•\-*]?\s*Base:\s*/i);
+      const handedness = baseLine && baseLine !== 'Não informado' ? baseLine : '';
+      const favColors = getVal(/^[•\-*]?\s*Cores:\s*/i);
+      const shape = getVal(/^[•\-*]?\s*Shape\/Role:\s*/i);
+
+      let street = '', number = '', complement = '', neighborhood = '', city = '', uf = '', cep = '', reference = '';
+      const addrIdx = lines.findIndex(l => /ENDERE[CÇ]O DE ENVIO/i.test(l));
+      if (addrIdx >= 0) {
+        const addrLine1 = lines[addrIdx + 1] || '';
+        const addrLine2 = lines[addrIdx + 2] || '';
+        const refLine = lines.find((l, i) => i > addrIdx && /^Ref:\s*/i.test(l)) || '';
+
+        if (addrLine1 && !/^Ref:/i.test(addrLine1)) {
+          const [mainPart, compPart] = addrLine1.split(' - ');
+          if (compPart) complement = compPart.trim();
+          const commaIdx = mainPart.lastIndexOf(',');
+          if (commaIdx >= 0) {
+            street = mainPart.slice(0, commaIdx).trim();
+            const numCandidate = mainPart.slice(commaIdx + 1).trim();
+            number = numCandidate === 'S/N' ? '' : numCandidate;
+          } else {
+            street = mainPart.trim();
+          }
+        }
+        if (addrLine2 && !/^Ref:/i.test(addrLine2)) {
+          const cepMatch = addrLine2.match(/CEP\s*([\d\-]+)/i);
+          if (cepMatch) cep = cepMatch[1].trim();
+          const withoutCep = addrLine2.replace(/\s*-?\s*CEP\s*[\d\-]+/i, '').trim();
+          const dashParts = withoutCep.split(' - ');
+          const cityUfPart = dashParts.pop() || '';
+          if (dashParts.length > 0) neighborhood = dashParts.join(' - ').trim();
+          const [cName, cUf] = cityUfPart.split('/');
+          city = (cName || '').trim();
+          uf = (cUf || '').trim();
+        }
+        if (refLine) reference = refLine.replace(/^Ref:\s*/i, '').trim();
+      }
+
+      return {
+        name, insta, phone, birthday, cpf,
+        deckHeight, deckSize, handedness, favColors, shape,
+        cep, street, number, complement, neighborhood, city, uf, reference
+      };
+    }
+
     async function processManualClientImport() {
       const raw = document.getElementById('imp-client-raw').value.trim();
       if (!raw) return;
+
+      // Suporta tanto o resumo limpo quanto eventuais links antigos com ?importar=
       const match = raw.match(/importar=([A-Za-z0-9\-_=%]+)/);
-      if (!match) {
-        return alert('Não encontrei o código de importação (importar=...) no texto colado.');
+      let decoded = null;
+      if (match) {
+        try {
+          decoded = decodeUtf8B64Url(decodeURIComponent(match[1]));
+        } catch (e) {}
       }
-      try {
-        const decoded = decodeUtf8B64Url(decodeURIComponent(match[1]));
-        if (upsertClientFromIntake(decoded)) {
-          await saveState();
-          closeModal();
-          renderCurrentTab();
-          showToast(`Cadastro de ${decoded.name} salvo com sucesso!`);
-        }
-      } catch (e) {
-        alert('Não foi possível ler os dados deste link.');
+      if (!decoded) {
+        decoded = parseClientSummaryText(raw);
+      }
+      if (!decoded || !decoded.name) {
+        return alert('Não foi possível identificar os dados do cliente no texto colado.');
+      }
+
+      if (upsertClientFromIntake(decoded)) {
+        await saveState();
+        closeModal();
+        renderCurrentTab();
+        showToast(`Cadastro de ${decoded.name} salvo com sucesso!`);
       }
     }
 
