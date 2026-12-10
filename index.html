@@ -1392,8 +1392,10 @@
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:7px;">
           <button class="btn btn-primary btn-sm" onclick="copyClientPortalLink()">🔗 Copiar Link p/ Cliente</button>
+          <button class="btn btn-sm" onclick="syncClientsFromCloudIntake(false)">🔄 Buscar Novos Envios</button>
+          <button class="btn btn-sm" onclick="openAppsScriptSetupModal()">☁️ Configurar Apps Script</button>
           <button class="btn btn-sm" onclick="openClientPortalPreview()">👁️ Ver Formulário</button>
-          <button class="btn btn-sm" onclick="openImportClientLinkModal()">📥 Colar Dados do Cliente</button>
+          <button class="btn btn-sm" onclick="openImportClientLinkModal()">📥 Colar Dados</button>
         </div>
       </div>
 
@@ -1721,13 +1723,19 @@
       const displayUser = userKey === 'bruno' ? 'Bruno' : 'Carol';
       document.getElementById('active-user-label').textContent = `👤 Sessão: ${displayUser}`;
 
-      const importedCount = absorbPendingClientIntakes();
+      let importedCount = absorbPendingClientIntakes();
       await saveState();
       renderCurrentTab();
       resetInactivityTimer();
       if (importedCount > 0) {
         switchTab('clients');
         showToast(`🎉 ${importedCount} cadastro(s) de cliente salvo(s) automaticamente no escritório!`);
+      }
+      const cloudCount = await syncClientsFromCloudIntake(true);
+      if (cloudCount > 0) {
+        renderCurrentTab();
+        switchTab('clients');
+        showToast(`☁️ ${cloudCount} novo(s) cadastro(s) recebido(s) do link e salvos na ficha do cliente!`);
       }
     }
 
@@ -1998,6 +2006,17 @@
             </div>
           </div>
 
+          <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);">
+            <strong style="color:var(--cz-green-light);">☁️ Caixa de Entrada Automática (Google Apps Script)</strong>
+            <div style="margin-top:8px;">
+              <label>URL do Web App do Google Apps Script</label>
+              <input type="url" id="sec-gas-url" value="${meta.cloudIntakeUrl || ''}" placeholder="https://script.google.com/macros/s/.../exec" />
+              <div style="font-size:11px;color:var(--text-soft);margin-top:4px;">
+                Quando configurado, todo cliente que preencher o link envia o cadastro direto para o seu Apps Script, e o escritório puxa e salva na ficha do cliente.
+              </div>
+            </div>
+          </div>
+
           <div class="form-row">
             <div>
               <label>Dica de Lembrete de Senha</label>
@@ -2028,6 +2047,7 @@
       const meta = getVaultMeta();
       const newCarol = document.getElementById('sec-pass-carol').value;
       const newBruno = document.getElementById('sec-pass-bruno').value;
+      const cloudIntakeUrl = document.getElementById('sec-gas-url').value.trim();
       const hint = document.getElementById('sec-hint').value.trim();
       const autoLockMinutes = Number(document.getElementById('sec-autolock').value || 0);
 
@@ -2040,6 +2060,7 @@
       if (newBruno) {
         meta.users.bruno = await wrapDEKForUser(activeDek, newBruno);
       }
+      meta.cloudIntakeUrl = cloudIntakeUrl;
       meta.hint = hint;
       meta.autoLockMinutes = autoLockMinutes;
       localStorage.setItem(VAULT_META_KEY, JSON.stringify(meta));
@@ -3913,6 +3934,17 @@
           localStorage.setItem(PUBLIC_INTAKE_KEY, JSON.stringify(list));
         } catch (e) {}
 
+        // Envia automaticamente para o Google Apps Script (se configurado)
+        const metaObj = getVaultMeta();
+        if (metaObj && metaObj.cloudIntakeUrl) {
+          fetch(metaObj.cloudIntakeUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          }).catch(() => {});
+        }
+
         // Resumo limpo sem nenhum link no final
         const summaryLines = [
           `*CADASTRO RIDER CRUZZATA* 🛹`,
@@ -4016,6 +4048,146 @@
         if (!silent) showToast('Dados copiados!');
       } catch (e) {}
       document.body.removeChild(ta);
+    }
+
+    async function syncClientsFromCloudIntake(silent = false) {
+      if (!activeDek) return 0;
+      const meta = getVaultMeta();
+      const gasUrl = meta && meta.cloudIntakeUrl ? meta.cloudIntakeUrl.trim() : '';
+      if (!gasUrl) {
+        if (!silent) showToast('Configure a URL do Google Apps Script para receber respostas pelo link.');
+        return 0;
+      }
+      try {
+        const sep = gasUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${gasUrl}${sep}action=list&t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
+        let added = 0;
+        const idsToAck = [];
+        for (const item of items) {
+          const payload = item.payload || item;
+          if (payload && payload.name && upsertClientFromIntake(payload)) {
+            added++;
+            if (item.id) idsToAck.push(item.id);
+          }
+        }
+        if (added > 0) {
+          await saveState();
+        }
+        if (idsToAck.length > 0) {
+          fetch(gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'ack', ids: idsToAck })
+          }).catch(() => {});
+        }
+        if (!silent) {
+          if (added > 0) {
+            renderCurrentTab();
+            showToast(`☁️ ${added} novo(s) cadastro(s) puxado(s) e salvo(s) no escritório!`);
+          } else {
+            showToast('Nenhum cadastro novo pendente no link.');
+          }
+        }
+        return added;
+      } catch (e) {
+        if (!silent) alert('Não foi possível consultar a URL do Google Apps Script. Verifique se o Web App está publicado como "Qualquer pessoa".');
+        return 0;
+      }
+    }
+
+    function openAppsScriptSetupModal() {
+      const meta = getVaultMeta() || {};
+      const scriptCode = `const SHEET_NAME = 'CadastrosCruzzata';
+
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+    sh.appendRow(['id', 'status', 'createdAt', 'payloadJson']);
+  }
+  return sh;
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents || '{}');
+    const sh = getSheet();
+    if (body.action === 'ack' && Array.isArray(body.ids)) {
+      const rows = sh.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (body.ids.indexOf(String(rows[i][0])) >= 0) {
+          sh.getRange(i + 1, 2).setValue('importado');
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    }
+    const id = 'CAD_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    sh.appendRow([id, 'pendente', new Date().toISOString(), JSON.stringify(body)]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, id })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  const sh = getSheet();
+  const rows = sh.getDataRange().getValues();
+  const pending = [];
+  for (let i = 1; i < rows.length; i++) {
+    if (rows[i][1] === 'pendente' && rows[i][3]) {
+      try {
+        pending.push({ id: String(rows[i][0]), payload: JSON.parse(rows[i][3]) });
+      } catch (err) {}
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ items: pending })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      document.getElementById('modal-content').innerHTML = `
+        <div class="modal-head">
+          <h3>☁️ Receber Cadastros do Link no Escritório (Apps Script)</h3>
+          <button class="btn btn-sm" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
+          Para que qualquer pessoa que preencha o link no celular envie o cadastro direto para o seu escritório:
+        </p>
+        <ol style="font-size:12px;color:var(--text-main);margin-left:18px;margin-bottom:12px;display:flex;flex-direction:column;gap:5px;">
+          <li>Crie uma Planilha Google, vá em <strong>Extensões → Apps Script</strong>, cole o código abaixo e clique em <strong>Implantar → Nova implantação → App da Web</strong> (em "Quem pode acessar", escolha <strong>Qualquer pessoa</strong>).</li>
+          <li>Copie a <strong>URL do App da Web</strong> gerada e cole abaixo:</li>
+        </ol>
+        <div style="margin-bottom:12px;">
+          <label>URL do App da Web (Google Apps Script)</label>
+          <input type="url" id="gas-modal-url" value="${meta.cloudIntakeUrl || ''}" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px;">
+          <button class="btn" onclick="copyGasScriptCode()">📋 Copiar Código do Apps Script</button>
+          <button class="btn btn-primary" onclick="saveGasUrlFromModal()">Salvar URL</button>
+        </div>
+        <textarea rows="8" readonly style="font-family:var(--font-mono);font-size:11px;" id="gas-script-code">${scriptCode}</textarea>
+      `;
+      openModal();
+    }
+
+    function copyGasScriptCode() {
+      const txt = document.getElementById('gas-script-code')?.value || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('Código do Apps Script copiado!'));
+      }
+    }
+
+    function saveGasUrlFromModal() {
+      const url = (document.getElementById('gas-modal-url')?.value || '').trim();
+      const meta = getVaultMeta();
+      if (!meta) return alert('Desbloqueie o cofre primeiro.');
+      meta.cloudIntakeUrl = url;
+      localStorage.setItem(VAULT_META_KEY, JSON.stringify(meta));
+      closeModal();
+      showToast('URL do Google Apps Script salva!');
+      if (url) syncClientsFromCloudIntake(true);
     }
 
     function openImportClientLinkModal() {
