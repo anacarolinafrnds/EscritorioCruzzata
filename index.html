@@ -5905,7 +5905,7 @@
       document.getElementById('cash-kpis').innerHTML=[['Saldo anterior',t.prior],['Entradas no período',t.income],['Saídas no período',t.expense],['Saldo de caixa até a data final',t.balance]].map(([l,v])=>'<div class="card"><small>'+l+'</small><h3>'+fmtBRL(v)+'</h3></div>').join('');
       document.getElementById('cash-list').innerHTML=(state.cashEntries||[]).filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<div class="card" style="opacity:'+(x.voided?'.55':'1')+'"><strong>'+fmtDate(x.date)+' · '+opEscape(x.description)+'</strong><p>'+opEscape(x.method)+' · '+(x.type==='expense'?'Saída':'Entrada')+' · '+fmtBRL(x.amount)+(x.voided?' · ESTORNADO':'')+'</p>'+(!x.voided?'<button class="btn btn-sm" onclick="voidCashEntry(\''+x.id+'\')">Estornar</button>':'')+'</div>').join('')||'<div class="card">Nenhum movimento neste período.</div>';
     }
-    function orderActionsHTML(o){return '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px"><button class="btn btn-sm" onclick="openCashEntry(\''+o.id+'\')">Receber</button><button class="btn btn-sm" onclick="openProduction(\''+o.id+'\')" '+(o.productionBatchId||o.inventoryApplied?'disabled':'')+'>Produzir</button><button class="btn btn-sm" onclick="openOrderGift(\''+o.id+'\')">Brinde</button><button class="btn btn-sm" onclick="openOrderShipping(\''+o.id+'\')">Envio / etiqueta</button></div>';}
+    function orderActionsHTML(o){const st=o.mpPayment?.status?mpPaymentStateName(o.mpPayment.status):'';return '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px"><button class="btn btn-sm btn-primary" onclick="openOrderPayment(\''+o.id+'\')">Cobrar / Link</button><button class="btn btn-sm" onclick="openCashEntry(\''+o.id+'\')">Receber</button><button class="btn btn-sm" onclick="openProduction(\''+o.id+'\')" '+(o.productionBatchId||o.inventoryApplied?'disabled':'')+'>Produzir</button><button class="btn btn-sm" onclick="openOrderGift(\''+o.id+'\')">Brinde</button><button class="btn btn-sm" onclick="openOrderShipping(\''+o.id+'\')">Envio / etiqueta</button></div>'+(st?'<small style="display:block;color:var(--cz-green-light);margin-top:3px">MP: '+opEscape(st)+'</small>':'');}
     function reportCashRange(){
       const period=document.getElementById('rep-period').value,today=opToday(),now=new Date();
       if(period==='month')return [today.slice(0,7)+'-01',today];
@@ -6068,6 +6068,318 @@
       if(!button){button=document.createElement('button');button.id='orders-deleted-button';button.className='btn btn-sm';button.style.cssText='margin-bottom:12px';button.onclick=showDeletedOrders;document.getElementById('sec-orders').prepend(button);}
       button.textContent='Excluídos ('+state.orders.filter(o=>o.deletedAt).length+')';
     };
+
+
+    // =========================================================
+    // INTEGRACAO MERCADO PAGO (PIX, BOLETO E CARTAO ONLINE)
+    // =========================================================
+    function mpPaymentStateName(st) {
+      return ({
+        link_created: 'Link gerado (aguardando pagamento)',
+        approved: 'Aprovado',
+        pending: 'Pendente / Em analise',
+        in_process: 'Em processamento',
+        rejected: 'Recusado / Nao aprovado',
+        cancelled: 'Cancelado',
+        refunded: 'Estornado'
+      })[st] || st || 'Sem cobranca';
+    }
+
+    async function mpRequest(action, data = {}) {
+      const url = hubConfig?.url || getCloudIntakeUrl();
+      const token = hubConfig?.token || (getVaultMeta() || {}).cloudAdminToken;
+      if (!token) throw new Error('Conecte o hub com sua senha privada antes de gerar cobrancas.');
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 45000);
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, token, ...data }),
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error('O Apps Script respondeu com erro ' + res.status);
+        let payload;
+        try {
+          payload = await res.json();
+        } catch (_) {
+          throw new Error('Resposta invalida do Apps Script. Adicione Payments.gs, ligue a rota no Codigo.gs e publique uma NOVA VERSAO /exec.');
+        }
+        if (payload.protocol !== 'CRUZZATA_PAYMENTS_V1') {
+          throw new Error('Servico de pagamentos nao encontrado (CRUZZATA_PAYMENTS_V1). Verifique o Codigo.gs e publique uma nova versao.');
+        }
+        if (!payload.ok) throw new Error(payload.error || 'Falha na comunicacao com o Mercado Pago.');
+        return payload.payment || payload;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function openOrderPayment(orderId) {
+      const order = state.orders.find(x => x.id === orderId);
+      if (!order) return;
+      if (order.deletedAt || order.status === 'Cancelado') {
+        return alert('Este pedido esta cancelado ou excluido.');
+      }
+
+      const client = state.clients.find(c => c.id === order.clientId);
+      const totalOrder = Number(order.total || 0);
+      const alreadyPaid = Number(order.paid || 0);
+      const remaining = Math.max(0, Number((totalOrder - alreadyPaid).toFixed(2)));
+      const savedShipping = Number(order.shipmentDraft?.quotePrice || order.mpShippingCost || 0);
+      const existingMp = order.mpPayment || null;
+
+      opDialog(
+        'Pagamento Online · ' + order.id,
+        `
+          <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
+            <strong>Item:</strong> ${opEscape(order.item)} (${Number(order.quantity || 1)} un) ·
+            <strong>Cliente:</strong> ${opEscape(client ? client.name : (order.clientName || 'Avulso'))}
+          </p>
+          <div class="client-stats-strip" style="margin-top:0;">
+            <div class="cs-item"><span>Total do Pedido</span><strong>${fmtBRL(totalOrder)}</strong></div>
+            <div class="cs-item"><span>Ja Recebido</span><strong class="money">${fmtBRL(alreadyPaid)}</strong></div>
+            <div class="cs-item"><span>Saldo Restante</span><strong>${fmtBRL(remaining)}</strong></div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label for="mp-charge-mode">Modalidade de Cobranca</label>
+              <select id="mp-charge-mode">
+                <option value="total_shipping">Total + Frete (pronto e embalado)</option>
+                <option value="deposit_50">Sinal 50% (encomenda especial)</option>
+                <option value="remaining_balance">Saldo restante do pedido</option>
+              </select>
+            </div>
+            <div>
+              <label for="mp-shipping-val">Valor do Frete a Somar (R$)</label>
+              <input id="mp-shipping-val" type="number" min="0" step="0.01" value="${savedShipping > 0 ? savedShipping.toFixed(2) : '0.00'}" />
+            </div>
+          </div>
+
+          <div style="background:var(--bg-card-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;margin-bottom:12px;font-size:12.5px;">
+            <div style="display:flex;justify-content:space-between;">
+              <span>Valor base selecionado:</span>
+              <strong style="font-family:var(--font-mono);" id="mp-preview-base">${fmtBRL(remaining)}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px;">
+              <span>Frete somado:</span>
+              <strong style="font-family:var(--font-mono);" id="mp-preview-ship">${fmtBRL(savedShipping)}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);color:var(--cz-green-light);">
+              <span><strong>Valor final do link (Pix, Boleto ou Cartao):</strong></span>
+              <strong style="font-family:var(--font-mono);font-size:15px;" id="mp-preview-total">${fmtBRL(remaining + savedShipping)}</strong>
+            </div>
+            <div style="font-size:11px;color:var(--text-soft);margin-top:5px;">
+              * Parcelamento no cartao configurado para repasse ao cliente; demais taxas ja ficam no preco do produto.
+            </div>
+          </div>
+
+          <div id="mp-charge-result"></div>
+        `,
+        '<button class="btn btn-primary" id="mp-create-link-btn">Gerar Link de Pagamento</button>' +
+        '<button class="btn" id="mp-check-status-btn">Verificar Pagamento</button>'
+      );
+
+      const modeEl = document.getElementById('mp-charge-mode');
+      const shipEl = document.getElementById('mp-shipping-val');
+      if (existingMp?.mode && Array.from(modeEl.options).some(o => o.value === existingMp.mode)) {
+        modeEl.value = existingMp.mode;
+      }
+
+      const computeChargeAmount = () => {
+        const mode = modeEl.value;
+        const ship = Math.max(0, Number(shipEl.value || 0));
+        let base = 0;
+        if (mode === 'deposit_50') {
+          base = Number((totalOrder * 0.5).toFixed(2));
+        } else if (mode === 'remaining_balance') {
+          base = remaining;
+        } else {
+          base = remaining > 0 ? remaining : totalOrder;
+        }
+        const finalAmt = Number((base + ship).toFixed(2));
+        document.getElementById('mp-preview-base').textContent = fmtBRL(base);
+        document.getElementById('mp-preview-ship').textContent = fmtBRL(ship);
+        document.getElementById('mp-preview-total').textContent = fmtBRL(finalAmt);
+        return { mode, base, ship, finalAmt };
+      };
+
+      modeEl.onchange = computeChargeAmount;
+      shipEl.oninput = computeChargeAmount;
+      computeChargeAmount();
+
+      const renderMpResult = (mpObj) => {
+        const box = document.getElementById('mp-charge-result');
+        if (!box) return;
+        if (!mpObj || !mpObj.checkoutUrl) {
+          box.innerHTML = '';
+          return;
+        }
+        const modeLabel = mpObj.mode === 'deposit_50'
+          ? 'Sinal 50%'
+          : (mpObj.mode === 'remaining_balance' ? 'Saldo Restante' : 'Total + Frete');
+        box.innerHTML = `
+          <div style="background:var(--green-tint);border:1px solid var(--cz-green);border-radius:var(--radius-sm);padding:12px;margin-top:8px;font-size:12.5px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <strong>Link Pronto (${opEscape(modeLabel)} · ${fmtBRL(mpObj.amount)})</strong>
+              <span class="badge badge-green">${opEscape(mpPaymentStateName(mpObj.status))}</span>
+            </div>
+            <div style="word-break:break-all;font-family:var(--font-mono);font-size:11.5px;background:var(--bg-input);padding:8px;border-radius:6px;border:1px solid var(--border);margin-bottom:8px;">
+              ${opEscape(mpObj.checkoutUrl)}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="mp-copy-link-btn">Copiar Link p/ Cliente</button>
+              <a class="btn btn-sm" target="_blank" rel="noopener noreferrer" href="${opEscape(mpObj.checkoutUrl)}">Abrir Checkout</a>
+            </div>
+            ${mpObj.paymentId ? `<div style="font-size:11px;color:var(--text-muted);margin-top:6px;">ID Pagamento MP: ${opEscape(String(mpObj.paymentId))}</div>` : ''}
+          </div>
+        `;
+        document.getElementById('mp-copy-link-btn').onclick = () => {
+          const msg = `${mpObj.checkoutUrl}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg).then(() => showToast('Link de pagamento copiado!'));
+          } else {
+            prompt('Copie o link de pagamento:', msg);
+          }
+        };
+      };
+
+      if (existingMp?.checkoutUrl) {
+        renderMpResult(existingMp);
+      }
+
+      let busy = false;
+      document.getElementById('mp-create-link-btn').onclick = async () => {
+        if (busy) return;
+        try {
+          const calc = computeChargeAmount();
+          if (!Number.isFinite(calc.finalAmt) || calc.finalAmt < 1) {
+            return alert('Informe um valor valido de cobranca (minimo R$ 1,00).');
+          }
+          busy = true;
+          const btn = document.getElementById('mp-create-link-btn');
+          btn.disabled = true;
+          const modeText = calc.mode === 'deposit_50' ? 'Sinal 50%' : (calc.mode === 'remaining_balance' ? 'Saldo' : 'Pedido');
+          const title = `Cruzzata · ${order.item} (${order.id} · ${modeText})`;
+          const payer = client ? {
+            name: client.name || '',
+            email: client.email || '',
+            phone: contactDigits(client.phone || ''),
+            cpf: contactDigits(client.cpf || '')
+          } : { name: order.clientName || 'Cliente Cruzzata' };
+
+          const created = await mpRequest('mp_create_preference', {
+            orderId: order.id,
+            title,
+            amount: calc.finalAmt,
+            shippingCost: calc.ship,
+            mode: calc.mode,
+            externalReference: `${order.id}__${calc.mode}__${Date.now()}`,
+            payer
+          });
+
+          await opTransaction(() => {
+            const o = state.orders.find(x => x.id === orderId);
+            if (!o) throw new Error('Pedido nao encontrado.');
+            o.mpShippingCost = calc.ship;
+            o.mpPayment = {
+              preferenceId: created.preferenceId || created.id || '',
+              externalReference: created.externalReference || '',
+              checkoutUrl: created.checkoutUrl || created.initPoint || '',
+              mode: calc.mode,
+              amount: calc.finalAmt,
+              shippingCost: calc.ship,
+              status: created.status || 'link_created',
+              updatedAt: new Date().toISOString()
+            };
+          });
+          renderOrders();
+          renderMpResult(state.orders.find(x => x.id === orderId)?.mpPayment);
+          showToast('Link de pagamento Mercado Pago gerado!');
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          busy = false;
+          const btn = document.getElementById('mp-create-link-btn');
+          if (btn) btn.disabled = false;
+        }
+      };
+
+      document.getElementById('mp-check-status-btn').onclick = async () => {
+        if (busy) return;
+        try {
+          const curOrder = state.orders.find(x => x.id === orderId);
+          const mpData = curOrder?.mpPayment;
+          if (!mpData || (!mpData.preferenceId && !mpData.externalReference)) {
+            return alert('Gere o link de pagamento primeiro antes de verificar.');
+          }
+          busy = true;
+          const btn = document.getElementById('mp-check-status-btn');
+          btn.disabled = true;
+
+          const statusInfo = await mpRequest('mp_check_payment', {
+            orderId: curOrder.id,
+            preferenceId: mpData.preferenceId || '',
+            externalReference: mpData.externalReference || ''
+          });
+
+          const newStatus = statusInfo.status || mpData.status || 'pending';
+          const paidAmount = Number(statusInfo.paidAmount || statusInfo.transactionAmount || mpData.amount || 0);
+          const mpPaymentId = String(statusInfo.paymentId || mpData.paymentId || '');
+
+          await opTransaction(() => {
+            const o = state.orders.find(x => x.id === orderId);
+            if (!o) throw new Error('Pedido nao encontrado.');
+            o.mpPayment = {
+              ...(o.mpPayment || {}),
+              status: newStatus,
+              paymentId: mpPaymentId,
+              checkedAt: new Date().toISOString()
+            };
+
+            state.cashEntries = state.cashEntries || [];
+            const alreadyRecorded = mpPaymentId
+              ? state.cashEntries.some(c => !c.voided && c.mpPaymentId === mpPaymentId)
+              : state.cashEntries.some(c => !c.voided && c.orderId === o.id && c.mpPreferenceId === (o.mpPayment.preferenceId || ''));
+
+            if (newStatus === 'approved' && paidAmount > 0 && !alreadyRecorded) {
+              if (o.cashLegacyPaid === undefined) o.cashLegacyPaid = Number(o.paid || 0);
+              const modeDesc = o.mpPayment.mode === 'deposit_50' ? 'Sinal 50%' : (o.mpPayment.mode === 'remaining_balance' ? 'Saldo' : 'Total + Frete');
+              state.cashEntries.unshift({
+                id: opId('cash'),
+                type: 'receipt',
+                amount: Number(paidAmount.toFixed(2)),
+                date: opToday(),
+                description: `Mercado Pago (${modeDesc}) · ${o.id}`,
+                method: 'Mercado Pago',
+                orderId: o.id,
+                mpPaymentId: mpPaymentId || undefined,
+                mpPreferenceId: o.mpPayment.preferenceId || undefined
+              });
+              recalcOrderReceipts(o);
+              if (Number(o.paid || 0) >= Number(o.total || 0) && o.status === 'Orçamento') {
+                o.status = 'Em Produção';
+              }
+            }
+          });
+
+          renderCurrentTab();
+          renderMpResult(state.orders.find(x => x.id === orderId)?.mpPayment);
+          if (newStatus === 'approved') {
+            showToast('Pagamento aprovado e lancado no Caixa!');
+          } else {
+            showToast('Status atual no Mercado Pago: ' + mpPaymentStateName(newStatus));
+          }
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          busy = false;
+          const btn = document.getElementById('mp-check-status-btn');
+          if (btn) btn.disabled = false;
+        }
+      };
+    }
 
     // Boot: verifica se é link público do cliente (?cadastro) ou importação (?importar)
     (async function bootOffice() {
