@@ -851,6 +851,7 @@
       box-shadow: 0 0 0 2px rgba(220, 76, 62, 0.25);
     }
 
+      a.nav-btn { text-decoration:none; }
   </style>
 </head>
 <body class="locked">
@@ -936,50 +937,50 @@
 
     <div class="nav-scroll">
       <div class="nav-group-label">Operação Diária</div>
-      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <a class="nav-btn active" data-tab="dashboard" href="#aba=dashboard" onclick="return navigateOfficeCategory(event, 'dashboard')">
         <span class="nav-left">📊 Visão Geral &amp; Guia</span>
-      </button>
-      <button class="nav-btn" data-tab="orders" onclick="switchTab('orders')">
+      </a>
+      <a class="nav-btn" data-tab="orders" href="#aba=orders" onclick="return navigateOfficeCategory(event, 'orders')">
         <span class="nav-left">📦 Pedidos &amp; Encomendas</span>
         <span class="nav-badge" id="badge-orders">0</span>
-      </button>
-      <button class="nav-btn" data-tab="pricing" onclick="switchTab('pricing')">
+      </a>
+      <a class="nav-btn" data-tab="pricing" href="#aba=pricing" onclick="return navigateOfficeCategory(event, 'pricing')">
         <span class="nav-left">🧮 Precificação &amp; Custos</span>
-      </button>
+      </a>
 
       <div class="nav-group-label">Oficina &amp; Estoque</div>
-      <button class="nav-btn" data-tab="products" onclick="switchTab('products')">
+      <a class="nav-btn" data-tab="products" href="#aba=products" onclick="return navigateOfficeCategory(event, 'products')">
         <span class="nav-left">🛹 Pronta Entrega</span>
         <span class="nav-badge" id="badge-products">0</span>
-      </button>
-      <button class="nav-btn" data-tab="materials" onclick="switchTab('materials')">
+      </a>
+      <a class="nav-btn" data-tab="materials" href="#aba=materials" onclick="return navigateOfficeCategory(event, 'materials')">
         <span class="nav-left">🪵 Matéria-Prima</span>
         <span class="nav-badge" id="badge-materials">0</span>
-      </button>
-      <button class="nav-btn" data-tab="tools" onclick="switchTab('tools')">
+      </a>
+      <a class="nav-btn" data-tab="tools" href="#aba=tools" onclick="return navigateOfficeCategory(event, 'tools')">
         <span class="nav-left">🔧 Ferramentas &amp; Equip.</span>
         <span class="nav-badge" id="badge-tools">0</span>
-      </button>
-      <button class="nav-btn" data-tab="suppliers" onclick="switchTab('suppliers')">
+      </a>
+      <a class="nav-btn" data-tab="suppliers" href="#aba=suppliers" onclick="return navigateOfficeCategory(event, 'suppliers')">
         <span class="nav-left">🏭 Fornecedores</span>
         <span class="nav-badge" id="badge-suppliers">0</span>
-      </button>
+      </a>
 
       <div class="nav-group-label">Comunidade &amp; Gestão</div>
-      <button class="nav-btn" data-tab="clients" onclick="switchTab('clients')">
+      <a class="nav-btn" data-tab="clients" href="#aba=clients" onclick="return navigateOfficeCategory(event, 'clients')">
         <span class="nav-left">🤝 Clientes &amp; Vínculo</span>
         <span class="nav-badge" id="badge-clients">0</span>
-      </button>
+      </a>
       <button class="nav-btn" onclick="copyClientPortalLink()">
         <span class="nav-left">📲 Link Cadastro Cliente</span>
       </button>
-      <button class="nav-btn" data-tab="projects" onclick="switchTab('projects')">
+      <a class="nav-btn" data-tab="projects" href="#aba=projects" onclick="return navigateOfficeCategory(event, 'projects')">
         <span class="nav-left">💡 Ideias &amp; Projetos</span>
         <span class="nav-badge" id="badge-projects">0</span>
-      </button>
-      <button class="nav-btn" data-tab="reports" onclick="switchTab('reports')">
+      </a>
+      <a class="nav-btn" data-tab="reports" href="#aba=reports" onclick="return navigateOfficeCategory(event, 'reports')">
         <span class="nav-left">📑 Central de Relatórios</span>
-      </button>
+      </a>
     </div>
 
     <div class="sidebar-footer">
@@ -1729,13 +1730,13 @@
       renderCurrentTab();
       resetInactivityTimer();
       if (importedCount > 0) {
-        switchTab('clients');
+        if (!location.hash.startsWith('#aba=')) switchTab('clients');
         showToast(`🎉 ${importedCount} cadastro(s) de cliente salvo(s) automaticamente no escritório!`);
       }
       const cloudCount = await syncClientsFromCloudIntake(true);
       if (cloudCount > 0) {
         renderCurrentTab();
-        switchTab('clients');
+        if (!location.hash.startsWith('#aba=')) switchTab('clients');
         showToast(`☁️ ${cloudCount} novo(s) cadastro(s) recebido(s) do link e salvos na ficha do cliente!`);
       }
     }
@@ -5592,6 +5593,42 @@
       document.getElementById('legacy-pr-stock').onclick=()=>commit(true);
       openModal();
     }
+
+    function officeCategoryFromUrl() {
+      const tab = new URLSearchParams(location.hash.replace(/^#/, '')).get('aba');
+      return tab && Object.prototype.hasOwnProperty.call(TAB_META,tab) ? tab : 'dashboard';
+    }
+    const switchOfficeCategory = switchTab;
+    switchTab = function(tab) {
+      if (!Object.prototype.hasOwnProperty.call(TAB_META,tab)) return;
+      if (location.hash !== '#aba='+tab) history.pushState(null,'','#aba='+tab);
+      switchOfficeCategory(tab);
+    };
+    function navigateOfficeCategory(event,tab) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return true;
+      event.preventDefault();switchTab(tab);return false;
+    }
+    // A rota é respeitada também depois de entrar com a senha.
+    const renderOfficeCategory = renderCurrentTab;
+    renderCurrentTab = function() {
+      document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id==='sec-'+currentTab));
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(a=>{
+        const selected=a.dataset.tab===currentTab;
+        a.classList.toggle('active',selected);
+        if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+      });
+      document.getElementById('page-title').textContent=TAB_META[currentTab][0];
+      document.getElementById('page-subtitle').textContent=TAB_META[currentTab][1];
+      renderOfficeCategory();
+    };
+    currentTab = officeCategoryFromUrl();
+    window.addEventListener('popstate',()=>{
+      currentTab=officeCategoryFromUrl();if(activeDek)switchOfficeCategory(currentTab);
+    });
+    window.addEventListener('hashchange',()=>{
+      const tab=officeCategoryFromUrl();if(tab===currentTab)return;
+      currentTab=tab;if(activeDek)switchOfficeCategory(tab);
+    });
 
     // Boot: verifica se é link público do cliente (?cadastro) ou importação (?importar)
     (async function bootOffice() {
