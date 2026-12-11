@@ -986,6 +986,7 @@
         <span class="nav-badge" id="badge-suppliers">0</span>
       </a>
 
+      <a class="nav-btn" data-tab="gifts" href="#aba=gifts" onclick="return navigateOfficeCategory(event, 'gifts')"><span class="nav-left">🎁 Brindes &amp; Mimos</span><span class="nav-badge" id="badge-gifts">0</span></a>
       <div class="nav-group-label">Comunidade &amp; Gestão</div>
       <a class="nav-btn" data-tab="clients" href="#aba=clients" onclick="return navigateOfficeCategory(event, 'clients')">
         <span class="nav-left">🤝 Clientes &amp; Vínculo</span>
@@ -1454,6 +1455,7 @@
     <!-- ========================================== -->
     <!-- 8. IDEIAS & PROJETOS FUTUROS               -->
     <!-- ========================================== -->
+    <section id="sec-gifts" class="section"><div class="card" style="margin-bottom:18px"><div class="card-header"><h3>🎁 Brindes &amp; Mimos</h3><button class="btn btn-primary" onclick="openGiftModal()">+ Cadastrar brinde / mimo</button></div><p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">A sugestão compara o custo unitário destes brindes com o custo dos produtos da Pronta Entrega. Considera estoque disponível e o histórico de cada cliente. Itens com custo zero também participam.</p><div id="gifts-summary" style="margin-bottom:12px"></div><input type="search" id="gifts-search" placeholder="Buscar brinde ou categoria" oninput="renderGifts()"></div><div class="grid-3" id="gifts-grid"></div></section>
     <section id="sec-projects" class="section">
       <div id="projects-empty-guide"></div>
       <div id="projects-content" style="display:none;">
@@ -1580,6 +1582,7 @@
         taxPct: 6,
         profitPct: 35
       },
+      gifts: [],
       savedPrices: [],
       clients: [],
       orders: [],
@@ -2248,6 +2251,7 @@
       dashboard: ['Visão Geral & Guia da Oficina', 'Acompanhe o preenchimento inicial e o resumo diário da Cruzzata'],
       orders: ['Pedidos & Encomendas', 'Controle completo de produção custom, sinais pagos e prazos de entrega'],
       pricing: ['Precificação Inteligente Cruzzata', 'Formação de preço baseada em insumos, ferramentas, hora técnica e lucro real'],
+      gifts: ['Brindes & Mimos', 'Cadastre mimos, controle custos e estoque e escolha os próximos brindes dos clientes'],
       products: ['Estoque Pronta Entrega', 'Produtos finalizados disponíveis para venda imediata e eventos'],
       materials: ['Estoque de Matéria-Prima', 'Lâminas, cimento, azulejos, vinis, vernizes e insumos da oficina'],
       tools: ['Ferramentas & Equipamentos', 'Controle de gastos com máquinas, moldes, lâminas, brocas, manutenções e depreciação'],
@@ -2275,6 +2279,7 @@
       if (currentTab === 'orders') renderOrders();
       if (currentTab === 'pricing') initPricingTab();
       if (currentTab === 'products') renderProducts();
+      if (currentTab === 'gifts') renderGifts();
       if (currentTab === 'materials') renderMaterials();
       if (currentTab === 'tools') renderTools();
       if (currentTab === 'clients') renderClients();
@@ -2299,6 +2304,7 @@
       document.getElementById('badge-suppliers').textContent = state.suppliers.length;
       document.getElementById('badge-clients').textContent = state.clients.length;
       document.getElementById('badge-projects').textContent = state.projects.length;
+      document.getElementById('badge-gifts').textContent = (state.gifts||[]).reduce((n,g)=>n+Number(g.qty||0),0);
     }
 
     // =========================================================
@@ -2432,7 +2438,7 @@
               <div>
                 <strong>🎂 ${c.name}</strong> <span style="color:var(--cz-green-light);font-size:12px;">(${c.insta || 'sem @'})</span>
                 <div style="font-size:12px;color:var(--text-muted);">Dia ${c.birthday.split('-')[2]}/${c.birthday.split('-')[1]} · Prefere: ${c.deckSize || 'Não informado'}</div>
-                <div style="font-size:11px;color:var(--cz-green-light);margin-top:2px;">Ideia de brinde: ${c.nextGiftIdea || 'Definir mimo'}</div>
+                <div style="font-size:11px;color:var(--cz-green-light);margin-top:2px;">Ideia de brinde: ${suggestedGiftText(c)}</div>
               </div>
               <span class="badge badge-green">${m.totalOrders} ped · ${fmtBRL(m.totalSpent)}</span>
             </div>
@@ -4444,7 +4450,8 @@
 
             <div class="gift-box">
               <div><strong>🎁 Brindes já enviados:</strong> ${c.giftHistory || 'Nenhum registrado ainda'}</div>
-              <div style="margin-top:4px;"><strong>✨ Próximo mimo sugerido:</strong> ${c.nextGiftIdea || 'Não definido'}</div>
+              <div style="margin-top:4px;"><strong>✨ Próximo mimo sugerido:</strong> ${suggestedGiftText(c)}</div>
+              <button class="btn btn-sm" style="margin-top:8px" onclick="registerSuggestedGift('${c.id}')">🎁 Registrar envio de brinde</button>
             </div>
 
             ${c.notes ? `<div style="font-size:12px;color:var(--text-soft);margin-top:8px;">📝 ${c.notes}</div>` : ''}
@@ -4596,7 +4603,7 @@
           <strong style="font-size:12px;color:var(--cz-green-light);display:block;margin-bottom:8px;">🎁 Controle de Brindes &amp; Vínculo</strong>
           <div class="form-row" style="margin-bottom:0;">
             <div><label>Brindes Já Enviados (p/ não repetir)</label><input type="text" id="mc-gifts" value="${c ? c.giftHistory : ''}" placeholder="Ex: Adesivo holo + spray 1:8" /></div>
-            <div><label>Ideia de Próximo Brinde</label><input type="text" id="mc-nextgift" value="${c ? c.nextGiftIdea : ''}" placeholder="Ex: Wax + cartela adesivos" /></div>
+            <div><label>Anotação de brinde (opcional)</label><input type="text" id="mc-nextgift" value="${c ? c.nextGiftIdea : ''}" placeholder="Ex: Wax + cartela adesivos" /></div>
           </div>
         </div>
 
@@ -4652,7 +4659,7 @@
       };
       if (editId) {
         const idx = state.clients.findIndex(x => x.id === editId);
-        if (idx >= 0) state.clients[idx] = obj;
+        if (idx >= 0) state.clients[idx] = { ...state.clients[idx], ...obj };
       } else {
         state.clients.unshift(obj);
       }
@@ -5069,7 +5076,7 @@
             <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px;">
               ${state.clients.map(c => `
                 <div style="font-size:12px;background:var(--bg-card-alt);padding:7px 10px;border-radius:var(--radius-sm);">
-                  <strong>${c.name}:</strong> Já ganhou <em>"${c.giftHistory || 'nada ainda'}"</em> → Próximo: <strong style="color:var(--cz-green-light);">${c.nextGiftIdea || 'definir'}</strong>
+                  <strong>${c.name}:</strong> Já ganhou <em>"${c.giftHistory || 'nada ainda'}"</em> → Próximo: <strong style="color:var(--cz-green-light);">${suggestedGiftText(c)}</strong>
                 </div>
               `).join('')}
             </div>` : '<div style="color:var(--text-muted);font-size:12px;margin-top:4px;">Nenhum cliente cadastrado ainda.</div>'}
@@ -5732,6 +5739,61 @@
       });
       return saveClientFormattedState();
     };
+
+    function giftNameKey(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();}
+    function giftCandidates(client){
+      const rows=[...(state.gifts||[]).map(x=>({item:x,source:'gifts',label:'Brindes & Mimos',cost:x.unitCost})),...state.products.map(x=>({item:x,source:'products',label:'Pronta Entrega',cost:x.cost??x.price}))];
+      const history=giftNameKey(client?.giftHistory);
+      return rows.filter(x=>x.item.active!==false&&Number(x.item.qty)>=1&&x.cost!==''&&x.cost!=null&&Number.isFinite(Number(x.cost))&&Number(x.cost)>=0)
+        .filter(x=>!client||!((client.giftLog||[]).some(g=>(g.source===x.source&&g.itemId===x.item.id)||giftNameKey(g.name)===giftNameKey(x.item.name))||history.includes(giftNameKey(x.item.name))))
+        .map(x=>({...x,cost:Number(x.cost)})).sort((a,b)=>a.cost-b.cost||a.item.name.localeCompare(b.item.name,'pt-BR'));
+    }
+    function suggestedGiftText(client){const x=giftCandidates(client)[0];return x?priceEscape(x.item.name)+' · '+fmtBRL(x.cost)+' · '+x.label:'Sem opções disponíveis com custo informado que este cliente ainda não recebeu.';}
+    function renderGifts(){
+      const rows=state.gifts||[],q=(document.getElementById('gifts-search').value||'').toLowerCase();
+      document.getElementById('gifts-summary').textContent=rows.length+' itens cadastrados · '+rows.reduce((n,x)=>n+Number(x.qty||0),0)+' unidades';
+      const filtered=rows.filter(x=>(x.name+' '+(x.category||'')).toLowerCase().includes(q));
+      document.getElementById('gifts-grid').innerHTML=filtered.map((g)=>`<div class="card"><h3>${priceEscape(g.name)}</h3><p style="font-size:12px;color:var(--text-muted)">${priceEscape(g.category||'Mimo')}${g.active===false?' · Fora das sugestões':''}</p><div style="display:flex;gap:18px;margin:14px 0"><div>Custo<br><strong>${fmtBRL(g.unitCost)}</strong></div><div>Estoque<br><strong>${g.qty} un</strong></div></div>${g.notes?'<p style="font-size:12px">'+priceEscape(g.notes)+'</p>':''}<div style="display:flex;gap:6px;margin-top:12px"><button class="btn btn-sm" onclick="openGiftModal('${g.id}')">Editar / ajustar estoque</button><button class="btn btn-sm btn-danger" onclick="deleteGift('${g.id}')">Excluir</button></div></div>`).join('')||'<div class="card">'+(rows.length?'Nenhum resultado para esta busca.':'Cadastre adesivos, embalagens especiais, amostras e outros mimos para sugerir aos clientes.')+'</div>';
+    }
+    function openGiftModal(id){
+      const g=(state.gifts||[]).find(x=>x.id===id);
+      document.getElementById('modal-content').innerHTML=`<div class="modal-head"><h3>${g?'Editar':'Cadastrar'} brinde / mimo</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><label>Nome</label><input id="gift-name" value="${priceEscape(g?.name||'')}" placeholder="Ex: Cartela de adesivos"><label>Categoria</label><input id="gift-category" value="${priceEscape(g?.category||'')}" placeholder="Ex: Adesivos"><div class="form-row"><div><label>Custo unitário (R$)</label><input type="number" min="0" step="0.01" id="gift-cost" value="${g?g.unitCost:''}"></div><div><label>Quantidade disponível</label><input type="number" min="0" step="1" id="gift-qty" value="${g?g.qty:0}"></div></div><label>Observações</label><textarea id="gift-notes">${priceEscape(g?.notes||'')}</textarea><label style="display:flex;gap:8px;margin:14px 0"><input id="gift-active" type="checkbox" ${g?.active===false?'':'checked'} style="width:auto">Disponível para sugestões</label><div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" id="gift-save">Salvar brinde</button></div>`;
+      const version=g?JSON.stringify(g):null;
+      let savingGift=false;
+      document.getElementById('gift-save').onclick=async()=>{
+        if(savingGift)return;
+        const name=document.getElementById('gift-name').value.trim(),rawCost=document.getElementById('gift-cost').value,cost=Number(rawCost),qty=Number(document.getElementById('gift-qty').value);
+        if(!name||rawCost===''||!Number.isFinite(cost)||cost<0||!Number.isInteger(qty)||qty<0)return alert('Preencha o nome, o custo unitário e uma quantidade inteira válida.');
+        state.gifts=state.gifts||[];const index=state.gifts.findIndex(x=>x.id===id);
+        if(id&&(index<0||JSON.stringify(state.gifts[index])!==version))return alert('O cadastro mudou. Feche e abra novamente para editar.');
+        savingGift=true;document.getElementById('gift-save').disabled=true;
+        const previous=index>=0?structuredClone(state.gifts[index]):null;
+        const item={id:id||uid('gift'),name,category:document.getElementById('gift-category').value.trim(),unitCost:cost,qty,notes:document.getElementById('gift-notes').value.trim(),active:document.getElementById('gift-active').checked};
+        if(index>=0)state.gifts[index]=item;else state.gifts.unshift(item);
+        try{await saveState();closeModal();renderCurrentTab();showToast('Brinde salvo!');}
+        catch(err){const savedIndex=state.gifts.findIndex(x=>x.id===item.id);if(savedIndex>=0){if(previous)state.gifts[savedIndex]=previous;else state.gifts.splice(savedIndex,1);}savingGift=false;document.getElementById('gift-save').disabled=false;alert('Não foi possível salvar o brinde. Tente novamente.');}
+      };openModal();
+    }
+    async function deleteGift(id){if(!confirm('Excluir este brinde do cadastro? O histórico dos clientes será preservado.'))return;state.gifts=(state.gifts||[]).filter(x=>x.id!==id);await saveState();renderCurrentTab();}
+    function registerSuggestedGift(clientId){
+      const c=state.clients.find(x=>x.id===clientId);if(!c)return;
+      const options=giftCandidates(c);
+      if(!options.length)return alert('Nenhum item elegível com estoque e custo informado. Cadastre brindes ou confira a Pronta Entrega.');
+      document.getElementById('modal-content').innerHTML=`<div class="modal-head"><h3>Registrar brinde para ${priceEscape(c.name)}</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div><p style="font-size:12px;color:var(--text-muted);margin-bottom:14px">Opções por custo unitário, do menor para o maior, sem repetir itens já registrados para este cliente. Confirmar registra o envio e baixa 1 unidade do estoque escolhido.</p><label>Brinde / mimo</label><select id="gift-delivery-choice">${options.map((x,i)=>'<option value="'+i+'">'+priceEscape(x.item.name)+' · '+fmtBRL(x.cost)+' · '+x.label+'</option>').join('')}</select><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" id="gift-delivery-confirm">Confirmar envio e baixar 1 unidade</button></div>`;
+      let busy=false;
+      document.getElementById('gift-delivery-confirm').onclick=async()=>{
+        if(busy)return;const selected=options[Number(document.getElementById('gift-delivery-choice').value)];if(!selected)return;
+        const customer=state.clients.find(x=>x.id===clientId),fresh=customer&&giftCandidates(customer).find(x=>x.source===selected.source&&x.item.id===selected.item.id);
+        if(!fresh||fresh.cost!==selected.cost)return alert('O estoque ou custo mudou. Feche e abra novamente para conferir.');
+        busy=true;const previous=structuredClone(customer),oldQty=fresh.item.qty;
+        try{
+          fresh.item.qty=Number(fresh.item.qty)-1;
+          customer.giftLog=customer.giftLog||[];customer.giftLog.push({id:uid('sentgift'),source:fresh.source,itemId:fresh.item.id,name:fresh.item.name,unitCost:fresh.cost,qty:1,sentAt:new Date().toISOString()});
+          const entry=fresh.item.name+' ('+new Date().toLocaleDateString('pt-BR')+')';customer.giftHistory=[customer.giftHistory,entry].filter(Boolean).join(' · ');
+          await saveState();closeModal();renderCurrentTab();showToast('Brinde registrado e estoque atualizado!');
+        }catch(err){fresh.item.qty=oldQty;Object.keys(customer).forEach(k=>delete customer[k]);Object.assign(customer,previous);busy=false;alert('Não foi possível salvar. Tente novamente.');}
+      };openModal();
+    }
 
     // Boot: verifica se é link público do cliente (?cadastro) ou importação (?importar)
     (async function bootOffice() {
