@@ -3515,8 +3515,9 @@
     function getClientPortalUrl() {
       const base = getBaseAppUrl();
       const endpoint = getCloudIntakeUrl();
-      if (window.location.protocol === 'file:' || endpoint === DEFAULT_CLOUD_INTAKE_URL) {
-        return base + '#cadastro';
+      if (window.location.protocol === 'file:') return base + '#cadastro';
+      if (endpoint === DEFAULT_CLOUD_INTAKE_URL) {
+        return base + '?cadastro';
       }
       // Uma implantação personalizada precisa acompanhar o link para funcionar no celular do cliente.
       return base + '?endpoint=' + encodeURIComponent(endpoint) + '#cadastro';
