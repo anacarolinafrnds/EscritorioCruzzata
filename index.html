@@ -5934,7 +5934,7 @@
       const response=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token,...data})});
       const result=await response.json();if(result.protocol!=='CRUZZATA_SHIPPING_V1')throw Error('Adicione o arquivo Shipping.gs, ajuste a rota no Código.gs e publique uma nova versão do Apps Script.');if(!result.ok)throw Error(result.error||'O serviço não confirmou a operação.');return result.job;
     }
-    function shippingStateName(status){return ({quoted:'Cotado',cart:'No carrinho, ainda não pago',creating:'Criação em andamento',creation_uncertain:'Criação incerta: confira o painel',paying:'Pagamento em andamento',payment_uncertain:'Pagamento incerto: confira o painel antes de repetir',paid:'Pago',generated:'Etiqueta gerada',printed:'Etiqueta pronta'})[status]||status;}
+    function shippingStateName(status){return ({awaiting_payment:'Aguardando liberação do pagamento',generation_waiting:'Aguardando geração da etiqueta',print_waiting:'Aguardando liberação para impressão',quoted:'Cotado',cart:'No carrinho, ainda não pago',creating:'Criação em andamento',creation_uncertain:'Criação incerta: confira o painel',paying:'Pagamento em andamento',payment_uncertain:'Pagamento incerto: confira o painel antes de repetir',paid:'Pago',generated:'Etiqueta gerada',printed:'Etiqueta pronta'})[status]||status;}
     function renderLogistics(){const sender={...SENDER_DEFAULT,...(state.shippingConfig?.sender||{})};document.getElementById('logistics-body').innerHTML='<div class="card"><h3>Remetente</h3><p>'+opEscape(sender.name||'Complete o nome / razão social')+'</p><p>'+opEscape(sender.address)+', '+opEscape(sender.number)+' · '+opEscape(sender.complement)+'</p><p>'+opEscape(sender.district)+' · '+opEscape(sender.city)+'/'+opEscape(sender.state_abbr)+' · '+opEscape(sender.postal_code)+'</p><button class="btn" onclick="senderConfig()">Editar remetente fixo</button></div><div class="card"><h3>Envios por pedido</h3><p>Abra Envio / etiqueta na lista de pedidos para imprimir endereços, cotar frete, criar o envio e gerar a etiqueta oficial. O acesso à API é configurado no Apps Script; o token do Melhor Envio não fica no HTML.</p><button class="btn" onclick="switchTab(\'orders\')">Ir para Pedidos</button></div>';}
     function openOrderShipping(orderId){
       const order=state.orders.find(x=>x.id===orderId),c=order&&state.clients.find(x=>x.id===order.clientId);if(!order)return;if(!c)return alert('Vincule um cliente ao pedido para puxar o endereço completo.');
@@ -5945,7 +5945,7 @@
       let busy=false;
       const show=job=>{
         const el=document.getElementById('ship-result');if(!el)return;
-        el.innerHTML='<strong>'+(job.environment==='sandbox'?'HOMOLOGAÇÃO · ':'PRODUÇÃO · ')+opEscape(shippingStateName(job.status))+'</strong>'+(job.error?'<p>'+opEscape(job.error)+'</p>':'')+'<p>Identificador: '+opEscape(job.id)+'</p>'+(job.cartId?'<p>Envio Melhor Envio: '+opEscape(job.cartId)+'</p>':'')+'<select id="ship-service">'+(job.quotes||[]).map(x=>'<option value="'+x.id+'" '+(String(job.selected?.id)===String(x.id)?'selected':'')+'>'+opEscape(x.company)+' '+opEscape(x.name)+' · '+fmtBRL(x.price)+' · '+opEscape(x.days)+' dias</option>').join('')+'</select><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="ship-cart">1. Criar no carrinho</button><button class="btn" id="ship-pay">2. Confirmar compra</button><button class="btn" id="ship-print">3. Gerar / abrir etiqueta oficial</button></div>';
+        el.innerHTML='<strong>'+(job.environment==='sandbox'?'HOMOLOGAÇÃO · ':'PRODUÇÃO · ')+opEscape(shippingStateName(job.status))+'</strong>'+(job.providerStatus?'<p>Estado no Melhor Envio: '+opEscape(job.providerStatus)+'</p>':'')+(job.message?'<p style="color:var(--cz-amber)">'+opEscape(job.message)+'</p>':'')+(job.error?'<p>'+opEscape(job.error)+'</p>':'')+'<p>Identificador: '+opEscape(job.id)+'</p><a class="btn btn-sm" target="_blank" rel="noopener noreferrer" href="'+(job.environment==='sandbox'?'https://sandbox.melhorenvio.com.br/':'https://melhorenvio.com.br/')+'">Conferir no painel Melhor Envio</a>'+(job.cartId?'<p>Envio Melhor Envio: '+opEscape(job.cartId)+'</p>':'')+'<select id="ship-service">'+(job.quotes||[]).map(x=>'<option value="'+x.id+'" '+(String(job.selected?.id)===String(x.id)?'selected':'')+'>'+opEscape(x.company)+' '+opEscape(x.name)+' · '+fmtBRL(x.price)+' · '+opEscape(x.days)+' dias</option>').join('')+'</select><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="ship-cart">1. Criar no carrinho</button><button class="btn" id="ship-pay">2. Confirmar compra</button><button class="btn" id="ship-print">3. Atualizar estado / tentar abrir etiqueta</button></div>';
         document.getElementById('ship-cart').disabled=job.status!=='quoted';document.getElementById('ship-pay').disabled=job.status!=='cart';document.getElementById('ship-print').disabled=!job.cartId;
         const action=async(type)=>{if(busy)return;try{
           if(type==='shipping_checkout'&&!confirm('Comprar este frete por '+fmtBRL(job.cartPrice??job.selected?.price)+' na carteira Melhor Envio? Ambiente: '+job.environment+'. A compra pode gerar cobrança.'))return;
@@ -5957,7 +5957,7 @@
         }catch(e){alert(e.message);}finally{busy=false;}};
         document.getElementById('ship-cart').onclick=()=>action('shipping_cart');document.getElementById('ship-pay').onclick=()=>action('shipping_checkout');document.getElementById('ship-print').onclick=()=>action('shipping_print');
       };
-      document.getElementById('ship-resume').onclick=async()=>{if(busy)return;try{const o=state.orders.find(x=>x.id===orderId);if(!o?.shippingJobId)throw Error('Nenhum envio salvo neste pedido.');busy=true;show(await shippingRequest('shipping_status',{jobId:o.shippingJobId}));}catch(e){alert(e.message);}finally{busy=false;}};
+      document.getElementById('ship-resume').onclick=async()=>{if(busy)return;try{const o=state.orders.find(x=>x.id===orderId);if(!o?.shippingJobId)throw Error('Nenhum envio salvo neste pedido.');busy=true;const job=await shippingRequest('shipping_status',{jobId:o.shippingJobId});show(job);if(job.printUrl){const link=document.createElement('a');link.href=job.printUrl;link.target='_blank';link.rel='noopener noreferrer';link.className='btn btn-primary';link.textContent='Abrir etiqueta oficial';document.getElementById('ship-result').appendChild(link);}}catch(e){alert(e.message);}finally{busy=false;}};
       document.getElementById('ship-quote').onclick=async()=>{if(busy)return;try{
         const o=state.orders.find(x=>x.id===orderId);if(!o)throw Error('Pedido removido.');
         if(o.shippingJobId&&!confirm('Este pedido já tem uma cotação/envio. Criar outra não cancela o anterior e pode gerar etiquetas duplicadas. Deseja uma nova cotação?'))return;
@@ -5978,7 +5978,7 @@
         const prior=editId?state.orders.find(x=>x.id===editId):null;if(editId&&!prior)throw Error('Pedido removido.');
         if(prior?.inventoryApplied&&quantity!==Number(prior.quantity||1))throw Error('Este pedido já movimentou estoque. Preserve a quantidade e use um novo pedido para as unidades adicionais.');
         const clientId=opValue('m-ord-client');if(clientId&&!state.clients.some(c=>c.id===clientId))throw Error('Cliente removido.');
-        const selected=document.getElementById('m-ord-stock-deduct')?.value||'';
+        const selected=prior?.inventoryApplied?'':(document.getElementById('m-ord-stock-deduct')?.value||'');
         const stock=selected?state.products.find(x=>x.id===selected):null;
         if(selected&&(!stock||!Number.isFinite(Number(stock.qty))||Number(stock.qty)<quantity))throw Error('Pronta Entrega sem quantidade suficiente. Nenhum estoque foi baixado.');
         const status=opValue('m-ord-status');
@@ -6006,6 +6006,31 @@
       opDialog('Brinde da caixa · '+order.id,'<label>Escolha o mimo (custo crescente)</label><select id="order-gift-choice">'+options.map((x,i)=>'<option value="'+i+'">'+opEscape(x.item.name)+' · '+fmtBRL(x.cost)+' · '+x.label+'</option>').join('')+'</select><p>Confirmar baixa uma unidade e vincula o mimo ao pedido e ao histórico do cliente. Para dois mimos na mesma caixa, registre cada item.</p>','<button class="btn btn-primary" id="order-gift-save">Registrar mimo no pedido</button>');
       let busy=false;document.getElementById('order-gift-save').onclick=async()=>{if(busy)return;try{const selected=options[opNumber('order-gift-choice')],o=state.orders.find(x=>x.id===orderId),c=o&&state.clients.find(c=>c.id===o.clientId);if(!o||o.status==='Cancelado'||!c||c.id!==client.id)throw Error('O pedido mudou. Feche e abra novamente.');const fresh=giftCandidates(c).find(x=>x.source===selected?.source&&x.item.id===selected?.item.id);if(!fresh)throw Error('Mimo indisponível ou já enviado.');busy=true;await opTransaction(()=>{fresh.item.qty=Number(fresh.item.qty)-1;const entry={id:opId('sentgift'),orderId,source:fresh.source,itemId:fresh.item.id,name:fresh.item.name,unitCost:fresh.cost,qty:1,sentAt:new Date().toISOString()};c.giftLog=c.giftLog||[];c.giftLog.push(entry);c.giftHistory=[c.giftHistory,fresh.item.name+' ('+new Date().toLocaleDateString('pt-BR')+' · '+orderId+')'].filter(Boolean).join(' · ');o.giftDeliveryIds=[...(o.giftDeliveryIds||[]),entry.id];});closeModal();renderCurrentTab();showToast('Mimo vinculado ao pedido, cliente e estoque.');}catch(e){busy=false;alert(e.message);}};
     }
+
+    const openOrderWithStockOriginal=openOrderModal;
+    openOrderModal=function(id){
+      openOrderWithStockOriginal(id);
+      const order=id&&state.orders.find(o=>o.id===id),applied=order?.inventoryApplied;
+      let select=document.getElementById('m-ord-stock-deduct');
+      if(select){const box=select.parentElement;box.remove();}
+      const group=document.createElement('div');group.style.cssText='border:1px solid var(--border);padding:12px;border-radius:9px;margin-bottom:14px';
+      group.innerHTML='<label for="m-ord-stock-deduct">Selecionar produto da Pronta Entrega</label><select id="m-ord-stock-deduct"><option value="">Encomenda personalizada / preencher manualmente</option>'+state.products.map(p=>'<option value="'+p.id+'" '+(applied?.productId===p.id?'selected':'')+' '+(!applied&&Number(p.qty)<1?'disabled':'')+'>'+opEscape(p.name)+' · '+Number(p.qty)+' disponíveis · '+fmtBRL(p.price)+'/un</option>').join('')+'</select><p id="order-stock-info" style="font-size:12px;color:var(--text-muted);margin-top:7px">Selecionar preenche nome, categoria, especificações, valor e custo. A baixa ocorre uma vez ao salvar, conforme a quantidade do pedido.</p>';
+      const item=document.getElementById('m-ord-item');item.closest('.form-row').before(group);
+      select=document.getElementById('m-ord-stock-deduct');
+      if(applied){select.disabled=true;document.getElementById('order-stock-info').textContent='Este pedido já baixou '+applied.qty+' unidade(s). Editá-lo não baixa o estoque novamente.';}
+      const fill=()=>{
+        if(applied)return;const product=state.products.find(p=>p.id===select.value);if(!product)return;
+        const qty=Number(document.getElementById('m-ord-quantity').value||1);
+        document.getElementById('m-ord-item').value=product.name;
+        const category=document.getElementById('m-ord-cat');if(!Array.from(category.options).some(x=>x.value===product.category))category.add(new Option(product.category,product.category));category.value=product.category;
+        const rider=state.clients.find(c=>c.id===document.getElementById('m-ord-client').value);
+        document.getElementById('m-ord-specs').value=[product.specs,rider?opSetup(rider):''].filter(Boolean).join(' · ');
+        document.getElementById('m-ord-total').value=(Number(product.price||0)*qty).toFixed(2);
+        document.getElementById('m-ord-cost').value=(Number(product.cost||0)*qty).toFixed(2);
+        document.getElementById('order-stock-info').textContent='Disponível: '+product.qty+' un · '+fmtBRL(product.price)+'/un · serão baixadas '+qty+' unidade(s) ao salvar.';
+      };
+      select.onchange=fill;document.getElementById('m-ord-quantity').addEventListener('input',fill);
+    };
 
     // Boot: verifica se é link público do cliente (?cadastro) ou importação (?importar)
     (async function bootOffice() {
