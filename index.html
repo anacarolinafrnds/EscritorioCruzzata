@@ -2200,7 +2200,7 @@
           num: 'Passo 7',
           title: 'Lançar 1º Pedido ou Projeto',
           desc: 'Registre uma encomenda ativa na bancada ou cadastre uma ideia/ação futura da Cruzzata no laboratório.',
-          done: state.orders.length > 0 || state.projects.length > 0,
+          done: state.orders.some(o=>!o.deletedAt) || state.projects.length > 0,
           btnLabel: '+ Novo Pedido',
           action: 'openOrderModal()'
         }
@@ -2301,7 +2301,7 @@
     }
 
     function updateSidebarBadges() {
-      const activeOrders = state.orders.filter(o => o.status !== 'Entregue' && o.status !== 'Cancelado').length;
+      const activeOrders = state.orders.filter(o=>!o.deletedAt).filter(o => o.status !== 'Entregue' && o.status !== 'Cancelado').length;
       document.getElementById('badge-orders').textContent = activeOrders;
       document.getElementById('badge-products').textContent = state.products.reduce((a, b) => a + Number(b.qty || 0), 0);
       document.getElementById('badge-materials').textContent = state.materials.length;
@@ -2316,7 +2316,7 @@
     // MÉTRICAS POR CLIENTE
     // =========================================================
     function getClientMetrics(client) {
-      const clientOrders = state.orders.filter(o => o.clientId === client.id && o.status !== 'Cancelado');
+      const clientOrders = state.orders.filter(o=>!o.deletedAt).filter(o => o.clientId === client.id && o.status !== 'Cancelado');
       const systemOrdersCount = clientOrders.length;
       const systemTotalSpent = clientOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
       const systemPaid = clientOrders.reduce((acc, o) => acc + Number(o.paid || 0), 0);
@@ -2374,9 +2374,9 @@
         }).join('');
       }
 
-      const activeOrders = state.orders.filter(o => o.status !== 'Entregue' && o.status !== 'Cancelado');
-      const totalRevenue = state.orders.filter(o => o.status !== 'Cancelado').reduce((s, o) => s + Number(o.total || 0), 0);
-      const totalPaid = state.orders.filter(o => o.status !== 'Cancelado').reduce((s, o) => s + Number(o.paid || 0), 0);
+      const activeOrders = state.orders.filter(o=>!o.deletedAt).filter(o => o.status !== 'Entregue' && o.status !== 'Cancelado');
+      const totalRevenue = state.orders.filter(o=>!o.deletedAt).filter(o => o.status !== 'Cancelado').reduce((s, o) => s + Number(o.total || 0), 0);
+      const totalPaid = state.orders.filter(o=>!o.deletedAt).filter(o => o.status !== 'Cancelado').reduce((s, o) => s + Number(o.paid || 0), 0);
       const lowMaterials = state.materials.filter(m => Number(m.qty) <= Number(m.minQty));
       const lowProducts = state.products.filter(p => Number(p.qty) <= Number(p.minQty));
       const toolMetrics = getToolsMetrics();
@@ -2386,7 +2386,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Pedidos Ativos na Bancada</div>
           <div class="kpi-val">${activeOrders.length}</div>
-          <div class="kpi-sub">${state.orders.filter(o => o.status === 'Entregue').length} pedidos já entregues</div>
+          <div class="kpi-sub">${state.orders.filter(o=>!o.deletedAt).filter(o => o.status === 'Entregue').length} pedidos já entregues</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Faturamento em Pedidos</div>
@@ -2502,10 +2502,11 @@
     }
 
     function renderOrders() {
+      const visibleOrders=state.orders.filter(o=>!o.deletedAt);
       const emptyEl = document.getElementById('orders-empty-guide');
       const contentEl = document.getElementById('orders-content');
 
-      if (!state.orders.length) {
+      if (!visibleOrders.length) {
         emptyEl.style.display = 'block';
         contentEl.style.display = 'none';
         emptyEl.innerHTML = renderEmptyGuideHTML({
@@ -2529,12 +2530,12 @@
 
       const chipsEl = document.getElementById('order-status-chips');
       chipsEl.innerHTML = ORDER_STATUSES.map(st => {
-        const count = st === 'Todos' ? state.orders.length : state.orders.filter(o => o.status === st).length;
+        const count = st === 'Todos' ? visibleOrders.length : visibleOrders.filter(o => o.status === st).length;
         return `<button class="chip ${orderStatusFilter === st ? 'active' : ''}" onclick="orderStatusFilter='${st}';renderOrders()">${st} (${count})</button>`;
       }).join('');
 
       const q = (document.getElementById('order-search').value || '').toLowerCase();
-      const filtered = state.orders.filter(o => {
+      const filtered = visibleOrders.filter(o => {
         if (orderStatusFilter !== 'Todos' && o.status !== orderStatusFilter) return false;
         const cli = state.clients.find(c => c.id === o.clientId);
         const blob = `${o.id} ${o.item} ${o.specs} ${cli ? cli.name : (o.clientName || '')}`.toLowerCase();
@@ -4958,7 +4959,7 @@
     function getFilteredReportOrders() {
       const period = document.getElementById('rep-period').value;
       const now = new Date();
-      return state.orders.filter(o => {
+      return state.orders.filter(o=>!o.deletedAt).filter(o => {
         if (o.status === 'Cancelado') return false;
         if (period === 'all') return true;
         if (!o.date) return true;
@@ -5153,6 +5154,7 @@
     function exportFinanceCSV() {
       const rows = [['Codigo', 'Data', 'Entrega', 'Cliente', 'Categoria', 'Item', 'Especificacoes', 'ValorTotal', 'ValorPago', 'CustoEstimado', 'Status']];
       state.orders.forEach(o => {
+        if(o.deletedAt)return;
         const cli = state.clients.find(c => c.id === o.clientId);
         rows.push([o.id, o.date, o.dueDate, cli ? cli.name : (o.clientName || 'Avulso'), o.category, o.item, o.specs, o.total, o.paid, o.costEst, o.status]);
       });
@@ -5858,7 +5860,7 @@
       document.getElementById('batch-save').onclick=async()=>{if(busy)return;try{
         if(JSON.stringify(chosen())!==recipeVersion)throw Error('A receita mudou. Feche e reabra o lote para conferir.');
         const p=plan(),r=chosen(),o=orderId&&state.orders.find(x=>x.id===orderId);
-        if(orderId&&(!o||o.status==='Cancelado'||o.productionBatchId||o.inventoryApplied))throw Error('Pedido removido, cancelado ou já atendido.');
+        if(orderId&&(!o||o.deletedAt||o.status==='Cancelado'||o.productionBatchId||o.inventoryApplied))throw Error('Pedido removido, cancelado ou já atendido.');
         if(o&&p.good<Number(o.quantity||1))throw Error('As aprovadas precisam atender à quantidade do pedido.');
         if(!opValue('batch-date')||opNumber('batch-press')<0||!Number.isInteger(opNumber('batch-plies'))||opNumber('batch-plies')<1)throw Error('Confira data, lâminas e tempo de prensa.');
         if(!confirm('Confirmar baixa dos insumos para '+p.attempts+' peças e entrada de '+p.good+' aprovadas?'+(o?' O pedido usará '+(o.quantity||1)+' unidades desse lote.':'')))return;
@@ -5893,7 +5895,7 @@
     function openCashEntry(orderId){
       const order=orderId&&state.orders.find(x=>x.id===orderId);
       opDialog(order?'Receber pagamento · '+order.id:'Lançamento de caixa','<label>Tipo</label><select id="cash-type">'+(order?'<option value="receipt">Recebimento de pedido</option>':'<option value="expense">Despesa avulsa</option><option value="income">Receita extra (sem pedido)</option><option value="opening">Saldo inicial em caixa</option>')+'</select>'+opField('cash-date','Data do movimento',opToday(),'date')+opField('cash-amount','Valor (R$)',order?Math.max(0,Number(order.total)-Number(order.paid||0)).toFixed(2):'','number','min="0.01" step="0.01"')+opField('cash-description','Descrição',order?'Recebimento '+order.id:'')+'<label>Forma / conta</label><select id="cash-method"><option>Pix</option><option>Dinheiro</option><option>Conta bancária</option><option>Cartão (valor líquido recebido)</option><option>Outro</option></select>'+(!order?'<p style="font-size:12px;color:var(--text-muted)">Para receber um pedido, use Receber na lista de pedidos. Saldos pagos anteriores não são incluídos automaticamente no caixa: registre o saldo inicial conferido, sem repetir recebimentos antigos.</p>':''),'<button class="btn btn-primary" id="cash-save">Registrar movimento</button>');
-      let busy=false;document.getElementById('cash-save').onclick=async()=>{if(busy)return;try{const amount=opNumber('cash-amount'),date=opValue('cash-date'),description=opValue('cash-description'),type=opValue('cash-type');if(!Number.isFinite(amount)||amount<=0||!date||date>opToday()||!description)throw Error('Preencha data, descrição e valor positivo.');const o=orderId&&state.orders.find(x=>x.id===orderId);if(orderId&&(!o||o.status==='Cancelado'))throw Error('Pedido não disponível para receber.');if(o&&amount>Number(o.total)-Number(o.paid||0)+.005)throw Error('Valor maior que o saldo do pedido. Confira os pagamentos anteriores.');busy=true;await opTransaction(()=>{state.cashEntries=state.cashEntries||[];state.cashEntries.unshift({id:opId('cash'),type,amount:Number(amount.toFixed(2)),date,description,method:opValue('cash-method'),orderId:orderId||''});if(o){if(o.cashLegacyPaid===undefined)o.cashLegacyPaid=Number(o.paid||0);recalcOrderReceipts(o);}});closeModal();renderCurrentTab();showToast('Movimento registrado no caixa.');}catch(e){busy=false;alert(e.message);}};
+      let busy=false;document.getElementById('cash-save').onclick=async()=>{if(busy)return;try{const amount=opNumber('cash-amount'),date=opValue('cash-date'),description=opValue('cash-description'),type=opValue('cash-type');if(!Number.isFinite(amount)||amount<=0||!date||date>opToday()||!description)throw Error('Preencha data, descrição e valor positivo.');const o=orderId&&state.orders.find(x=>x.id===orderId);if(orderId&&(!o||o.deletedAt||o.status==='Cancelado'))throw Error('Pedido não disponível para receber.');if(o&&amount>Number(o.total)-Number(o.paid||0)+.005)throw Error('Valor maior que o saldo do pedido. Confira os pagamentos anteriores.');busy=true;await opTransaction(()=>{state.cashEntries=state.cashEntries||[];state.cashEntries.unshift({id:opId('cash'),type,amount:Number(amount.toFixed(2)),date,description,method:opValue('cash-method'),orderId:orderId||''});if(o){if(o.cashLegacyPaid===undefined)o.cashLegacyPaid=Number(o.paid||0);recalcOrderReceipts(o);}});closeModal();renderCurrentTab();showToast('Movimento registrado no caixa.');}catch(e){busy=false;alert(e.message);}};
     }
     async function voidCashEntry(id){const x=(state.cashEntries||[]).find(x=>x.id===id);if(!x||x.voided||!confirm('Estornar este movimento? Ele permanecerá no histórico e sairá do saldo.'))return;try{await opTransaction(()=>{x.voided=true;x.voidedAt=new Date().toISOString();const o=state.orders.find(o=>o.id===x.orderId);if(o)recalcOrderReceipts(o);});renderCurrentTab();}catch(e){alert(e.message);}}
     function renderCash(){
@@ -5975,7 +5977,7 @@
       try{
         const item=opValue('m-ord-item'),quantity=opNumber('m-ord-quantity'),total=opNumber('m-ord-total'),cost=opNumber('m-ord-cost');
         if(!item||!Number.isInteger(quantity)||quantity<1||!Number.isFinite(total)||total<0||!Number.isFinite(cost)||cost<0)throw Error('Confira item, quantidade, valor e custo.');
-        const prior=editId?state.orders.find(x=>x.id===editId):null;if(editId&&!prior)throw Error('Pedido removido.');
+        const prior=editId?state.orders.find(x=>x.id===editId):null;if(editId&&!prior)throw Error('Pedido removido.');if(prior?.deletedAt)throw Error('Pedido excluído. Restaure-o antes de editar.');
         if(prior?.inventoryApplied&&quantity!==Number(prior.quantity||1))throw Error('Este pedido já movimentou estoque. Preserve a quantidade e use um novo pedido para as unidades adicionais.');
         const clientId=opValue('m-ord-client');if(clientId&&!state.clients.some(c=>c.id===clientId))throw Error('Cliente removido.');
         const selected=prior?.inventoryApplied?'':(document.getElementById('m-ord-stock-deduct')?.value||'');
@@ -6004,7 +6006,7 @@
       const order=state.orders.find(x=>x.id===orderId),client=order&&state.clients.find(c=>c.id===order.clientId);if(!client)return alert('Vincule um cliente ao pedido.');if(order.status==='Cancelado')return alert('Pedido cancelado.');
       const options=giftCandidates(client);if(!options.length)return alert('Nenhum mimo elegível disponível para este cliente.');
       opDialog('Brinde da caixa · '+order.id,'<label>Escolha o mimo (custo crescente)</label><select id="order-gift-choice">'+options.map((x,i)=>'<option value="'+i+'">'+opEscape(x.item.name)+' · '+fmtBRL(x.cost)+' · '+x.label+'</option>').join('')+'</select><p>Confirmar baixa uma unidade e vincula o mimo ao pedido e ao histórico do cliente. Para dois mimos na mesma caixa, registre cada item.</p>','<button class="btn btn-primary" id="order-gift-save">Registrar mimo no pedido</button>');
-      let busy=false;document.getElementById('order-gift-save').onclick=async()=>{if(busy)return;try{const selected=options[opNumber('order-gift-choice')],o=state.orders.find(x=>x.id===orderId),c=o&&state.clients.find(c=>c.id===o.clientId);if(!o||o.status==='Cancelado'||!c||c.id!==client.id)throw Error('O pedido mudou. Feche e abra novamente.');const fresh=giftCandidates(c).find(x=>x.source===selected?.source&&x.item.id===selected?.item.id);if(!fresh)throw Error('Mimo indisponível ou já enviado.');busy=true;await opTransaction(()=>{fresh.item.qty=Number(fresh.item.qty)-1;const entry={id:opId('sentgift'),orderId,source:fresh.source,itemId:fresh.item.id,name:fresh.item.name,unitCost:fresh.cost,qty:1,sentAt:new Date().toISOString()};c.giftLog=c.giftLog||[];c.giftLog.push(entry);c.giftHistory=[c.giftHistory,fresh.item.name+' ('+new Date().toLocaleDateString('pt-BR')+' · '+orderId+')'].filter(Boolean).join(' · ');o.giftDeliveryIds=[...(o.giftDeliveryIds||[]),entry.id];});closeModal();renderCurrentTab();showToast('Mimo vinculado ao pedido, cliente e estoque.');}catch(e){busy=false;alert(e.message);}};
+      let busy=false;document.getElementById('order-gift-save').onclick=async()=>{if(busy)return;try{const selected=options[opNumber('order-gift-choice')],o=state.orders.find(x=>x.id===orderId),c=o&&state.clients.find(c=>c.id===o.clientId);if(!o||o.deletedAt||o.status==='Cancelado'||!c||c.id!==client.id)throw Error('O pedido mudou. Feche e abra novamente.');const fresh=giftCandidates(c).find(x=>x.source===selected?.source&&x.item.id===selected?.item.id);if(!fresh)throw Error('Mimo indisponível ou já enviado.');busy=true;await opTransaction(()=>{fresh.item.qty=Number(fresh.item.qty)-1;const entry={id:opId('sentgift'),orderId,source:fresh.source,itemId:fresh.item.id,name:fresh.item.name,unitCost:fresh.cost,qty:1,sentAt:new Date().toISOString()};c.giftLog=c.giftLog||[];c.giftLog.push(entry);c.giftHistory=[c.giftHistory,fresh.item.name+' ('+new Date().toLocaleDateString('pt-BR')+' · '+orderId+')'].filter(Boolean).join(' · ');o.giftDeliveryIds=[...(o.giftDeliveryIds||[]),entry.id];});closeModal();renderCurrentTab();showToast('Mimo vinculado ao pedido, cliente e estoque.');}catch(e){busy=false;alert(e.message);}};
     }
 
     const openOrderWithStockOriginal=openOrderModal;
@@ -6030,6 +6032,41 @@
         document.getElementById('order-stock-info').textContent='Disponível: '+product.qty+' un · '+fmtBRL(product.price)+'/un · serão baixadas '+qty+' unidade(s) ao salvar.';
       };
       select.onchange=fill;document.getElementById('m-ord-quantity').addEventListener('input',fill);
+    };
+
+    const deleteItemBeforeArchive=deleteItem;
+    deleteItem=function(collection,id){if(collection==='orders')return deleteOrderDialog(id);return deleteItemBeforeArchive(collection,id);};
+    function deleteOrderDialog(id){
+      const o=state.orders.find(x=>x.id===id);if(!o||o.deletedAt)return;
+      const stockMovement=o.inventoryApplied&&!o.stockReturnedAt;
+      opDialog('Excluir pedido '+o.id,'<p><strong>'+opEscape(o.item)+'</strong></p><p>O pedido sairá da lista e dos totais de vendas e poderá ser restaurado em Excluídos.</p>'+(stockMovement?'<label style="display:flex;gap:8px;margin:14px 0"><input id="delete-order-return" type="checkbox" style="width:auto" checked>Devolver '+Number(o.inventoryApplied.qty)+' unidade(s) à Pronta Entrega</label><p style="font-size:12px;color:var(--text-muted)">Desmarque se as unidades não estão fisicamente disponíveis. Insumos consumidos em lotes não serão repostos.</p>':'')+'<p style="font-size:12px;color:var(--text-muted)">Recebimentos continuam no caixa. Fretes comprados e brindes já enviados não serão cancelados ou estornados automaticamente.</p>','<button class="btn btn-danger" id="delete-order-confirm">Excluir pedido</button>');
+      let busy=false;document.getElementById('delete-order-confirm').onclick=async()=>{if(busy)return;try{
+        const current=state.orders.find(x=>x.id===id);if(!current||current.deletedAt)throw Error('Pedido já excluído.');
+        const returnStock=!!document.getElementById('delete-order-return')?.checked;
+        busy=true;await opTransaction(()=>{
+          if(returnStock&&current.inventoryApplied&&!current.stockReturnedAt){const p=state.products.find(x=>x.id===current.inventoryApplied.productId);if(!p)throw Error('Produto removido. Restaure seu cadastro ou desmarque a devolução ao estoque.');p.qty=Number(p.qty)+Number(current.inventoryApplied.qty);current.stockReturnedAt=new Date().toISOString();current.deletionReturnedStock=true;}
+          current.deletedAt=new Date().toISOString();
+        });closeModal();renderCurrentTab();showToast('Pedido excluído. Você pode restaurá-lo em Excluídos.');
+      }catch(e){busy=false;alert(e.message);}};
+    }
+    function showDeletedOrders(){
+      const rows=state.orders.filter(o=>o.deletedAt);
+      opDialog('Pedidos excluídos',rows.map(o=>'<div style="padding:12px 0;border-bottom:1px solid var(--border)"><strong>'+opEscape(o.id)+' · '+opEscape(o.item)+'</strong><p style="font-size:12px;color:var(--text-muted)">Excluído em '+new Date(o.deletedAt).toLocaleString('pt-BR')+(o.deletionReturnedStock?' · estoque devolvido':'')+(o.shippingCartId?' · frete preservado: '+opEscape(o.shippingCartId):'')+'</p><button class="btn btn-sm" onclick="restoreDeletedOrder(\''+o.id+'\')">Restaurar pedido</button></div>').join('')||'<p>Nenhum pedido excluído.</p>','');
+    }
+    async function restoreDeletedOrder(id){
+      const o=state.orders.find(x=>x.id===id);if(!o?.deletedAt)return;
+      if(!confirm('Restaurar este pedido?'+(o.deletionReturnedStock?' As unidades devolvidas serão baixadas novamente do estoque.':'')))return;
+      try{await opTransaction(()=>{
+        if(o.deletionReturnedStock){const p=state.products.find(x=>x.id===o.inventoryApplied.productId),qty=Number(o.inventoryApplied.qty);if(!p||Number(p.qty)<qty)throw Error('Estoque insuficiente para restaurar este pedido.');p.qty=Number(p.qty)-qty;delete o.stockReturnedAt;delete o.deletionReturnedStock;}
+        delete o.deletedAt;
+      });closeModal();renderCurrentTab();showToast('Pedido restaurado.');}catch(e){alert(e.message);}
+    }
+    const renderOrdersBeforeArchive=renderOrders;
+    renderOrders=function(){
+      renderOrdersBeforeArchive();
+      let button=document.getElementById('orders-deleted-button');
+      if(!button){button=document.createElement('button');button.id='orders-deleted-button';button.className='btn btn-sm';button.style.cssText='margin-bottom:12px';button.onclick=showDeletedOrders;document.getElementById('sec-orders').prepend(button);}
+      button.textContent='Excluídos ('+state.orders.filter(o=>o.deletedAt).length+')';
     };
 
     // Boot: verifica se é link público do cliente (?cadastro) ou importação (?importar)
