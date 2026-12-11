@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Escritório Cruzzata · Gestão, Precificação & Oficina</title>
+  <title>Cadastro de Cliente | Cruzzata</title>
+  <meta name="description" content="Fala, rider! Cadastre seu perfil, suas preferências de setup e seu endereço de envio na Cruzzata." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Cruzzata" />
+  <meta property="og:title" content="Cadastro de Cliente | Cruzzata" />
+  <meta property="og:description" content="Fala, rider! Cadastre seu perfil, suas preferências de setup e seu endereço de envio na Cruzzata." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Cadastro de Cliente | Cruzzata" />
+  <meta name="twitter:description" content="Fala, rider! Cadastre seu perfil, suas preferências de setup e seu endereço de envio na Cruzzata." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 1080'%3E%3Crect width='1080' height='1080' rx='180' fill='%2356ab2b'/%3E%3Cpath fill='%23ffffff' d='M317.59,156.29h513.31c1.67,0,3.02-1.36,3.02-3.02v-59.71c0-1.67-1.35-3.02-3.02-3.02H249.1c-1.67,0-3.02,1.35-3.02,3.02v747.95c0,1.67,1.35,3.03,3.02,3.03h581.8c1.67,0,3.02-1.36,3.02-3.03v-59.71c0-1.66-1.35-3.02-3.02-3.02H317.59c-1.66,0-3.02-1.35-3.02-3.02V159.31C314.57,157.64,315.93,156.29,317.59,156.29Z'/%3E%3Cpath fill='%23ffffff' d='M824.35,171.66h-489.11c-1.62,0-2.94,1.31-2.94,2.94v58.15c0,1.62,1.32,2.94,2.94,2.94h176.29c1.63,0,2.94,1.32,2.94,2.94v136.41c0,1.62-1.31,2.94-2.94,2.94h-18.3c-1.62,0-2.94,1.32-2.94,2.94v66.16c0,1.62,1.32,2.94,2.94,2.94h18.3c1.63,0,2.94,1.31,2.94,2.94v4.74c0,.79-.31,1.55-.88,2.1l-24.48,24.06c-.55.54-1.29.84-2.06.84h-105.88c-1.62,0-2.94,1.32-2.94,2.94v66.16c0,1.62,1.32,2.94,2.94,2.94h26.56c2.63,0,3.94,3.2,2.06,5.04l-76.61,75.26c-.56.56-.88,1.31-.88,2.1v121.33c0,1.63,1.32,2.94,2.94,2.94h489.11c1.62,0,2.94-1.31,2.94-2.94v-58.15c0-1.62-1.32-2.94-2.94-2.94h-450.56c-2.62,0-3.94-3.17-2.08-5.03l137.39-136.75c.55-.55,1.3-.86,2.07-.86h.36c1.63,0,2.94,1.32,2.94,2.94v128.28c0,1.62,1.32,2.94,2.95,2.94h66.15c1.63,0,2.94-1.32,2.94-2.94v-128.28c0-1.62,1.32-2.94,2.94-2.94h20.63c1.63,0,2.94-1.32,2.94-2.94v-66.16c0-1.62-1.31-2.94-2.94-2.94h-20.63c-1.62,0-2.94-1.31-2.94-2.94h0c0-.78.31-1.53.87-2.08l28.93-28.81c.56-.54,1.3-.85,2.08-.85h103.75c1.63,0,2.94-1.32,2.94-2.94v-66.16c0-1.62-1.31-2.94-2.94-2.94h-25.47c-2.62,0-3.94-3.18-2.08-5.03l131.83-131.22c.56-.55.87-1.3.87-2.09v-65.04C827.29,172.97,825.97,171.66,824.35,171.66ZM595.68,377.98h-6.23c-1.62,0-2.94-1.32-2.94-2.94v-136.41c0-1.62,1.32-2.94,2.94-2.94h145.08c2.63,0,3.94,3.19,2.06,5.04l-138.85,136.41C597.19,377.68,596.45,377.98,595.68,377.98Z'/%3E%3Ccircle fill='%23ffffff' cx='422.61' cy='321.23' r='65.28'/%3E%3Ccircle fill='%23ffffff' cx='679.19' cy='607.11' r='65.28'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -5660,6 +5668,7 @@
         renderClientPortal(false);
         return;
       }
+      document.title = 'Escritório Cruzzata · Gestão, Precificação & Oficina';
       checkUrlForClientIntake();
       await hubStartup();
       await tryRestoreActiveTabSession();
