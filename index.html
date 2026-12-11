@@ -987,6 +987,7 @@
       </a>
 
       <a class="nav-btn" data-tab="gifts" href="#aba=gifts" onclick="return navigateOfficeCategory(event, 'gifts')"><span class="nav-left">🎁 Brindes &amp; Mimos</span><span class="nav-badge" id="badge-gifts">0</span></a>
+<a class="nav-btn" data-tab="production" href="#aba=production" onclick="return navigateOfficeCategory(event, 'production')"><span class="nav-left">🛠️ Produção & Lotes</span></a><a class="nav-btn" data-tab="cash" href="#aba=cash" onclick="return navigateOfficeCategory(event, 'cash')"><span class="nav-left">💰 Caixa</span></a><a class="nav-btn" data-tab="logistics" href="#aba=logistics" onclick="return navigateOfficeCategory(event, 'logistics')"><span class="nav-left">📦 Logística & Envios</span></a>
       <div class="nav-group-label">Comunidade &amp; Gestão</div>
       <a class="nav-btn" data-tab="clients" href="#aba=clients" onclick="return navigateOfficeCategory(event, 'clients')">
         <span class="nav-left">🤝 Clientes &amp; Vínculo</span>
@@ -1157,7 +1158,7 @@
     <!-- ========================================== -->
     <section id="sec-pricing" class="section">
       <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
-        <button class="btn btn-sm" onclick="resetPricingForm()">Limpar Peça Atual</button>
+        <button class="btn btn-sm" onclick="resetPricingForm()">Limpar Peça Atual</button><button class="btn btn-sm" onclick="openProduction()">Registrar lote produzido</button>
       </div>
 
       <div class="pricing-layout">
@@ -1447,6 +1448,9 @@
     <!-- ========================================== -->
     <!-- 8. IDEIAS & PROJETOS FUTUROS               -->
     <!-- ========================================== -->
+<section id="sec-production" class="section"><div class="card"><div class="card-header"><h3>Produção & Lotes</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="openProduction()">Registrar lote produzido</button><button class="btn" onclick="openTestLot()">Anotar teste de molde</button></div></div></div><div class="grid-2" id="production-lots" style="margin-top:18px"></div></section>
+<section id="sec-cash" class="section"><div class="card"><div class="card-header"><h3>Movimentos efetivos de caixa</h3><button class="btn btn-primary" onclick="openCashEntry()">+ Entrada / saída</button></div><div class="form-row"><div><label>De</label><input type="date" id="cash-from" onchange="renderCash()"></div><div><label>Até</label><input type="date" id="cash-to" onchange="renderCash()"></div></div><p style="font-size:12px;color:var(--text-muted)">Saldo baseado apenas em lançamentos efetivos e saldo inicial. Custos estimados de produção não são saídas de caixa. Use Receber no pedido para vincular pagamentos sem duplicar receitas extras.</p></div><div class="grid-2" id="cash-kpis" style="margin:18px 0"></div><div id="cash-list" class="grid-2"></div></section>
+<section id="sec-logistics" class="section"><div class="grid-2" id="logistics-body"></div></section>
     <section id="sec-gifts" class="section"><div class="card" style="margin-bottom:18px"><div class="card-header"><h3>🎁 Brindes &amp; Mimos</h3><button class="btn btn-primary" onclick="openGiftModal()">+ Cadastrar brinde / mimo</button></div><p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">A sugestão compara o custo unitário destes brindes com o custo dos produtos da Pronta Entrega. Considera estoque disponível e o histórico de cada cliente. Itens com custo zero também participam.</p><div id="gifts-summary" style="margin-bottom:12px"></div><input type="search" id="gifts-search" placeholder="Buscar brinde ou categoria" oninput="renderGifts()"></div><div class="grid-3" id="gifts-grid"></div></section>
     <section id="sec-projects" class="section">
       <div id="projects-empty-guide"></div>
@@ -1496,7 +1500,7 @@
         </div>
       </div>
 
-      <div class="kpi-grid" id="rep-kpis"></div>
+      <div class="card" id="rep-cash-actual" style="margin-bottom:16px"></div><div class="kpi-grid" id="rep-kpis"></div>
 
       <div class="grid-2" style="margin-bottom:18px;">
         <div class="card">
@@ -1575,6 +1579,9 @@
         profitPct: 35
       },
       gifts: [],
+      productionLots: [],
+      cashEntries: [],
+      shippingConfig: {},
       savedPrices: [],
       clients: [],
       orders: [],
@@ -2243,6 +2250,9 @@
       dashboard: ['Visão Geral & Guia da Oficina', 'Acompanhe o preenchimento inicial e o resumo diário da Cruzzata'],
       orders: ['Pedidos & Encomendas', 'Controle completo de produção custom, sinais pagos e prazos de entrega'],
       pricing: ['Precificação Inteligente Cruzzata', 'Formação de preço baseada em insumos, ferramentas, hora técnica e lucro real'],
+      production: ['Produção & Lotes', 'Receitas, consumo de insumos, peças aprovadas e testes de molde'],
+      cash: ['Caixa da Cruzzata', 'Recebimentos com data e valor, receitas extras e despesas efetivas'],
+      logistics: ['Logística & Envios', 'Remetente, etiquetas de endereço e integração Melhor Envio'],
       gifts: ['Brindes & Mimos', 'Cadastre mimos, controle custos e estoque e escolha os próximos brindes dos clientes'],
       products: ['Estoque Pronta Entrega', 'Produtos finalizados disponíveis para venda imediata e eventos'],
       materials: ['Estoque de Matéria-Prima', 'Lâminas, cimento, azulejos, vinis, vernizes e insumos da oficina'],
@@ -2272,6 +2282,9 @@
       if (currentTab === 'pricing') initPricingTab();
       if (currentTab === 'products') renderProducts();
       if (currentTab === 'gifts') renderGifts();
+      if (currentTab === 'production') renderProduction();
+      if (currentTab === 'cash') renderCash();
+      if (currentTab === 'logistics') renderLogistics();
       if (currentTab === 'materials') renderMaterials();
       if (currentTab === 'tools') renderTools();
       if (currentTab === 'clients') renderClients();
@@ -2566,9 +2579,11 @@
             </td>
             <td>
               <div style="display:flex;gap:5px;">
-                <button class="btn btn-sm" onclick="openOrderModal('${o.id}')">Editar</button>
+                <button class="btn btn-sm" onclick="openOrderModal('${o.id}')">Editar</button><button class="btn btn-sm" onclick="cancelOperationalOrder('${o.id}')">Cancelar</button>
                 <button class="btn btn-sm btn-danger" onclick="deleteItem('orders','${o.id}')">✕</button>
               </div>
+              ${orderActionsHTML(o)}
+              ${(o.giftDeliveryIds||[]).length?'<small>Mimos vinculados: '+o.giftDeliveryIds.length+'</small>':''}
             </td>
           </tr>
         `;
@@ -2611,7 +2626,7 @@
         <div id="m-ord-client-preview" style="margin-bottom:12px;"></div>
         <div class="form-row">
           <div style="flex:2;">
-            <label>Item / Descrição do Pedido</label>
+            <label>Quantidade de unidades</label><input type="number" min="1" step="1" id="m-ord-quantity" value="${ord ? (ord.quantity || 1) : 1}"><label>Item / Descrição do Pedido</label>
             <input type="text" id="m-ord-item" value="${ord ? ord.item : ''}" placeholder="Ex: Deck 5-Ply Custom 34mm" />
           </div>
           <div>
@@ -2648,14 +2663,14 @@
           </div>
           <div>
             <label>Sinal / Valor Pago (R$)</label>
-            <input type="number" step="0.01" id="m-ord-paid" value="${ord ? ord.paid : '0'}" />
+            <small style="display:block;color:var(--text-muted)">Atualizado pelo botão Receber do pedido.</small><input readonly type="number" step="0.01" id="m-ord-paid" value="${ord ? ord.paid : '0'}" />
           </div>
           <div>
             <label>Custo Estimado Produção (R$)</label>
             <input type="number" step="0.01" id="m-ord-cost" value="${ord ? ord.costEst : '0'}" />
           </div>
         </div>
-        ${!ord && state.products.length ? `
+        ${!ord?.inventoryApplied && state.products.length ? `
         <div style="margin-bottom:12px;">
           <label>Dar Baixa Automática no Estoque Pronta Entrega? (Opcional)</label>
           <select id="m-ord-stock-deduct">${prodOptions}</select>
@@ -2783,7 +2798,7 @@
       el.innerHTML = pricingMaterials.map((m, idx) => `
         <div style="display:grid;grid-template-columns:2fr 85px 95px 85px auto;gap:6px;align-items:center;margin-bottom:6px;">
           <input type="text" value="${m.name}" onchange="pricingMaterials[${idx}].name=this.value;calcPricing()" />
-          <input type="number" step="0.01" value="${m.qty}" title="Quantidade" onchange="pricingMaterials[${idx}].qty=Number(this.value);calcPricing()" />
+          <input type="number" step="0.01" value="${m.qty}" title="Quantidade" onchange="pricingMaterials[${idx}].qty=Number(this.value);pricingMaterials[${idx}].stockQtyPerUnit=Number(this.value);calcPricing()" />
           <input type="number" step="0.01" value="${m.unitCost}" title="Custo Unitário" onchange="pricingMaterials[${idx}].unitCost=Number(this.value);calcPricing()" />
           <div style="font-family:var(--font-mono);font-size:12px;text-align:right;">${fmtBRL(m.qty * m.unitCost)}</div>
           <button class="btn btn-sm btn-danger" onclick="pricingMaterials.splice(${idx},1);renderPricingMaterialsList();calcPricing()">✕</button>
@@ -2797,7 +2812,7 @@
       const qty = Number(document.getElementById('pr-mat-qty').value || 1);
       const mat = state.materials.find(m => m.id === sel.value);
       if (!mat) return;
-      pricingMaterials.push({ name: `${mat.name} (${mat.unit})`, qty, unitCost: Number(mat.unitCost) });
+      pricingMaterials.push({ materialId:mat.id, stockQtyPerUnit:qty, name: `${mat.name} (${mat.unit})`, qty, unitCost: Number(mat.unitCost) });
       renderPricingMaterialsList();
       calcPricing();
     }
@@ -4449,7 +4464,7 @@
             ${c.notes ? `<div style="font-size:12px;color:var(--text-soft);margin-top:8px;">📝 ${c.notes}</div>` : ''}
 
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
-              <button class="btn btn-sm" onclick="viewClientHistory('${c.id}')">📜 Ver ${m.totalOrders} Pedido(s)</button>
+              <button class="btn btn-sm" onclick="newOrderForRider('${c.id}')">+ Novo Pedido para este Rider</button><button class="btn btn-sm" onclick="viewClientHistory('${c.id}')">📜 Ver ${m.totalOrders} Pedido(s)</button>
               <div style="display:flex;gap:5px;">
                 <button class="btn btn-sm" onclick="openClientModal('${c.id}')">Editar</button>
                 <button class="btn btn-sm btn-danger" onclick="deleteItem('clients','${c.id}')">✕</button>
@@ -4973,6 +4988,8 @@
       const estProfit = grossRev - estCost;
       const marginPct = grossRev > 0 ? (estProfit / grossRev) * 100 : 0;
 
+      const cashActual=cashTotals(state.cashEntries,...reportCashRange());
+      document.getElementById('rep-cash-actual').innerHTML='<h3>Caixa efetivo (lançamentos)</h3><p>Entradas: '+fmtBRL(cashActual.income)+' · Saídas: '+fmtBRL(cashActual.expense)+' · Saldo acumulado até o fim do período: <strong>'+fmtBRL(cashActual.balance)+'</strong></p>';
       document.getElementById('rep-kpis').innerHTML = `
         <div class="kpi-card">
           <div class="kpi-label">Receita Bruta do Período</div>
@@ -4980,7 +4997,7 @@
           <div class="kpi-sub">${orders.length} pedido(s) · Recebido: ${fmtBRL(received)}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Lucro Operacional Pedidos</div>
+          <div class="kpi-label">Resultado estimado dos pedidos</div>
           <div class="kpi-val">${fmtBRL(estProfit)}</div>
           <div class="kpi-sub">Margem média: ${marginPct.toFixed(1)}%</div>
         </div>
@@ -5785,6 +5802,209 @@
           await saveState();closeModal();renderCurrentTab();showToast('Brinde registrado e estoque atualizado!');
         }catch(err){fresh.item.qty=oldQty;Object.keys(customer).forEach(k=>delete customer[k]);Object.assign(customer,previous);busy=false;alert('Não foi possível salvar. Tente novamente.');}
       };openModal();
+    }
+
+    const opEscape=priceEscape;
+    function opId(prefix){return prefix+'_'+crypto.randomUUID();}
+    function opToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+    let opWorking=false;
+    async function opTransaction(change){
+      if(opWorking)throw new Error('Aguarde a gravação em andamento.');
+      opWorking=true;const previous=structuredClone(state);
+      try{const result=change();await saveState();return result;}catch(e){state=previous;throw e;}finally{opWorking=false;}
+    }
+    function opDialog(title,body,buttons){
+      document.getElementById('modal-content').innerHTML='<div class="modal-head"><h3>'+opEscape(title)+'</h3><button class="btn btn-sm" onclick="closeModal()">✕</button></div>'+body+'<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:18px"><button class="btn" onclick="closeModal()">Fechar</button>'+buttons+'</div>';openModal();
+    }
+    function opField(id,label,value='',type='text',extra=''){return '<div style="margin-bottom:10px"><label for="'+id+'">'+opEscape(label)+'</label><input id="'+id+'" type="'+type+'" value="'+opEscape(value)+'" '+extra+'></div>';}
+    function opValue(id){return document.getElementById(id).value.trim();}
+    function opNumber(id){return Number(opValue(id));}
+    function opSetup(c){return [c.deckSize&&'Largura: '+c.deckSize,c.deckHeight&&'Altura: '+c.deckHeight,c.deckType&&'Tipo: '+c.deckType,c.obstacleType&&'Obstáculo: '+c.obstacleType,c.handedness&&'Base: '+c.handedness,c.favColors&&'Cores: '+c.favColors].filter(Boolean).join(' · ');}
+    function newOrderForRider(id){const c=state.clients.find(x=>x.id===id);if(!c)return;openOrderModal();document.getElementById('m-ord-client').value=id;document.getElementById('m-ord-specs').value=opSetup(c);updateOrderClientPreview();}
+    function productionPlan(recipe,good,rejected,mappings,withWaste){
+      if(!recipe?.recipe?.materials?.length)throw new Error('Esta receita não tem composição detalhada. Abra a precificação e salve os insumos antes de produzir.');
+      if(!Number.isInteger(good)||good<1||!Number.isInteger(rejected)||rejected<0)throw new Error('Informe quantidades inteiras: aprovadas maior que zero e refugadas não negativas.');
+      const factor=withWaste?1+Number(recipe.recipe.fields['pr-waste-pct']||0)/100:1;
+      if(!Number.isFinite(factor)||factor<1)throw new Error('Percentual de perda inválido.');
+      const totals=new Map(),lines=[];
+      recipe.recipe.materials.forEach((line,i)=>{
+        const map=mappings[i];if(!map||!map.id)throw new Error('Vincule cada insumo ao estoque ou escolha Sem controle de estoque.');
+        const qty=Number(map.qty);if(!Number.isFinite(qty)||qty<0)throw new Error('Quantidade de insumo inválida.');
+        if(map.id==='ignore'){if(!Number.isFinite(Number(line.unitCost))||Number(line.unitCost)<0)throw Error('Custo inválido na receita.');lines.push({name:line.name,qtyPerUnit:qty,untracked:true});return;}
+        const material=state.materials.find(x=>x.id===map.id);if(!material)throw new Error('Um insumo foi removido do estoque.');
+        if(!Number.isFinite(Number(material.qty))||!Number.isFinite(Number(material.unitCost))||Number(material.unitCost)<0)throw Error('Quantidade ou custo inválido no cadastro de '+material.name+'.');
+        const used=Number((qty*(good+rejected)*factor).toFixed(6));
+        const entry=totals.get(material.id)||{materialId:material.id,name:material.name,unit:material.unit,qty:0,unitCost:Number(material.unitCost||0)};entry.qty=Number((entry.qty+used).toFixed(6));totals.set(material.id,entry);
+        lines.push({name:line.name,materialId:material.id,qtyPerUnit:qty,unit:material.unit});
+      });
+      for(const used of totals.values()){const m=state.materials.find(x=>x.id===used.materialId);if(Number(m.qty)+1e-8<used.qty)throw new Error('Estoque insuficiente: '+m.name+'. Necessário '+used.qty+' '+m.unit+'; disponível '+m.qty+'.');}
+      if(!Number.isFinite(Number(recipe.laborCost||0))||Number(recipe.laborCost||0)<0)throw Error('Custo de mão de obra inválido.');
+      return {consumption:[...totals.values()],lines,good,rejected,attempts:good+rejected,withWaste};
+    }
+    function openProduction(orderId){
+      const order=orderId?state.orders.find(x=>x.id===orderId):null;
+      if(order?.productionBatchId)return alert('Este pedido já foi produzido. Confira o lote vinculado.');
+      const recipes=state.savedPrices.filter(x=>x.recipe?.materials?.length);
+      if(!recipes.length)return alert('Salve uma precificação com composição completa. Registros antigos com apenas totais não permitem baixar insumos.');
+      opDialog('Registrar lote produzido','<label>Receita da Precificação</label><select id="batch-recipe">'+recipes.map(r=>'<option value="'+r.id+'">'+opEscape(r.name)+'</option>').join('')+'</select><div class="form-row">'+opField('batch-good','Unidades aprovadas',order?.quantity||1,'number','min="1" step="1"')+opField('batch-rejected','Refugadas / consumiram insumos',0,'number','min="0" step="1"')+'</div><div class="form-row">'+opField('batch-mold','Molde / largura')+opField('batch-plies','Número de lâminas',5,'number','min="1" step="1"')+opField('batch-press','Tempo de prensa (minutos)',0,'number','min="0" step="0.1"')+'</div>'+opField('batch-date','Data da produção',opToday(),'date')+opField('batch-notes','Resultado / observações')+'<label style="display:flex;gap:8px"><input id="batch-waste" type="checkbox" style="width:auto">Somar a perda percentual da receita ao consumo físico</label><p style="font-size:12px;color:var(--text-muted);margin:12px 0">Vincule os insumos e confira as quantidades por peça na MESMA unidade do estoque. Não há conversão automática entre gramas, quilos, folhas e unidades. Refugos consomem insumos, mas não entram na Pronta Entrega.</p><div id="batch-mappings"></div><div id="batch-plan" style="margin-top:12px"></div>','<button class="btn" id="batch-preview">Conferir consumo</button><button class="btn btn-primary" id="batch-save">Confirmar produção</button>');
+      let recipeVersion;
+      const chosen=()=>state.savedPrices.find(x=>x.id===opValue('batch-recipe'));
+      const render=()=>{const r=chosen();recipeVersion=JSON.stringify(r);document.getElementById('batch-mappings').innerHTML=r.recipe.materials.map((m,i)=>'<div style="border-bottom:1px solid var(--border);padding:10px 0"><strong>'+opEscape(m.name)+'</strong><div class="form-row"><div><label>Origem no estoque</label><select id="batch-map-'+i+'"><option value="">Vincular insumo…</option>'+state.materials.map(x=>'<option value="'+x.id+'" '+(m.materialId===x.id?'selected':'')+'>'+opEscape(x.name)+' · '+opEscape(x.unit)+' · '+Number(x.qty)+' disponíveis</option>').join('')+'<option value="ignore" '+(m.noStockControl?'selected':'')+'>Sem controle de estoque (informado por mim)</option></select></div>'+opField('batch-unit-'+i,'Quantidade por peça',m.stockQtyPerUnit??m.qty,'number','min="0" step="0.000001"')+'</div></div>').join('');};render();
+      document.getElementById('batch-recipe').onchange=render;
+      const mapping=()=>chosen().recipe.materials.map((_,i)=>({id:opValue('batch-map-'+i),qty:opNumber('batch-unit-'+i)}));
+      const plan=()=>productionPlan(chosen(),opNumber('batch-good'),opNumber('batch-rejected'),mapping(),document.getElementById('batch-waste').checked);
+      document.getElementById('batch-preview').onclick=()=>{try{const p=plan();document.getElementById('batch-plan').textContent=p.consumption.map(x=>x.name+': '+x.qty+' '+x.unit).join(' · ')||'Sem baixa: todos os insumos foram definidos sem controle de estoque.';}catch(e){alert(e.message);}};
+      let busy=false;
+      document.getElementById('batch-save').onclick=async()=>{if(busy)return;try{
+        if(JSON.stringify(chosen())!==recipeVersion)throw Error('A receita mudou. Feche e reabra o lote para conferir.');
+        const p=plan(),r=chosen(),o=orderId&&state.orders.find(x=>x.id===orderId);
+        if(orderId&&(!o||o.status==='Cancelado'||o.productionBatchId||o.inventoryApplied))throw Error('Pedido removido, cancelado ou já atendido.');
+        if(o&&p.good<Number(o.quantity||1))throw Error('As aprovadas precisam atender à quantidade do pedido.');
+        if(!opValue('batch-date')||opNumber('batch-press')<0||!Number.isInteger(opNumber('batch-plies'))||opNumber('batch-plies')<1)throw Error('Confira data, lâminas e tempo de prensa.');
+        if(!confirm('Confirmar baixa dos insumos para '+p.attempts+' peças e entrada de '+p.good+' aprovadas?'+(o?' O pedido usará '+(o.quantity||1)+' unidades desse lote.':'')))return;
+        busy=true;
+        await opTransaction(()=>{
+          p.consumption.forEach(x=>{const m=state.materials.find(y=>y.id===x.materialId);m.qty=Number((Number(m.qty)-x.qty).toFixed(6));});
+          const raw=p.consumption.reduce((n,x)=>n+x.qty*x.unitCost,0);
+          const untracked=r.recipe.materials.reduce((n,x,i)=>n+(p.lines[i].untracked?Number(p.lines[i].qtyPerUnit)*Number(x.unitCost||0)*p.attempts*(p.withWaste?1+Number(r.recipe.fields['pr-waste-pct']||0)/100:1):0),0);
+          const cost=(raw+untracked+Number(r.laborCost||0)*p.attempts)/p.good;
+          let product=state.products.find(x=>x.recipeId===r.id||x.savedPriceId===r.id);
+          if(!product){product={id:opId('p'),sku:'CZZT-'+Date.now().toString().slice(-7),name:r.name,category:r.cat,specs:'Produção por lote',cost,price:Number(r.finalPrice),qty:0,minQty:2,recipeId:r.id,savedPriceId:r.id};state.products.unshift(product);}
+          const prior=Number(product.qty||0);product.cost=(prior*Number(product.cost||0)+p.good*cost)/(prior+p.good);product.qty=prior+p.good;
+          const batch={id:opId('lot'),kind:'production',date:opValue('batch-date'),recipeId:r.id,name:r.name,productId:product.id,orderId:orderId||'',mold:opValue('batch-mold'),plies:opNumber('batch-plies'),pressMinutes:opNumber('batch-press'),notes:opValue('batch-notes'),...p,unitCost:cost};
+          state.productionLots=state.productionLots||[];state.productionLots.unshift(batch);
+          r.recipe.materials.forEach((x,i)=>{const l=p.lines[i];x.materialId=l.materialId||null;x.noStockControl=!!l.untracked;x.stockQtyPerUnit=l.qtyPerUnit;});
+          if(o){product.qty-=Number(o.quantity||1);o.productionBatchId=batch.id;o.inventoryApplied={productId:product.id,qty:Number(o.quantity||1),date:opToday()};o.costEst=cost*Number(o.quantity||1);}
+        });closeModal();renderCurrentTab();showToast('Lote registrado: insumos baixados e estoque atualizado.');
+      }catch(e){busy=false;alert(e.message);}};
+    }
+    function openTestLot(){
+      opDialog('Anotar lote de teste',opField('test-date','Data',opToday(),'date')+opField('test-mold','Molde / largura')+'<div class="form-row">'+opField('test-plies','Lâminas',5,'number','min="1"')+opField('test-press','Tempo de prensa (min)',0,'number','min="0"')+opField('test-good','Aprovadas',0,'number','min="0"')+opField('test-bad','Refugadas',0,'number','min="0"')+'</div>'+opField('test-notes','Resultado / observações')+'<p style="font-size:12px;color:var(--text-muted)">Apenas anotação de teste. Para movimentar estoque, use Registrar lote produzido.</p>','<button class="btn btn-primary" id="test-save">Salvar teste</button>');
+      document.getElementById('test-save').onclick=async()=>{try{const good=opNumber('test-good'),bad=opNumber('test-bad');if(!opValue('test-date')||!opValue('test-mold')||![good,bad,opNumber('test-plies')].every(Number.isInteger)||good<0||bad<0||opNumber('test-plies')<1||opNumber('test-press')<0)throw Error('Confira molde, data e quantidades.');await opTransaction(()=>{state.productionLots=state.productionLots||[];state.productionLots.unshift({id:opId('test'),kind:'test',date:opValue('test-date'),mold:opValue('test-mold'),plies:opNumber('test-plies'),pressMinutes:opNumber('test-press'),good,rejected:bad,notes:opValue('test-notes')});});closeModal();renderCurrentTab();}catch(e){alert(e.message);}};
+    }
+    function renderProduction(){const el=document.getElementById('production-lots');el.innerHTML=(state.productionLots||[]).map(x=>'<div class="card"><h3>'+opEscape(x.name||x.mold||'Teste')+'</h3><p>'+fmtDate(x.date)+' · '+(x.kind==='production'?'Produção':'Anotação de teste')+' · '+opEscape(x.id)+'</p><p>Molde: '+opEscape(x.mold||'Não informado')+' · '+x.plies+' lâminas · Prensa: '+x.pressMinutes+' min</p><p>'+x.good+' aprovadas · '+x.rejected+' refugadas · Aproveitamento: '+((x.good+x.rejected)?(100*x.good/(x.good+x.rejected)).toFixed(1):'0')+'%</p><p>'+opEscape(x.notes||'')+'</p>'+(x.consumption?'<small>Consumo: '+x.consumption.map(m=>opEscape(m.name)+': '+m.qty+' '+opEscape(m.unit)).join(' · ')+'</small>':'')+'</div>').join('')||'<div class="card">Nenhum lote registrado.</div>';}
+    function cashTotals(entries,from='',to=''){
+      const valid=(entries||[]).filter(x=>!x.voided);const prior=valid.filter(x=>from&&x.date<from).reduce((n,x)=>n+(x.type==='expense'?-1:1)*Number(x.amount),0);
+      const period=valid.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));
+      const income=period.filter(x=>x.type!=='expense').reduce((n,x)=>n+Number(x.amount),0),expense=period.filter(x=>x.type==='expense').reduce((n,x)=>n+Number(x.amount),0);
+      return {income,expense,prior,balance:prior+income-expense,period};
+    }
+    function recalcOrderReceipts(order){order.paid=Number(order.cashLegacyPaid||0)+(state.cashEntries||[]).filter(x=>!x.voided&&x.type==='receipt'&&x.orderId===order.id).reduce((n,x)=>n+Number(x.amount),0);}
+    function openCashEntry(orderId){
+      const order=orderId&&state.orders.find(x=>x.id===orderId);
+      opDialog(order?'Receber pagamento · '+order.id:'Lançamento de caixa','<label>Tipo</label><select id="cash-type">'+(order?'<option value="receipt">Recebimento de pedido</option>':'<option value="expense">Despesa avulsa</option><option value="income">Receita extra (sem pedido)</option><option value="opening">Saldo inicial em caixa</option>')+'</select>'+opField('cash-date','Data do movimento',opToday(),'date')+opField('cash-amount','Valor (R$)',order?Math.max(0,Number(order.total)-Number(order.paid||0)).toFixed(2):'','number','min="0.01" step="0.01"')+opField('cash-description','Descrição',order?'Recebimento '+order.id:'')+'<label>Forma / conta</label><select id="cash-method"><option>Pix</option><option>Dinheiro</option><option>Conta bancária</option><option>Cartão (valor líquido recebido)</option><option>Outro</option></select>'+(!order?'<p style="font-size:12px;color:var(--text-muted)">Para receber um pedido, use Receber na lista de pedidos. Saldos pagos anteriores não são incluídos automaticamente no caixa: registre o saldo inicial conferido, sem repetir recebimentos antigos.</p>':''),'<button class="btn btn-primary" id="cash-save">Registrar movimento</button>');
+      let busy=false;document.getElementById('cash-save').onclick=async()=>{if(busy)return;try{const amount=opNumber('cash-amount'),date=opValue('cash-date'),description=opValue('cash-description'),type=opValue('cash-type');if(!Number.isFinite(amount)||amount<=0||!date||date>opToday()||!description)throw Error('Preencha data, descrição e valor positivo.');const o=orderId&&state.orders.find(x=>x.id===orderId);if(orderId&&(!o||o.status==='Cancelado'))throw Error('Pedido não disponível para receber.');if(o&&amount>Number(o.total)-Number(o.paid||0)+.005)throw Error('Valor maior que o saldo do pedido. Confira os pagamentos anteriores.');busy=true;await opTransaction(()=>{state.cashEntries=state.cashEntries||[];state.cashEntries.unshift({id:opId('cash'),type,amount:Number(amount.toFixed(2)),date,description,method:opValue('cash-method'),orderId:orderId||''});if(o){if(o.cashLegacyPaid===undefined)o.cashLegacyPaid=Number(o.paid||0);recalcOrderReceipts(o);}});closeModal();renderCurrentTab();showToast('Movimento registrado no caixa.');}catch(e){busy=false;alert(e.message);}};
+    }
+    async function voidCashEntry(id){const x=(state.cashEntries||[]).find(x=>x.id===id);if(!x||x.voided||!confirm('Estornar este movimento? Ele permanecerá no histórico e sairá do saldo.'))return;try{await opTransaction(()=>{x.voided=true;x.voidedAt=new Date().toISOString();const o=state.orders.find(o=>o.id===x.orderId);if(o)recalcOrderReceipts(o);});renderCurrentTab();}catch(e){alert(e.message);}}
+    function renderCash(){
+      const from=document.getElementById('cash-from').value,to=document.getElementById('cash-to').value;
+      if(from&&to&&from>to){document.getElementById('cash-kpis').textContent='A data inicial precisa vir antes da final.';return;}
+      const t=cashTotals(state.cashEntries,from,to);
+      document.getElementById('cash-kpis').innerHTML=[['Saldo anterior',t.prior],['Entradas no período',t.income],['Saídas no período',t.expense],['Saldo de caixa até a data final',t.balance]].map(([l,v])=>'<div class="card"><small>'+l+'</small><h3>'+fmtBRL(v)+'</h3></div>').join('');
+      document.getElementById('cash-list').innerHTML=(state.cashEntries||[]).filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<div class="card" style="opacity:'+(x.voided?'.55':'1')+'"><strong>'+fmtDate(x.date)+' · '+opEscape(x.description)+'</strong><p>'+opEscape(x.method)+' · '+(x.type==='expense'?'Saída':'Entrada')+' · '+fmtBRL(x.amount)+(x.voided?' · ESTORNADO':'')+'</p>'+(!x.voided?'<button class="btn btn-sm" onclick="voidCashEntry(\''+x.id+'\')">Estornar</button>':'')+'</div>').join('')||'<div class="card">Nenhum movimento neste período.</div>';
+    }
+    function orderActionsHTML(o){return '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px"><button class="btn btn-sm" onclick="openCashEntry(\''+o.id+'\')">Receber</button><button class="btn btn-sm" onclick="openProduction(\''+o.id+'\')" '+(o.productionBatchId||o.inventoryApplied?'disabled':'')+'>Produzir</button><button class="btn btn-sm" onclick="openOrderGift(\''+o.id+'\')">Brinde</button><button class="btn btn-sm" onclick="openOrderShipping(\''+o.id+'\')">Envio / etiqueta</button></div>';}
+    function reportCashRange(){
+      const period=document.getElementById('rep-period').value,today=opToday(),now=new Date();
+      if(period==='month')return [today.slice(0,7)+'-01',today];
+      if(period==='year')return [today.slice(0,4)+'-01-01',today];
+      if(period==='90d'){const start=new Date(now);start.setDate(start.getDate()-90);return [start.getFullYear()+'-'+String(start.getMonth()+1).padStart(2,'0')+'-'+String(start.getDate()).padStart(2,'0'),today];}
+      if(period==='custom')return [document.getElementById('rep-start').value,document.getElementById('rep-end').value];
+      return ['',today];
+    }
+
+    const SENDER_DEFAULT={name:'',document:'',company_document:'',phone:'',email:'',address:'Rua Augusto Faustino Ouverney',number:'421',complement:'Casa 08 térreo',district:'Ponte da Saudade',city:'Nova Friburgo',state_abbr:'RJ',postal_code:'28615030',state_register:''};
+    const partyFields=[['name','Nome / razão social'],['document','CPF (se pessoa física)'],['company_document','CNPJ (se empresa)'],['phone','Telefone com DDD'],['email','E-mail'],['address','Rua'],['number','Número'],['complement','Complemento'],['district','Bairro'],['city','Cidade'],['state_abbr','UF'],['postal_code','CEP'],['state_register','Inscrição estadual (se empresa)']];
+    function partyForm(prefix,party){return partyFields.map(([key,label])=>opField(prefix+'-'+key,label,party[key]||'')).join('');}
+    function partyRead(prefix){return Object.fromEntries(partyFields.map(([key])=>[key,['document','company_document','phone','postal_code'].includes(key)?contactDigits(opValue(prefix+'-'+key)):opValue(prefix+'-'+key)]));}
+    function senderConfig(){opDialog('Remetente fixo da Cruzzata',partyForm('sender',{...SENDER_DEFAULT,...(state.shippingConfig?.sender||{})}),'<button class="btn btn-primary" id="sender-save">Salvar remetente</button>');document.getElementById('sender-save').onclick=async()=>{try{const p=partyRead('sender');if(!p.name||!/^\d{8}$/.test(p.postal_code))throw Error('Informe o nome / razão social e o CEP. Complete documentos, telefone e e-mail antes de comprar etiquetas.');await opTransaction(()=>{state.shippingConfig={...(state.shippingConfig||{}),sender:p};});closeModal();showToast('Remetente salvo no hub.');}catch(e){alert(e.message);}};}
+    function clientParty(c){return {name:c.name,document:contactDigits(c.cpf),phone:contactDigits(c.phone),email:c.email||'',address:c.street,number:c.number,complement:c.complement,district:c.neighborhood,city:c.city,state_abbr:c.uf,postal_code:contactDigits(c.cep)};}
+    function printAddressLabel(order,format){
+      const c=state.clients.find(x=>x.id===order.clientId),sender={...SENDER_DEFAULT,...(state.shippingConfig?.sender||{})};if(!c)return alert('Vincule o destinatário ao pedido.');
+      if(!sender.name)return alert('Complete o remetente na área de Logística.');
+      const to=order.shipmentDraft?.to||clientParty(c);
+      if(!to.name||!to.address||!to.city||contactDigits(to.postal_code).length!==8)return alert('Complete o endereço e o CEP do destinatário.');
+      const popup=window.open('','_blank');if(!popup)return alert('Permita abrir a janela de impressão.');popup.opener=null;
+      const logo=document.querySelector('.brand-box svg')?.cloneNode(true);if(logo){logo.querySelectorAll('[fill]').forEach(x=>x.setAttribute('fill','#111'));logo.setAttribute('style','max-width:50mm;max-height:25mm;width:auto;height:auto');}
+      const address=p=>[p.address+', '+(p.number||'S/N'),p.complement,p.district,p.city+' / '+p.state_abbr,'CEP: '+p.postal_code].filter(Boolean).map(opEscape).join('<br>');
+      popup.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Endereço · '+opEscape(order.id)+'</title><style>@page{size:'+(format==='A4'?'A4':'100mm 150mm')+';margin:'+(format==='A4'?'10mm':'3mm')+'}*{box-sizing:border-box}body{font:12px Arial;color:#111;margin:0}.label{width:94mm;min-height:140mm;border:1px solid #222;padding:5mm;overflow-wrap:anywhere}h2{font-size:18px;margin:3mm 0}p{line-height:1.45;margin:2mm 0}.from{font-size:10px;border-top:1px solid #222;padding-top:3mm;margin-top:5mm}.help{font-size:10px;margin-bottom:3mm}@media print{.help{display:none}}</style></head><body><div class="help">Etiqueta de endereço; não substitui a etiqueta oficial de postagem. Imprimir em escala 100%.</div><div class="label">'+(logo?.outerHTML||'<strong>CRUZZATA</strong>')+'<p>Pedido '+opEscape(order.id)+'</p><h2>DESTINATÁRIO</h2><p><strong>'+opEscape(to.name)+'</strong><br>'+address(to)+'</p><p>Contato: '+opEscape(to.phone||'')+'</p><div class="from"><strong>REMETENTE: '+opEscape(sender.name)+'</strong><p>'+address(sender)+'</p><p>'+opEscape(sender.phone)+'</p></div></div></body></html>');popup.document.close();setTimeout(()=>popup.print(),350);
+    }
+    async function shippingRequest(action,data={}){
+      const url=hubConfig?.url||getCloudIntakeUrl(),token=hubConfig?.token||(getVaultMeta()||{}).cloudAdminToken;if(!token)throw Error('Conecte o hub com sua senha privada antes de usar o Melhor Envio.');
+      const response=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token,...data})});
+      const result=await response.json();if(result.protocol!=='CRUZZATA_SHIPPING_V1')throw Error('Adicione o arquivo Shipping.gs, ajuste a rota no Código.gs e publique uma nova versão do Apps Script.');if(!result.ok)throw Error(result.error||'O serviço não confirmou a operação.');return result.job;
+    }
+    function shippingStateName(status){return ({quoted:'Cotado',cart:'No carrinho, ainda não pago',creating:'Criação em andamento',creation_uncertain:'Criação incerta: confira o painel',paying:'Pagamento em andamento',payment_uncertain:'Pagamento incerto: confira o painel antes de repetir',paid:'Pago',generated:'Etiqueta gerada',printed:'Etiqueta pronta'})[status]||status;}
+    function renderLogistics(){const sender={...SENDER_DEFAULT,...(state.shippingConfig?.sender||{})};document.getElementById('logistics-body').innerHTML='<div class="card"><h3>Remetente</h3><p>'+opEscape(sender.name||'Complete o nome / razão social')+'</p><p>'+opEscape(sender.address)+', '+opEscape(sender.number)+' · '+opEscape(sender.complement)+'</p><p>'+opEscape(sender.district)+' · '+opEscape(sender.city)+'/'+opEscape(sender.state_abbr)+' · '+opEscape(sender.postal_code)+'</p><button class="btn" onclick="senderConfig()">Editar remetente fixo</button></div><div class="card"><h3>Envios por pedido</h3><p>Abra Envio / etiqueta na lista de pedidos para imprimir endereços, cotar frete, criar o envio e gerar a etiqueta oficial. O acesso à API é configurado no Apps Script; o token do Melhor Envio não fica no HTML.</p><button class="btn" onclick="switchTab(\'orders\')">Ir para Pedidos</button></div>';}
+    function openOrderShipping(orderId){
+      const order=state.orders.find(x=>x.id===orderId),c=order&&state.clients.find(x=>x.id===order.clientId);if(!order)return;if(!c)return alert('Vincule um cliente ao pedido para puxar o endereço completo.');
+      const draft=order.shipmentDraft||{};
+      opDialog('Envio · '+order.id,'<p><strong>'+opEscape(c.name)+'</strong> · '+opEscape(formatClientAddressOneLine(c))+'</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0"><button class="btn btn-sm" id="ship-label-small">Endereço 10×15 cm com logo</button><button class="btn btn-sm" id="ship-label-a4">Endereço em A4 com logo</button></div><div class="form-row">'+opField('ship-height','Altura do pacote (cm)',draft.height||'','number','min="0.1" step="0.1"')+opField('ship-width','Largura (cm)',draft.width||'','number','min="0.1" step="0.1"')+opField('ship-length','Comprimento (cm)',draft.length||'','number','min="0.1" step="0.1"')+opField('ship-weight','Peso total embalado (kg)',draft.weight||'','number','min="0.001" step="0.001"')+'</div><div class="form-row">'+opField('ship-product','Conteúdo declarado',draft.productName||order.item)+opField('ship-qty','Quantidade de itens',draft.quantity||order.quantity||1,'number','min="1" step="1"')+opField('ship-value','Valor total declarado (R$)',draft.value??order.total,'number','min="0" step="0.01"')+'</div><label>Natureza do envio</label><select id="ship-commercial"><option value="commercial">Venda comercial (chave NF-e)</option><option value="noncommercial">Envio não comercial (declaração de conteúdo)</option></select>'+opField('ship-invoice','Chave da NF-e (44 dígitos)',draft.invoiceKey||'')+'<details><summary>Conferir / ajustar destinatário para esta etiqueta</summary>'+partyForm('dest',draft.to||clientParty(c))+'</details><p style="font-size:12px;color:var(--text-muted);margin-top:12px">Informe as medidas reais do pacote pronto. A etiqueta de endereço com logo é separada do documento oficial da transportadora. O remetente é configurado na área Logística.</p><div id="ship-result" style="margin-top:14px"></div>','<button class="btn btn-primary" id="ship-quote">Calcular frete</button><button class="btn" id="ship-resume">Consultar envio já iniciado</button>');
+      document.getElementById('ship-commercial').value=draft.commercial===false?'noncommercial':'commercial';
+      document.getElementById('ship-label-small').onclick=()=>printAddressLabel({...order,shipmentDraft:{to:partyRead('dest')}},'10x15');document.getElementById('ship-label-a4').onclick=()=>printAddressLabel({...order,shipmentDraft:{to:partyRead('dest')}},'A4');
+      let busy=false;
+      const show=job=>{
+        const el=document.getElementById('ship-result');if(!el)return;
+        el.innerHTML='<strong>'+(job.environment==='sandbox'?'HOMOLOGAÇÃO · ':'PRODUÇÃO · ')+opEscape(shippingStateName(job.status))+'</strong>'+(job.error?'<p>'+opEscape(job.error)+'</p>':'')+'<p>Identificador: '+opEscape(job.id)+'</p>'+(job.cartId?'<p>Envio Melhor Envio: '+opEscape(job.cartId)+'</p>':'')+'<select id="ship-service">'+(job.quotes||[]).map(x=>'<option value="'+x.id+'" '+(String(job.selected?.id)===String(x.id)?'selected':'')+'>'+opEscape(x.company)+' '+opEscape(x.name)+' · '+fmtBRL(x.price)+' · '+opEscape(x.days)+' dias</option>').join('')+'</select><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="ship-cart">1. Criar no carrinho</button><button class="btn" id="ship-pay">2. Confirmar compra</button><button class="btn" id="ship-print">3. Gerar / abrir etiqueta oficial</button></div>';
+        document.getElementById('ship-cart').disabled=job.status!=='quoted';document.getElementById('ship-pay').disabled=job.status!=='cart';document.getElementById('ship-print').disabled=!job.cartId;
+        const action=async(type)=>{if(busy)return;try{
+          if(type==='shipping_checkout'&&!confirm('Comprar este frete por '+fmtBRL(job.cartPrice??job.selected?.price)+' na carteira Melhor Envio? Ambiente: '+job.environment+'. A compra pode gerar cobrança.'))return;
+          busy=true;
+          const updated=await shippingRequest(type,{jobId:job.id,serviceId:opValue('ship-service'),confirmCharge:type==='shipping_checkout',confirmedPrice:job.cartPrice??job.selected?.price});
+          const o=state.orders.find(x=>x.id===orderId);if(o){o.shippingJobId=updated.id;o.shippingStatus=updated.status;o.shippingCartId=updated.cartId||null;await saveState();}
+          show(updated);
+          if(updated.printUrl){const link=document.createElement('a');link.href=updated.printUrl;link.target='_blank';link.rel='noopener noreferrer';link.className='btn btn-primary';link.textContent='Abrir PDF oficial da etiqueta';document.getElementById('ship-result').appendChild(link);}
+        }catch(e){alert(e.message);}finally{busy=false;}};
+        document.getElementById('ship-cart').onclick=()=>action('shipping_cart');document.getElementById('ship-pay').onclick=()=>action('shipping_checkout');document.getElementById('ship-print').onclick=()=>action('shipping_print');
+      };
+      document.getElementById('ship-resume').onclick=async()=>{if(busy)return;try{const o=state.orders.find(x=>x.id===orderId);if(!o?.shippingJobId)throw Error('Nenhum envio salvo neste pedido.');busy=true;show(await shippingRequest('shipping_status',{jobId:o.shippingJobId}));}catch(e){alert(e.message);}finally{busy=false;}};
+      document.getElementById('ship-quote').onclick=async()=>{if(busy)return;try{
+        const o=state.orders.find(x=>x.id===orderId);if(!o)throw Error('Pedido removido.');
+        if(o.shippingJobId&&!confirm('Este pedido já tem uma cotação/envio. Criar outra não cancela o anterior e pode gerar etiquetas duplicadas. Deseja uma nova cotação?'))return;
+        const volume=Object.fromEntries(['height','width','length','weight'].map(k=>[k,opNumber('ship-'+k)]));const qty=opNumber('ship-qty'),value=opNumber('ship-value'),productName=opValue('ship-product');
+        if(!Object.values(volume).every(v=>Number.isFinite(v)&&v>0)||!Number.isInteger(qty)||qty<1||!Number.isFinite(value)||value<0||!productName)throw Error('Confira medidas, peso, conteúdo, quantidade e valor.');
+        const from={...SENDER_DEFAULT,...(state.shippingConfig?.sender||{})},to=partyRead('dest'),commercial=opValue('ship-commercial')==='commercial',invoiceKey=contactDigits(opValue('ship-invoice'));
+        const shipment={from,to,volume,products:[{name:productName,quantity:qty,unitary_value:Number((value/qty).toFixed(2))}],value,commercial,invoiceKey};
+        busy=true;document.getElementById('ship-result').textContent='Consultando o Melhor Envio…';
+        const job=await shippingRequest('shipping_quote',{orderId,shipment});
+        o.shipmentDraft={...volume,quantity:qty,value,productName,to,commercial,invoiceKey};o.shippingJobId=job.id;o.shippingStatus=job.status;await saveState();show(job);
+      }catch(e){document.getElementById('ship-result').textContent=e.message;}finally{busy=false;}};
+    }
+
+    saveOrder=async function(editId){
+      try{
+        const item=opValue('m-ord-item'),quantity=opNumber('m-ord-quantity'),total=opNumber('m-ord-total'),cost=opNumber('m-ord-cost');
+        if(!item||!Number.isInteger(quantity)||quantity<1||!Number.isFinite(total)||total<0||!Number.isFinite(cost)||cost<0)throw Error('Confira item, quantidade, valor e custo.');
+        const prior=editId?state.orders.find(x=>x.id===editId):null;if(editId&&!prior)throw Error('Pedido removido.');
+        if(prior?.inventoryApplied&&quantity!==Number(prior.quantity||1))throw Error('Este pedido já movimentou estoque. Preserve a quantidade e use um novo pedido para as unidades adicionais.');
+        const clientId=opValue('m-ord-client');if(clientId&&!state.clients.some(c=>c.id===clientId))throw Error('Cliente removido.');
+        const selected=document.getElementById('m-ord-stock-deduct')?.value||'';
+        const stock=selected?state.products.find(x=>x.id===selected):null;
+        if(selected&&(!stock||!Number.isFinite(Number(stock.qty))||Number(stock.qty)<quantity))throw Error('Pronta Entrega sem quantidade suficiente. Nenhum estoque foi baixado.');
+        const status=opValue('m-ord-status');
+        if(prior?.status==='Cancelado'&&status!=='Cancelado')throw Error('Crie um novo pedido para retomar uma venda cancelada. Isso preserva estornos e devoluções.');
+        if(prior&&total+0.005<Number(prior.paid||0))throw Error('O total não pode ficar menor que o valor já recebido. Confira e estorne os pagamentos antes de alterar.');
+        if(prior?.inventoryApplied&&status==='Cancelado')throw Error('Este pedido já movimentou estoque. Registre a devolução física antes de cancelar pelo botão Cancelar e devolver estoque.');
+        await opTransaction(()=>{
+          const order={...(prior||{}),id:prior?.id||opId('PED'),item,quantity,clientId,clientName:opValue('m-ord-client-name'),category:opValue('m-ord-cat'),specs:opValue('m-ord-specs'),date:opValue('m-ord-date'),dueDate:opValue('m-ord-due'),total,costEst:cost,status,notes:opValue('m-ord-notes'),paid:Number(prior?.paid||0)};
+          if(!prior?.inventoryApplied&&stock&&status!=='Cancelado'){stock.qty=Number(stock.qty)-quantity;order.inventoryApplied={productId:stock.id,qty:quantity,date:opToday()};}
+          if(prior){const i=state.orders.findIndex(x=>x.id===prior.id);state.orders[i]=order;}else state.orders.unshift(order);
+        });closeModal();renderCurrentTab();showToast('Pedido salvo. Recebimentos são registrados no botão Receber.');
+      }catch(e){alert(e.message);}
+    };
+    quickOrderStatus=async function(id,status){const o=state.orders.find(x=>x.id===id);if(!o)return;try{if(status==='Cancelado')return cancelOperationalOrder(id);if(o.status==='Cancelado')throw Error('Pedido cancelado: crie um novo para retomar a venda.');await opTransaction(()=>{o.status=status;});renderOrders();showToast('Status atualizado; o valor pago foi mantido.');}catch(e){alert(e.message);renderOrders();}};
+    async function cancelOperationalOrder(id){const o=state.orders.find(x=>x.id===id);if(!o||o.status==='Cancelado')return;
+      if((o.giftDeliveryIds||[]).length)return alert('Este pedido tem brindes já registrados. Confira a entrega/devolução dos brindes antes do cancelamento; o estoque de brindes não será reposto automaticamente.');
+      if(!confirm('Cancelar '+o.id+'?'+(o.inventoryApplied?' As unidades do produto serão devolvidas à Pronta Entrega. Insumos já consumidos no lote não serão repostos.':'')+' Recebimentos e fretes já pagos permanecem registrados para estorno separado.'))return;
+      try{await opTransaction(()=>{if(o.inventoryApplied&&!o.stockReturnedAt){const p=state.products.find(x=>x.id===o.inventoryApplied.productId);if(!p)throw Error('Produto removido. Restaure seu cadastro para devolver o estoque.');p.qty=Number(p.qty)+Number(o.inventoryApplied.qty);o.stockReturnedAt=new Date().toISOString();}o.status='Cancelado';});renderCurrentTab();}catch(e){alert(e.message);}
+    }
+    const deleteOperationalItem=deleteItem;
+    deleteItem=function(collection,id){if(collection==='orders'){const o=state.orders.find(x=>x.id===id);if(o&&(o.inventoryApplied||(state.cashEntries||[]).some(x=>x.orderId===id)||o.shippingJobId||(o.giftDeliveryIds||[]).length))return alert('Este pedido possui movimentações. Cancele/estorne mantendo o histórico em vez de excluir.');}return deleteOperationalItem(collection,id);};
+    function openOrderGift(orderId){
+      const order=state.orders.find(x=>x.id===orderId),client=order&&state.clients.find(c=>c.id===order.clientId);if(!client)return alert('Vincule um cliente ao pedido.');if(order.status==='Cancelado')return alert('Pedido cancelado.');
+      const options=giftCandidates(client);if(!options.length)return alert('Nenhum mimo elegível disponível para este cliente.');
+      opDialog('Brinde da caixa · '+order.id,'<label>Escolha o mimo (custo crescente)</label><select id="order-gift-choice">'+options.map((x,i)=>'<option value="'+i+'">'+opEscape(x.item.name)+' · '+fmtBRL(x.cost)+' · '+x.label+'</option>').join('')+'</select><p>Confirmar baixa uma unidade e vincula o mimo ao pedido e ao histórico do cliente. Para dois mimos na mesma caixa, registre cada item.</p>','<button class="btn btn-primary" id="order-gift-save">Registrar mimo no pedido</button>');
+      let busy=false;document.getElementById('order-gift-save').onclick=async()=>{if(busy)return;try{const selected=options[opNumber('order-gift-choice')],o=state.orders.find(x=>x.id===orderId),c=o&&state.clients.find(c=>c.id===o.clientId);if(!o||o.status==='Cancelado'||!c||c.id!==client.id)throw Error('O pedido mudou. Feche e abra novamente.');const fresh=giftCandidates(c).find(x=>x.source===selected?.source&&x.item.id===selected?.item.id);if(!fresh)throw Error('Mimo indisponível ou já enviado.');busy=true;await opTransaction(()=>{fresh.item.qty=Number(fresh.item.qty)-1;const entry={id:opId('sentgift'),orderId,source:fresh.source,itemId:fresh.item.id,name:fresh.item.name,unitCost:fresh.cost,qty:1,sentAt:new Date().toISOString()};c.giftLog=c.giftLog||[];c.giftLog.push(entry);c.giftHistory=[c.giftHistory,fresh.item.name+' ('+new Date().toLocaleDateString('pt-BR')+' · '+orderId+')'].filter(Boolean).join(' · ');o.giftDeliveryIds=[...(o.giftDeliveryIds||[]),entry.id];});closeModal();renderCurrentTab();showToast('Mimo vinculado ao pedido, cliente e estoque.');}catch(e){busy=false;alert(e.message);}};
     }
 
     // Boot: verifica se é link público do cliente (?cadastro) ou importação (?importar)
