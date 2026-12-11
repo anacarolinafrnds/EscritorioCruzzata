@@ -3596,10 +3596,10 @@
 
       const cleanData = {
         name: incoming.name.trim(),
-        cpf: (incoming.cpf || '').trim(),
+        cpf: formatClientCpf(incoming.cpf || ''),
         insta: incoming.insta ? (incoming.insta.trim().startsWith('@') ? incoming.insta.trim() : '@' + incoming.insta.trim()) : '',
-        phone: (incoming.phone || '').trim(),
-        birthday: incoming.birthday || '',
+        phone: formatClientPhone(incoming.phone || ''),
+        birthday: clientBirthdayIso(incoming.birthday) || '',
         deckHeight: incoming.deckHeight || '',
         deckSize: (incoming.deckSize || '').trim(),
         deckType: (incoming.deckType || '').trim(),
@@ -3763,17 +3763,17 @@
             </div>
             <div>
               <label style="color:#d6cfc7;">WhatsApp (com DDD) *</label>
-              <input type="tel" id="cp-phone" name="phone" autocomplete="tel" placeholder="(22) 99999-9999" />
+              <input type="tel" inputmode="tel" id="cp-phone" name="phone" autocomplete="tel" placeholder="(22) 99999-9999" />
             </div>
           </div>
           <div class="form-row" style="margin-bottom:0;">
             <div>
               <label style="color:#d6cfc7;">Data de Aniversário</label>
-              <input type="date" id="cp-bday" name="rider_birthday" autocomplete="off" />
+              <input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" id="cp-bday" name="rider_birthday" autocomplete="bday" />
             </div>
             <div>
               <label style="color:#d6cfc7;">CPF (Opcional - p/ Correios/Transportadora)</label>
-              <input type="text" id="cp-cpf" name="rider_cpf" autocomplete="off" placeholder="000.000.000-00" />
+              <input type="text" inputmode="numeric" maxlength="14" id="cp-cpf" name="rider_cpf" autocomplete="off" placeholder="000.000.000-00" />
             </div>
           </div>
         </div>
@@ -3923,6 +3923,8 @@
 
     async function submitClientPortalForm(isPreview) {
       try {
+        const contactError=validateClientContacts('cp');
+        if(contactError)return showCpValidationError(contactError.message,contactError.id);
         const customSizeVal = (document.getElementById('cp-size-custom')?.value || '').trim();
         const customDeckTypeVal = (document.getElementById('cp-decktype-custom')?.value || '').trim();
         const customObstacleVal = (document.getElementById('cp-obstacle-custom')?.value || '').trim();
@@ -3931,9 +3933,9 @@
         const payload = {
           name: (document.getElementById('cp-name')?.value || '').trim(),
           insta: (document.getElementById('cp-insta')?.value || '').trim(),
-          phone: (document.getElementById('cp-phone')?.value || '').trim(),
-          birthday: document.getElementById('cp-bday')?.value || '',
-          cpf: (document.getElementById('cp-cpf')?.value || '').trim(),
+          phone: formatClientPhone(document.getElementById('cp-phone')?.value || ''),
+          birthday: formatClientBirthday(document.getElementById('cp-bday')?.value || ''),
+          cpf: formatClientCpf(document.getElementById('cp-cpf')?.value || ''),
           deckHeight: cpState.deckHeight || '',
           deckSize: customSizeVal || cpState.deckSize || '',
           deckType: customDeckTypeVal || cpState.deckType || '',
@@ -4504,9 +4506,9 @@
           <div><label>@Instagram</label><input type="text" id="mc-insta" value="${c ? c.insta : ''}" placeholder="@..." /></div>
         </div>
         <div class="form-row">
-          <div><label>WhatsApp / Contato</label><input type="text" id="mc-phone" value="${c ? c.phone : ''}" /></div>
-          <div><label>Data de Aniversário</label><input type="date" id="mc-bday" value="${c ? c.birthday : ''}" /></div>
-          <div><label>CPF (Opcional p/ Envio)</label><input type="text" id="mc-cpf" value="${c ? (c.cpf || '') : ''}" placeholder="000.000.000-00" /></div>
+          <div><label>WhatsApp / Contato</label><input type="tel" inputmode="tel" id="mc-phone" value="${c ? formatClientPhone(c.phone) : ''}" /></div>
+          <div><label>Data de Aniversário</label><input type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" id="mc-bday" value="${c ? formatClientBirthday(c.birthday) : ''}" /></div>
+          <div><label>CPF (Opcional p/ Envio)</label><input type="text" inputmode="numeric" maxlength="14" id="mc-cpf" value="${c ? formatClientCpf(c.cpf) : ''}" placeholder="000.000.000-00" /></div>
         </div>
 
         <div style="background:var(--bg-card-alt);padding:12px;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:12px;">
@@ -4614,6 +4616,8 @@
     }
 
     async function saveClient(editId) {
+      const contactError=validateClientContacts('mc');
+      if(contactError){document.getElementById(contactError.id).focus();return alert(contactError.message);}
       const name = document.getElementById('mc-name').value.trim();
       if (!name) return alert('Informe o nome do cliente.');
       const deckType = document.getElementById('mc-decktype').value.trim();
@@ -4622,9 +4626,9 @@
         id: editId || uid('c'),
         name,
         insta: document.getElementById('mc-insta').value.trim(),
-        phone: document.getElementById('mc-phone').value.trim(),
-        birthday: document.getElementById('mc-bday').value,
-        cpf: document.getElementById('mc-cpf').value.trim(),
+        phone: formatClientPhone(document.getElementById('mc-phone').value),
+        birthday: clientBirthdayIso(document.getElementById('mc-bday').value),
+        cpf: formatClientCpf(document.getElementById('mc-cpf').value),
         deckHeight: document.getElementById('mc-height').value,
         deckSize: document.getElementById('mc-size').value.trim(),
         deckType,
@@ -5659,6 +5663,75 @@
       const tab=officeCategoryFromUrl();if(tab===currentTab)return;
       currentTab=tab;if(activeDek)switchOfficeCategory(tab);
     });
+
+    function contactDigits(value){return String(value??'').replace(/\D/g,'');}
+    function brazilPhoneDigits(value){
+      let d=contactDigits(value);
+      if((d.length===12||d.length===13)&&d.startsWith('55'))d=d.slice(2);
+      return d;
+    }
+    function formatClientPhone(value){
+      const d=brazilPhoneDigits(value);
+      if(!d)return '';
+      if(d.length>11)return String(value).trim();
+      if(d.length<=2)return '('+d;
+      const local=d.slice(2),split=local.length>8?5:4;
+      return '('+d.slice(0,2)+') '+local.slice(0,split)+(local.length>split?'-'+local.slice(split):'');
+    }
+    function formatClientCpf(value){
+      const d=contactDigits(value);
+      if(d.length>11)return String(value).trim();
+      return d.slice(0,3)+(d.length>3?'.'+d.slice(3,6):'')+(d.length>6?'.'+d.slice(6,9):'')+(d.length>9?'-'+d.slice(9):'');
+    }
+    function formatClientBirthday(value){
+      let raw=String(value??'').trim();
+      const iso=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if(iso)raw=iso[3]+iso[2]+iso[1];
+      const d=contactDigits(raw).slice(0,8);
+      return d.slice(0,2)+(d.length>2?'/'+d.slice(2,4):'')+(d.length>4?'/'+d.slice(4,8):'');
+    }
+    function clientBirthdayIso(value){
+      const raw=String(value??'').trim();if(!raw)return '';
+      let m=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      let year,month,day;
+      if(m){year=+m[1];month=+m[2];day=+m[3];}
+      else{m=formatClientBirthday(raw).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;day=+m[1];month=+m[2];year=+m[3];}
+      const check=new Date(0);check.setFullYear(year,month-1,day);check.setHours(0,0,0,0);
+      const today=new Date();today.setHours(0,0,0,0);
+      if(year<1||check.getFullYear()!==year||check.getMonth()!==month-1||check.getDate()!==day||check>today)return null;
+      return String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+    }
+    function validateClientContacts(prefix){
+      const phone=document.getElementById(prefix+'-phone').value.trim(),cpf=document.getElementById(prefix+'-cpf').value.trim(),birth=document.getElementById(prefix+'-bday').value.trim();
+      if(phone && ![10,11].includes(brazilPhoneDigits(phone).length))return {id:prefix+'-phone',message:'Informe o telefone com DDD: (37) 99855-5133.'};
+      if(cpf && contactDigits(cpf).length!==11)return {id:prefix+'-cpf',message:'Informe os 11 números do CPF ou deixe o campo vazio.'};
+      if(birth && !clientBirthdayIso(birth))return {id:prefix+'-bday',message:'Informe uma data de nascimento válida no formato DD/MM/AAAA.'};
+      return null;
+    }
+    const clientMaskers={'cp-phone':formatClientPhone,'mc-phone':formatClientPhone,'cp-cpf':formatClientCpf,'mc-cpf':formatClientCpf,'cp-bday':formatClientBirthday,'mc-bday':formatClientBirthday};
+    document.addEventListener('input',event=>{
+      const el=event.target,format=clientMaskers[el.id];if(!format)return;
+      const raw=el.value,start=el.selectionStart??raw.length,count=contactDigits(raw.slice(0,start)).length;
+      el.value=format(raw);
+      let pos=0,digits=0;while(pos<el.value.length&&digits<count){if(/\d/.test(el.value[pos]))digits++;pos++;}
+      if(start===raw.length)pos=el.value.length;
+      el.setSelectionRange(pos,pos);
+    });
+    document.addEventListener('beforeinput',event=>{
+      const el=event.target;if(!clientMaskers[el.id]||el.selectionStart!==el.selectionEnd)return;
+      const p=el.selectionStart;
+      if(event.inputType==='deleteContentBackward'&&p>0&&/\D/.test(el.value[p-1])){let start=p-1;while(start>0&&/\D/.test(el.value[start]))start--;el.setSelectionRange(start,p);}
+      if(event.inputType==='deleteContentForward'&&p<el.value.length&&/\D/.test(el.value[p])){let end=p;while(end<el.value.length&&/\D/.test(el.value[end]))end++;el.setSelectionRange(p,Math.min(el.value.length,end+1));}
+    });
+    const saveClientFormattedState=saveState;
+    saveState=function(){
+      if(activeDek&&Array.isArray(state.clients))state.clients.forEach(c=>{
+        if([10,11].includes(brazilPhoneDigits(c.phone).length))c.phone=formatClientPhone(c.phone);
+        if(contactDigits(c.cpf).length===11)c.cpf=formatClientCpf(c.cpf);
+        const birthday=clientBirthdayIso(c.birthday);if(birthday!==null)c.birthday=birthday;
+      });
+      return saveClientFormattedState();
+    };
 
     // Boot: verifica se é link público do cliente (?cadastro) ou importação (?importar)
     (async function bootOffice() {
