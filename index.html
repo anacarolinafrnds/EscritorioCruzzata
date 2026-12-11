@@ -3464,12 +3464,13 @@
     // 6. CLIENTES, ENDEREÇO COMPLETO & PORTAL DO CLIENTE
     // =========================================================
     const PUBLIC_INTAKE_KEY = 'cruzzata_public_intake_v1';
-    const DEFAULT_CLOUD_INTAKE_URL = "https://script.google.com/macros/s/AKfycbxnvDIqDN8LF7ouLDktC5WCnPDyBfHmD9wtQqTpFPEaakOWb-ll_bOfCIUv16xyXentSQ/exec";
+    const DEFAULT_CLOUD_INTAKE_URL = "https://script.google.com/macros/s/AKfycbxd5x5dHq1dhiDK8Z0c-2K-JD2cHlxFHyMcmeMosltSSGCvI7fAMbjYYzZB6C5bVqgncw/exec";
 
     function getCloudIntakeUrl() {
       const meta = getVaultMeta();
       const fromLink = new URLSearchParams(location.search).get('endpoint');
-      const custom = fromLink || (meta && meta.cloudIntakeUrl ? meta.cloudIntakeUrl.trim() : '');
+      const isPublic = new URLSearchParams(location.search).has('cadastro') || ['#cadastro','#cliente'].includes(location.hash);
+      const custom = fromLink || (!isPublic && meta && meta.cloudIntakeUrl ? meta.cloudIntakeUrl.trim() : '');
       if (custom && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(custom)) throw new Error('URL do Apps Script inválida.');
       return custom || DEFAULT_CLOUD_INTAKE_URL;
     }
