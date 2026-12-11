@@ -852,6 +852,18 @@
     }
 
       a.nav-btn { text-decoration:none; }
+  
+    #hub-status { position:fixed;bottom:12px;right:12px;z-index:9999;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:34px;height:34px;padding:0 9px;border:1px solid var(--border);border-radius:50px;background:var(--bg-card);color:var(--text-muted);cursor:pointer;box-shadow:none;font-size:11px;opacity:.65;transition:opacity .15s,border-color .15s; }
+    #hub-status:hover, #hub-status:focus-visible { opacity:1;border-color:var(--cz-green-light); }
+    #hub-status:focus-visible { outline:2px solid var(--cz-green-light);outline-offset:3px; }
+    #hub-status .hub-state-dot { width:5px;height:5px;border-radius:50%;background:var(--cz-green-light);position:absolute;right:6px;top:6px; }
+    #hub-status .hub-state-label:empty { display:none; }
+    #hub-status[data-state="warning"], #hub-status[data-state="pending"], #hub-status[data-state="setup"] { opacity:1;padding-right:12px; }
+    #hub-status[data-state="warning"] { color:#e69d24;border-color:#7c5a25; }
+    #hub-status[data-state="pending"] .hub-state-dot, #hub-status[data-state="warning"] .hub-state-dot { background:#e69d24; }
+    #hub-status[data-state="setup"] .hub-state-dot { background:var(--text-muted); }
+    @media print { #hub-status { display:none !important; } }
+
   </style>
 </head>
 <body class="locked">
@@ -3493,10 +3505,12 @@
 
     function getClientPortalUrl() {
       const base = getBaseAppUrl();
-      if (window.location.protocol === 'file:') {
+      const endpoint = getCloudIntakeUrl();
+      if (window.location.protocol === 'file:' || endpoint === DEFAULT_CLOUD_INTAKE_URL) {
         return base + '#cadastro';
       }
-      return base + '?cadastro=1&endpoint=' + encodeURIComponent(getCloudIntakeUrl());
+      // Uma implantação personalizada precisa acompanhar o link para funcionar no celular do cliente.
+      return base + '?endpoint=' + encodeURIComponent(endpoint) + '#cadastro';
     }
 
     function copyClientPortalLink() {
@@ -5259,13 +5273,19 @@
     let hubBusy = false, hubConflict = false, hubReady = false, hubSaveQueue = Promise.resolve();
     let hubTimer, hubEditVersion = 0, hubLastError = '';
     function hubStatus(message) {
-      let el = document.getElementById('hub-status');
-      if (!el) {
-        el = document.createElement('button'); el.id = 'hub-status';
-        el.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:9999;padding:10px 14px;border-radius:12px;background:#25391b;color:white;border:1px solid #6da543;max-width:75vw;cursor:pointer';
-        el.onclick = hubSettings; document.body.appendChild(el);
+      let el=document.getElementById('hub-status');
+      if(!el){
+        el=document.createElement('button');el.id='hub-status';el.type='button';
+        el.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.5 10 4 4 0 0 1 19 18H7Z"/></svg><span class="hub-state-dot" aria-hidden="true"></span><span class="hub-state-label"></span>';
+        el.onclick=hubSettings;document.body.appendChild(el);
       }
-      el.textContent = '☁️ ' + message;
+      const warning=/conflito|falha|não confirmada|sem atualização|indisponível|erro|outra aba/i.test(message);
+      const pending=!warning && /pendente|pendência|salvando|conectando|alterações/i.test(message);
+      const setup=!warning && !pending && /conectar|somente neste|nuvem vazia|entre com|entre novamente/i.test(message);
+      el.dataset.state=warning?'warning':pending?'pending':setup?'setup':'ok';
+      el.querySelector('.hub-state-label').textContent=warning?(/conflito/i.test(message)?'Conflito':'Verificar'):pending?'Sincronizando':setup?(/entre/i.test(message)?'Entrar':'Conectar'):'';
+      el.title=message+' · Clique para detalhes';
+      el.setAttribute('aria-label','Sincronização: '+message+'. Abrir detalhes.');
     }
     function hubStoreConfig() { localStorage.setItem(HUB_CONFIG_KEY, JSON.stringify(hubConfig)); }
     async function hubRequest(action, extra = {}) {
