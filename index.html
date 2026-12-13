@@ -6250,15 +6250,7 @@
       const qty = Math.max(1, Number(order.quantity || 1));
       const baseItem = `${order.item || 'Item'} (${qty}x)`;
       const prefix = mode === 'deposit_50' ? `Sinal 50% - ${baseItem}` : baseItem;
-      const parts = [prefix];
-      if (shipCost > 0) {
-        const diasNum = parseInt(String(shipDays || '').replace(/\D/g, ''), 10);
-        const prazoTxt = Number.isFinite(diasNum) && diasNum > 0
-          ? `prazo ${diasNum} ${diasNum === 1 ? 'dia util' : 'dias uteis'}`
-          : (String(shipDays || '').trim() ? `prazo ${String(shipDays).trim()}` : '');
-        parts.push(prazoTxt ? `frete ${fmtBRL(shipCost)} (${prazoTxt})` : `frete ${fmtBRL(shipCost)}`);
-      }
-      return parts.join(' | ').slice(0, 250);
+      return prefix.slice(0, 250);
     }
 
     function openOrderPayment(orderId) {
