@@ -6055,7 +6055,20 @@
     }
     function showDeletedOrders(){
       const rows=state.orders.filter(o=>o.deletedAt);
-      opDialog('Pedidos excluídos',rows.map(o=>'<div style="padding:12px 0;border-bottom:1px solid var(--border)"><strong>'+opEscape(o.id)+' · '+opEscape(o.item)+'</strong><p style="font-size:12px;color:var(--text-muted)">Excluído em '+new Date(o.deletedAt).toLocaleString('pt-BR')+(o.deletionReturnedStock?' · estoque devolvido':'')+(o.shippingCartId?' · frete preservado: '+opEscape(o.shippingCartId):'')+'</p><button class="btn btn-sm" onclick="restoreDeletedOrder(\''+o.id+'\')">Restaurar pedido</button></div>').join('')||'<p>Nenhum pedido excluído.</p>','');
+      opDialog('Pedidos excluídos',rows.map(o=>'<div style="padding:12px 0;border-bottom:1px solid var(--border)"><strong>'+opEscape(o.id)+' · '+opEscape(o.item)+'</strong><p style="font-size:12px;color:var(--text-muted)">Excluído em '+new Date(o.deletedAt).toLocaleString('pt-BR')+(o.deletionReturnedStock?' · estoque devolvido':'')+(o.shippingCartId?' · frete preservado: '+opEscape(o.shippingCartId):'')+'</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn btn-sm" onclick="restoreDeletedOrder(\''+o.id+'\')">Restaurar pedido</button><button class="btn btn-sm btn-danger" onclick="permanentlyDeleteOrder(\''+o.id+'\')">Excluir definitivamente</button></div></div>').join('')||'<p>Nenhum pedido excluído.</p>','');
+    }
+    async function permanentlyDeleteOrder(id){
+      const o=state.orders.find(x=>x.id===id);if(!o?.deletedAt)return;
+      if(!confirm('Excluir DEFINITIVAMENTE o pedido '+o.id+' ('+o.item+')? Ele será apagado dos Excluídos e não poderá ser restaurado.'))return;
+      try{
+        await opTransaction(()=>{
+          state.orders=state.orders.filter(x=>x.id!==id);
+        });
+        const remaining=state.orders.filter(x=>x.deletedAt);
+        if(remaining.length)showDeletedOrders();else closeModal();
+        renderCurrentTab();
+        showToast('Pedido removido definitivamente.');
+      }catch(e){alert(e.message);}
     }
     async function restoreDeletedOrder(id){
       const o=state.orders.find(x=>x.id===id);if(!o?.deletedAt)return;
