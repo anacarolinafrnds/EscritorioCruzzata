@@ -6029,8 +6029,11 @@
         const qty=Math.max(1,Number(document.getElementById('m-ord-quantity').value||1));
         document.getElementById('m-ord-item').value=product.name;
         const category=document.getElementById('m-ord-cat');if(!Array.from(category.options).some(x=>x.value===product.category))category.add(new Option(product.category,product.category));category.value=product.category;
-        const rider=state.clients.find(c=>c.id===document.getElementById('m-ord-client').value);
-        document.getElementById('m-ord-specs').value=[product.specs,rider?opSetup(rider):''].filter(Boolean).join(' · ');
+        const rawSpecs=String(product.specs||'').trim();
+        const cleanProdSpecs=(rawSpecs==='Precificado na calculadora'||rawSpecs==='Precificado na tabela salva'||rawSpecs==='Produção por lote')?'':rawSpecs;
+        const isDeckCat=/deck/i.test(String(product.category||''));
+        const rider=isDeckCat?state.clients.find(c=>c.id===document.getElementById('m-ord-client').value):null;
+        document.getElementById('m-ord-specs').value=[cleanProdSpecs,rider?opSetup(rider):''].filter(Boolean).join(' · ');
         document.getElementById('m-ord-total').value=(Number(product.price||0)*qty).toFixed(2);
         document.getElementById('m-ord-cost').value=(Number(product.cost||0)*qty).toFixed(2);
         document.getElementById('order-stock-info').textContent='Disponível: '+product.qty+' un · '+fmtBRL(product.price)+'/un · serão baixadas '+qty+' unidade(s) ao salvar.';
