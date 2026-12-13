@@ -5956,24 +5956,40 @@
             busy=true;
             await opTransaction(()=>{
               const o=state.orders.find(x=>x.id===orderId);
-              if(o){delete o.shippingJobId;delete o.shippingStatus;delete o.shippingCartId;}
+              if(o){delete o.shippingJobId;delete o.shippingStatus;delete o.shippingCartId;delete o.mpShippingCost;delete o.mpShippingDays;if(o.shipmentDraft){delete o.shipmentDraft.quotePrice;delete o.shipmentDraft.quoteDays;delete o.shipmentDraft.quoteService;}}
             });
             el.innerHTML='<p style="color:var(--cz-green-light)">Envio anterior desvinculado. Clique em <strong>Calcular frete</strong> para gerar uma nova cotação ou escolher outra modalidade.</p>';
             renderOrders();
             showToast('Envio anterior limpo. Pode calcular um novo frete!');
           }catch(e){alert(e.message);}finally{busy=false;}
         };
+        const syncOrderShippingQuote=(jobObj)=>{
+          const o=state.orders.find(x=>x.id===orderId);
+          if(!o||!jobObj)return;
+          const selId=String(opValue('ship-service')||jobObj.selected?.id||'');
+          const q=(jobObj.quotes||[]).find(x=>String(x.id)===selId)||jobObj.selected||(jobObj.quotes||[])[0];
+          const price=Number(jobObj.cartPrice??q?.price??0);
+          const days=String(q?.days??'').trim();
+          const serviceName=[q?.company,q?.name].filter(Boolean).join(' ');
+          o.shipmentDraft={...(o.shipmentDraft||{}),quotePrice:price,quoteDays:days,quoteService:serviceName};
+          o.mpShippingCost=price;
+          o.mpShippingDays=days;
+        };
+        document.getElementById('ship-service').onchange=async()=>{
+          syncOrderShippingQuote(job);
+          await saveState();
+        };
         const action=async(type)=>{if(busy)return;try{
           if(type==='shipping_checkout'&&!confirm('Comprar este frete por '+fmtBRL(job.cartPrice??job.selected?.price)+' na carteira Melhor Envio? Ambiente: '+job.environment+'. A compra pode gerar cobrança.'))return;
           busy=true;
           const updated=await shippingRequest(type,{jobId:job.id,serviceId:opValue('ship-service'),confirmCharge:type==='shipping_checkout',confirmedPrice:job.cartPrice??job.selected?.price});
-          const o=state.orders.find(x=>x.id===orderId);if(o){o.shippingJobId=updated.id;o.shippingStatus=updated.status;o.shippingCartId=updated.cartId||null;await saveState();}
+          const o=state.orders.find(x=>x.id===orderId);if(o){o.shippingJobId=updated.id;o.shippingStatus=updated.status;o.shippingCartId=updated.cartId||null;syncOrderShippingQuote(updated);await saveState();}
           show(updated);
           if(updated.printUrl){const link=document.createElement('a');link.href=updated.printUrl;link.target='_blank';link.rel='noopener noreferrer';link.className='btn btn-primary';link.textContent='Abrir PDF oficial da etiqueta';document.getElementById('ship-result').appendChild(link);}
         }catch(e){alert(e.message);}finally{busy=false;}};
         document.getElementById('ship-cart').onclick=()=>action('shipping_cart');document.getElementById('ship-pay').onclick=()=>action('shipping_checkout');document.getElementById('ship-print').onclick=()=>action('shipping_print');
       };
-      document.getElementById('ship-resume').onclick=async()=>{if(busy)return;try{const o=state.orders.find(x=>x.id===orderId);if(!o?.shippingJobId)throw Error('Nenhum envio salvo neste pedido.');busy=true;const job=await shippingRequest('shipping_status',{jobId:o.shippingJobId});show(job);if(job.printUrl){const link=document.createElement('a');link.href=job.printUrl;link.target='_blank';link.rel='noopener noreferrer';link.className='btn btn-primary';link.textContent='Abrir etiqueta oficial';document.getElementById('ship-result').appendChild(link);}}catch(e){alert(e.message);}finally{busy=false;}};
+      document.getElementById('ship-resume').onclick=async()=>{if(busy)return;try{const o=state.orders.find(x=>x.id===orderId);if(!o?.shippingJobId)throw Error('Nenhum envio salvo neste pedido.');busy=true;const job=await shippingRequest('shipping_status',{jobId:o.shippingJobId});const selId=String(job.selected?.id||'');const q=(job.quotes||[]).find(x=>String(x.id)===selId)||job.selected||(job.quotes||[])[0];const price=Number(job.cartPrice??q?.price??0);const days=String(q?.days??'').trim();if(price>0){o.shipmentDraft={...(o.shipmentDraft||{}),quotePrice:price,quoteDays:days};o.mpShippingCost=price;o.mpShippingDays=days;await saveState();}show(job);if(job.printUrl){const link=document.createElement('a');link.href=job.printUrl;link.target='_blank';link.rel='noopener noreferrer';link.className='btn btn-primary';link.textContent='Abrir etiqueta oficial';document.getElementById('ship-result').appendChild(link);}}catch(e){alert(e.message);}finally{busy=false;}};
       document.getElementById('ship-quote').onclick=async()=>{if(busy)return;try{
         const o=state.orders.find(x=>x.id===orderId);if(!o)throw Error('Pedido removido.');
         if(o.shippingJobId&&!confirm('Este pedido já tem uma cotação/envio. Criar outra não cancela o anterior e pode gerar etiquetas duplicadas. Deseja uma nova cotação?'))return;
@@ -6351,6 +6367,27 @@
       shipEl.oninput = computeChargeAmount;
       daysEl.oninput = computeChargeAmount;
       computeChargeAmount();
+
+      if (savedShipping <= 0 && order.shippingJobId) {
+        shippingRequest('shipping_status', { jobId: order.shippingJobId }).then(async job => {
+          const selId = String(job.selected?.id || '');
+          const q = (job.quotes || []).find(x => String(x.id) === selId) || job.selected || (job.quotes || [])[0];
+          const price = Number(job.cartPrice ?? q?.price ?? 0);
+          const days = String(q?.days ?? '').trim();
+          if (price > 0 && document.getElementById('mp-shipping-val')) {
+            shipEl.value = price.toFixed(2);
+            if (days && !daysEl.value) daysEl.value = days;
+            computeChargeAmount();
+            const o = state.orders.find(x => x.id === orderId);
+            if (o) {
+              o.shipmentDraft = { ...(o.shipmentDraft || {}), quotePrice: price, quoteDays: days };
+              o.mpShippingCost = price;
+              o.mpShippingDays = days;
+              await saveState();
+            }
+          }
+        }).catch(() => {});
+      }
 
       const renderMpResult = (mpObj) => {
         const box = document.getElementById('mp-charge-result');
