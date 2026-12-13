@@ -6200,6 +6200,21 @@
       }
     }
 
+    function buildMpShortTitle(order, mode, shipCost, shipDays) {
+      const qty = Math.max(1, Number(order.quantity || 1));
+      const baseItem = `${order.item || 'Item'} (${qty}x)`;
+      const prefix = mode === 'deposit_50' ? `Sinal 50% - ${baseItem}` : baseItem;
+      const parts = [prefix];
+      if (shipCost > 0) {
+        const diasNum = parseInt(String(shipDays || '').replace(/\D/g, ''), 10);
+        const prazoTxt = Number.isFinite(diasNum) && diasNum > 0
+          ? `prazo ${diasNum} ${diasNum === 1 ? 'dia util' : 'dias uteis'}`
+          : (String(shipDays || '').trim() ? `prazo ${String(shipDays).trim()}` : '');
+        parts.push(prazoTxt ? `frete ${fmtBRL(shipCost)} (${prazoTxt})` : `frete ${fmtBRL(shipCost)}`);
+      }
+      return parts.join(' | ').slice(0, 250);
+    }
+
     function openOrderPayment(orderId) {
       const order = state.orders.find(x => x.id === orderId);
       if (!order) return;
@@ -6212,13 +6227,14 @@
       const alreadyPaid = Number(order.paid || 0);
       const remaining = Math.max(0, Number((totalOrder - alreadyPaid).toFixed(2)));
       const savedShipping = Number(order.shipmentDraft?.quotePrice || order.mpShippingCost || 0);
+      const savedDays = String(order.shipmentDraft?.quoteDays || order.mpShippingDays || '').trim();
       const existingMp = order.mpPayment || null;
 
       opDialog(
         'Pagamento Online · ' + order.id,
         `
           <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
-            <strong>Item:</strong> ${opEscape(order.item)} (${Number(order.quantity || 1)} un) ·
+            <strong>Item:</strong> ${opEscape(order.item)} (${Number(order.quantity || 1)}x) ·
             <strong>Cliente:</strong> ${opEscape(client ? client.name : (order.clientName || 'Avulso'))}
           </p>
           <div class="client-stats-strip" style="margin-top:0;">
@@ -6240,6 +6256,10 @@
               <label for="mp-shipping-val">Valor do Frete a Somar (R$)</label>
               <input id="mp-shipping-val" type="number" min="0" step="0.01" value="${savedShipping > 0 ? savedShipping.toFixed(2) : '0.00'}" />
             </div>
+            <div>
+              <label for="mp-shipping-days">Prazo do Frete (dias uteis)</label>
+              <input id="mp-shipping-days" type="text" value="${opEscape(savedDays)}" placeholder="Ex: 5" />
+            </div>
           </div>
 
           <div style="background:var(--bg-card-alt);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;margin-bottom:12px;font-size:12.5px;">
@@ -6250,6 +6270,9 @@
             <div style="display:flex;justify-content:space-between;margin-top:4px;">
               <span>Frete somado:</span>
               <strong style="font-family:var(--font-mono);" id="mp-preview-ship">${fmtBRL(savedShipping)}</strong>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:6px;">
+              <strong>Descricao no checkout:</strong> <span id="mp-preview-title"></span>
             </div>
             <div style="display:flex;justify-content:space-between;margin-top:6px;padding-top:6px;border-top:1px solid var(--border);color:var(--cz-green-light);">
               <span><strong>Valor final do link (Pix, Boleto ou Cartao):</strong></span>
@@ -6268,6 +6291,7 @@
 
       const modeEl = document.getElementById('mp-charge-mode');
       const shipEl = document.getElementById('mp-shipping-val');
+      const daysEl = document.getElementById('mp-shipping-days');
       if (existingMp?.mode && Array.from(modeEl.options).some(o => o.value === existingMp.mode)) {
         modeEl.value = existingMp.mode;
       }
@@ -6275,6 +6299,7 @@
       const computeChargeAmount = () => {
         const mode = modeEl.value;
         const ship = Math.max(0, Number(shipEl.value || 0));
+        const shipDays = (daysEl?.value || '').trim();
         let base = 0;
         if (mode === 'deposit_50') {
           base = Number((totalOrder * 0.5).toFixed(2));
@@ -6284,14 +6309,17 @@
           base = remaining > 0 ? remaining : totalOrder;
         }
         const finalAmt = Number((base + ship).toFixed(2));
+        const shortTitle = buildMpShortTitle(order, mode, ship, shipDays);
         document.getElementById('mp-preview-base').textContent = fmtBRL(base);
         document.getElementById('mp-preview-ship').textContent = fmtBRL(ship);
         document.getElementById('mp-preview-total').textContent = fmtBRL(finalAmt);
-        return { mode, base, ship, finalAmt };
+        document.getElementById('mp-preview-title').textContent = shortTitle;
+        return { mode, base, ship, shipDays, finalAmt, shortTitle };
       };
 
       modeEl.onchange = computeChargeAmount;
       shipEl.oninput = computeChargeAmount;
+      daysEl.oninput = computeChargeAmount;
       computeChargeAmount();
 
       const renderMpResult = (mpObj) => {
@@ -6345,8 +6373,6 @@
           busy = true;
           const btn = document.getElementById('mp-create-link-btn');
           btn.disabled = true;
-          const modeText = calc.mode === 'deposit_50' ? 'Sinal 50%' : (calc.mode === 'remaining_balance' ? 'Saldo' : 'Pedido');
-          const title = `Cruzzata · ${order.item} (${order.id} · ${modeText})`;
           const payer = client ? {
             name: client.name || '',
             email: client.email || '',
@@ -6356,9 +6382,10 @@
 
           const created = await mpRequest('mp_create_preference', {
             orderId: order.id,
-            title,
+            title: calc.shortTitle,
             amount: calc.finalAmt,
             shippingCost: calc.ship,
+            shippingDays: calc.shipDays,
             mode: calc.mode,
             externalReference: `${order.id}__${calc.mode}__${Date.now()}`,
             payer
@@ -6368,6 +6395,7 @@
             const o = state.orders.find(x => x.id === orderId);
             if (!o) throw new Error('Pedido nao encontrado.');
             o.mpShippingCost = calc.ship;
+            o.mpShippingDays = calc.shipDays;
             o.mpPayment = {
               preferenceId: created.preferenceId || created.id || '',
               externalReference: created.externalReference || '',
@@ -6375,6 +6403,7 @@
               mode: calc.mode,
               amount: calc.finalAmt,
               shippingCost: calc.ship,
+              shippingDays: calc.shipDays,
               status: created.status || 'link_created',
               updatedAt: new Date().toISOString()
             };
