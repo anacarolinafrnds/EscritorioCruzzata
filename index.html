@@ -5947,8 +5947,22 @@
       let busy=false;
       const show=job=>{
         const el=document.getElementById('ship-result');if(!el)return;
-        el.innerHTML='<strong>'+(job.environment==='sandbox'?'HOMOLOGAÇÃO · ':'PRODUÇÃO · ')+opEscape(shippingStateName(job.status))+'</strong>'+(job.providerStatus?'<p>Estado no Melhor Envio: '+opEscape(job.providerStatus)+'</p>':'')+(job.message?'<p style="color:var(--cz-amber)">'+opEscape(job.message)+'</p>':'')+(job.error?'<p>'+opEscape(job.error)+'</p>':'')+'<p>Identificador: '+opEscape(job.id)+'</p><a class="btn btn-sm" target="_blank" rel="noopener noreferrer" href="'+(job.environment==='sandbox'?'https://sandbox.melhorenvio.com.br/':'https://melhorenvio.com.br/')+'">Conferir no painel Melhor Envio</a>'+(job.cartId?'<p>Envio Melhor Envio: '+opEscape(job.cartId)+'</p>':'')+'<select id="ship-service">'+(job.quotes||[]).map(x=>'<option value="'+x.id+'" '+(String(job.selected?.id)===String(x.id)?'selected':'')+'>'+opEscape(x.company)+' '+opEscape(x.name)+' · '+fmtBRL(x.price)+' · '+opEscape(x.days)+' dias</option>').join('')+'</select><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="ship-cart">1. Criar no carrinho</button><button class="btn" id="ship-pay">2. Confirmar compra</button><button class="btn" id="ship-print">3. Atualizar estado / tentar abrir etiqueta</button></div>';
+        el.innerHTML='<strong>'+(job.environment==='sandbox'?'HOMOLOGAÇÃO · ':'PRODUÇÃO · ')+opEscape(shippingStateName(job.status))+'</strong>'+(job.providerStatus?'<p>Estado no Melhor Envio: '+opEscape(job.providerStatus)+'</p>':'')+(job.message?'<p style="color:var(--cz-amber)">'+opEscape(job.message)+'</p>':'')+(job.error?'<p>'+opEscape(job.error)+'</p>':'')+'<p>Identificador: '+opEscape(job.id)+'</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><a class="btn btn-sm" target="_blank" rel="noopener noreferrer" href="'+(job.environment==='sandbox'?'https://sandbox.melhorenvio.com.br/':'https://melhorenvio.com.br/')+'">Conferir no painel Melhor Envio</a><button type="button" class="btn btn-sm btn-danger" id="ship-discard">Descartar / Trocar frete</button></div>'+(job.cartId?'<p>Envio Melhor Envio: '+opEscape(job.cartId)+'</p>':'')+'<select id="ship-service">'+(job.quotes||[]).map(x=>'<option value="'+x.id+'" '+(String(job.selected?.id)===String(x.id)?'selected':'')+'>'+opEscape(x.company)+' '+opEscape(x.name)+' · '+fmtBRL(x.price)+' · '+opEscape(x.days)+' dias</option>').join('')+'</select><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="ship-cart">1. Criar no carrinho</button><button class="btn" id="ship-pay">2. Confirmar compra</button><button class="btn" id="ship-print">3. Atualizar estado / tentar abrir etiqueta</button></div>';
         document.getElementById('ship-cart').disabled=job.status!=='quoted';document.getElementById('ship-pay').disabled=job.status!=='cart';document.getElementById('ship-print').disabled=!job.cartId;
+        document.getElementById('ship-discard').onclick=async()=>{
+          if(busy)return;
+          if(!confirm('Desvincular esta cotação/etiqueta do pedido para gerar uma nova? (Se ela ainda estava no carrinho do Melhor Envio sem pagar, nenhum valor será cobrado.)'))return;
+          try{
+            busy=true;
+            await opTransaction(()=>{
+              const o=state.orders.find(x=>x.id===orderId);
+              if(o){delete o.shippingJobId;delete o.shippingStatus;delete o.shippingCartId;}
+            });
+            el.innerHTML='<p style="color:var(--cz-green-light)">Envio anterior desvinculado. Clique em <strong>Calcular frete</strong> para gerar uma nova cotação ou escolher outra modalidade.</p>';
+            renderOrders();
+            showToast('Envio anterior limpo. Pode calcular um novo frete!');
+          }catch(e){alert(e.message);}finally{busy=false;}
+        };
         const action=async(type)=>{if(busy)return;try{
           if(type==='shipping_checkout'&&!confirm('Comprar este frete por '+fmtBRL(job.cartPrice??job.selected?.price)+' na carteira Melhor Envio? Ambiente: '+job.environment+'. A compra pode gerar cobrança.'))return;
           busy=true;
